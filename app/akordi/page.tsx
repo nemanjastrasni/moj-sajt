@@ -5,6 +5,7 @@ import Link from "@/app/components/LocalizedLink"
 import styles from "@/app/components/CatalogGuide.module.css"
 import BasicGuitarChords from "@/app/components/BasicGuitarChords"
 import GuideText from "@/app/components/GuideText"
+import { guitarPracticeSectionId, guitarPracticeSongs } from "@/lib/guitarPracticeSongs"
 
 export const metadata = publicPageMetadata("Gitarski akordi – Dijagrami i osnovni hvatovi", "Gitarski akordi Em, Am, C, G, D, Dm, E i A sa dijagramima. Nauči oznake žica i pragova, pronađi druge hvatove i pesme za vežbanje.", "/akordi")
 
@@ -32,12 +33,27 @@ export default function AkordiPage() {
         <h2 id="osnovni-akordi"><GuideText text={{ sr: "Osnovni akordi za gitaru", en: "Basic guitar chords" }} /></h2>
         <BasicGuitarChords />
       </section>
+      <section className={styles.guide} aria-labelledby={guitarPracticeSectionId}>
+        <h2 id={guitarPracticeSectionId} className="scroll-mt-4">
+          <GuideText text={{ sr: "Pesme za vežbanje akorda", en: "Songs for practising guitar chords" }} />
+        </h2>
+        <ul className={styles.practiceSongs}>
+          {guitarPracticeSongs.map(song => (
+            <li key={song.path}>
+              <h3><Link href={song.path} prefetch={false}>{song.title} – {song.artist}</Link></h3>
+              <p><strong>{song.chords.join(" · ")}</strong></p>
+              <p><GuideText text={song.exercise} /></p>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className={styles.guide}>
         <p><GuideText text={{ sr: "Najdeblja žica je levo. X: ne sviraš žicu; 0: prazna žica; tačka: mesto pritiska.", en: "The thickest string is on the left. X: omit the string; 0: open string; dot: fretted position." }} /></p>
         <p><GuideText text={{ sr: "Pronađi gitarske akorde i njihove hvatove. Počni od osnovnih dijagrama ili izaberi ton za pregled drugih oblika.", en: "Find guitar chords and their shapes. Start with the basic diagrams or choose a root note to browse other shapes." }} /></p>
         <nav className={styles.links} aria-label="Pregled akorda">
           <a href="#osnovni-akordi"><GuideText text={{ sr: "Osnovni hvatovi", en: "Basic shapes" }} /></a>
           <a href="#svi-akordi"><GuideText text={{ sr: "Akordi po osnovnom tonu", en: "Chords by root note" }} /></a>
+          <a href={`#${guitarPracticeSectionId}`}><GuideText text={{ sr: "Pesme za vežbanje", en: "Practice songs" }} /></a>
           <Link href="/pesme" prefetch={false}><GuideText text={{ sr: "Pesme sa akordima", en: "Songs with chords" }} /></Link>
         </nav>
       </div>

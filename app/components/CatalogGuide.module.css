@@ -3,3 +3,7 @@
 .guide p { margin-block: .75rem; }
 .links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+.practiceSongs { display: grid; gap: .75rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.practiceSongs li { border-top: 1px solid var(--control-line); padding-block: .25rem; }
+.practiceSongs h3 a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.practiceSongs p { margin-block: .125rem .5rem; }

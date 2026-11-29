@@ -114,11 +114,12 @@ export default async function RootPage({ params }: Props) {
       <h1 className="text-3xl font-bold mb-6">{root} akordi</h1>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
-        {chords.map((ch, i) => (
-          <div key={i} className="flex flex-col items-center gap-2">
+        {chords.map(ch => (
+          <div key={ch} id={`hvat-${ch}`} className="flex scroll-mt-4 flex-col items-center gap-2 target:outline target:outline-2 target:outline-offset-4">
             <img
               src={`/chords_final/${encodeURIComponent(ch)}_v1.png`}
               width={100}
+              height={100}
               alt={`${formatChordName(ch)} – hvat za gitaru`}
               loading="lazy"
             />

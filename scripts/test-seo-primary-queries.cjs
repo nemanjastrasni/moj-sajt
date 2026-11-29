@@ -27,6 +27,22 @@ test('guitar chord landing renders eight real shapes and crawlable root links wi
 test('new chord explanations remain available in English',()=>{
  locale='en';try{const $=load(renderToStaticMarkup(React.createElement(chords.default)));assert.match($('p').text(),/standard E–A–D–G–B–E tuning/);assert.match($('h2').text(),/Basic guitar chords/)}finally{locale='sr'}
 })
+test('practice songs have crawlable links and translated practice instructions',()=>{
+ for(const [language,heading] of [['sr','Pesme za vežbanje akorda'],['en','Songs for practising guitar chords']]){
+   locale=language
+   try {
+     const $=load(renderToStaticMarkup(React.createElement(chords.default)))
+     const section=$('section[aria-labelledby="pesme-za-vezbanje"]')
+     assert.equal(section.find('h2').text(),heading)
+     assert.deepEqual(section.find('a').map((_,link)=>$(link).attr('href')).get(),[
+       '/pesme/strane/the-beatles/let-it-be',
+       '/pesme/domace/bajaga/moji-su-drugovi',
+       '/pesme/domace/s-a-r-s/lutka',
+     ])
+     assert.match(section.find('li').first().text(),language==='sr'?/Počni od prelaza C–G/:/Start with the C–G/)
+   } finally { locale='sr' }
+ }
+})
 test('biography description uses existing opening text, preserves names and never cuts a word',()=>{
  const bio='Bilja Krstić je pevačica poznata po izvođenju tradicionalne muzike. '+ 'Dodatni podaci o muzičkoj karijeri. '.repeat(15)
  const metadata=content.biographyMetadataText({name:'Bilja Krstić',bio})

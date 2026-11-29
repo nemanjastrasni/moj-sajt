@@ -22,6 +22,12 @@ import { performerArtists, performerHref } from "@/lib/artists/performers"
 import { playlistViewerId } from "@/lib/playlists/server"
 import { omiljeneId } from "@/lib/playlists/omiljene"
 import { getSongSearchReview } from "@/lib/seo/song-search-review-server"
+import { getUsedChords, parseSongSheet } from "@/lib/chords/songSheet"
+import { getChordAssetName } from "@/lib/chords/chordAssets"
+import { guitarPracticeSectionId, guitarPracticeSongs } from "@/lib/guitarPracticeSongs"
+import GuideText from "@/app/components/GuideText"
+import LocalizedLink from "@/app/components/LocalizedLink"
+import guideStyles from "@/app/components/CatalogGuide.module.css"
 import UiText from "@/app/components/UiText"
 import Link from "next/link"
 
@@ -66,6 +72,14 @@ export default async function SongPage({ params, searchParams }: Props) {
   const returnTo = playlist ?? (fromFavorites ? "/favorite" : fromArtist ? performerHref(fromArtist) : performers[0] ? performerHref(performers[0]) : null)
   const contentVersion = songReviewVersion(song)
   const searchReview = await getSongSearchReview(song)
+  const practiceSong = searchReview ? undefined : guitarPracticeSongs.find(example => example.path === pathname)
+  const practiceChords = practiceSong ? getUsedChords(parseSongSheet(song.lyrics ?? "")) : []
+  const practiceShapes = practiceSong?.chords.flatMap(chord => {
+    if (!practiceChords.includes(chord)) return []
+    const asset = getChordAssetName(chord)
+    const root = asset?.match(/^[A-G]#?/)?.[0]
+    return asset && root ? [{ chord, href: `${routePath("akordi", root)}#hvat-${encodeURIComponent(asset)}` }] : []
+  }) ?? []
   countSongViewAfterResponse(song.id, await headers())
 
   return (
@@ -98,6 +112,21 @@ export default async function SongPage({ params, searchParams }: Props) {
       }}
       /*media={media}*/
     />
+    {practiceShapes.length > 0 && (
+      <section className={guideStyles.guide} aria-labelledby="hvatovi-za-pesmu">
+        <h2 id="hvatovi-za-pesmu">
+          <GuideText text={{ sr: "Hvatovi za ovu pesmu u originalnom tonalitetu", en: "Chord shapes for this song in the original key" }} />
+        </h2>
+        <div className={guideStyles.links}>
+          {practiceShapes.map(({ chord, href }) => <a key={chord} href={href}>{chord}</a>)}
+        </div>
+        <div className={guideStyles.links}>
+          <LocalizedLink href={`/akordi#${guitarPracticeSectionId}`} prefetch={false}>
+            <GuideText text={{ sr: "Akordi za gitaru i pesme za vežbanje", en: "Guitar chords and practice songs" }} />
+          </LocalizedLink>
+        </div>
+      </section>
+    )}
     </>
   )
 }
