@@ -18,7 +18,7 @@ export default function ArtistMosaic({ artists, category }: { artists: Artist[];
   return (
     <div className={styles.mosaic} data-artist-mosaic>
       {featured.map((artist, index) => (
-        <Link key={artist.id} href={`/pesme/${category}/${artist.slug}`} className={styles.tileLink}>
+        <Link key={artist.id} href={`/pesme/${category}/${artist.slug}`} prefetch={false} className={styles.tileLink}>
           <ArtistImage src={getArtistImage(artist)} name={artist.name} variant="tile" priority={index < 4} />
           <span className={styles.tileName}>{artist.name}</span>
         </Link>

@@ -48,6 +48,7 @@ export default async function CategoryPage(
       <nav className={styles.letters} aria-label="A-Z">
         {letters.map(letter => (
           <Link
+            prefetch={false}
             key={letter}
             href={`/pesme/${category}/slovo/${letter === "#" ? "num" : letter.toLowerCase()}`}
           >

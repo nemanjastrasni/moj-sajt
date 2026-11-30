@@ -234,6 +234,30 @@ test('immutable image caching is restricted to the content-hashed derivative dir
   assert.ok(headers.find(rule => rule.source === '/api/:path*').headers.some(header => header.key === 'X-Robots-Tag'))
   assert.equal(headers.some(rule => rule.source === '/:path*'), false)
 })
+
+test('origin cache headers cover public static files only and preserve versioned lifetimes', async () => {
+  const { getPathMatch } = require('next/dist/shared/lib/router/utils/path-match')
+  const headers = await config.headers()
+  const cacheFor = pathname => headers
+    .filter(rule => getPathMatch(rule.source)(pathname))
+    .flatMap(rule => rule.headers)
+    .filter(header => header.key.toLowerCase() === 'cache-control').at(-1)?.value
+
+  for (const pathname of ['/chords_final/F%23m_v1.png', '/chord_variants_final/Am_v2.png',
+    '/artist-photos/portrait.webp', '/images/hero/image.jpg', '/brand/logo.svg',
+    '/pwa/icon-192.png', '/guide/plejlista.png', '/fonts/songbook/example.woff2']) {
+    assert.equal(cacheFor(pathname), 'public, max-age=86400, s-maxage=604800', pathname)
+  }
+  for (const pathname of ['/images/optimized/home-ab12.webp', '/artist-photos/responsive/artist-ab12.webp']) {
+    assert.equal(cacheFor(pathname), 'public, max-age=31536000, immutable', pathname)
+  }
+  for (const pathname of ['/', '/akordi', '/api/auth/session', '/api/playlist/private', '/admin', '/profile',
+    '/login', '/plejliste/private', '/listening-playlist/private', '/avatars/person.webp',
+    '/_next/image', '/_next/static/chunks/hash.js', '/offline-sw.js', '/robots.txt',
+    '/artist-photos/responsive/manifest.json', '/images/optimized/private.html']) {
+    assert.equal(cacheFor(pathname), undefined, pathname)
+  }
+})
 test('public biography indexes share category results and cache only small public cards', async () => {
   const first = await biographyIndex.readBiographyArtists('domace')
   await biographyIndex.readBiographyArtists('domace')

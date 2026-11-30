@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: { searchParams?: Promise<Re
     <p className={styles.notice}><UiText text="Pronadjeno {count} pesama." values={{ count: total }} /></p>
     {!songs.length && <p><UiText text="Nema pesama u ovom izboru." /></p>}
     {songs.map(song => <div className={styles.row} key={song.id}>
-      <Link translate="no" href={playlistSongHref(song, "/plejliste/pesme-koje-znam?page=" + current)}>{song.artist.name}{" - "}{song.title}</Link><span className={styles.level}><SongDifficulty level={song.level} /></span>
+      <Link translate="no" href={playlistSongHref(song, "/plejliste/pesme-koje-znam?page=" + current)} prefetch={false}>{song.artist.name}{" - "}{song.title}</Link><span className={styles.level}><SongDifficulty level={song.level} /></span>
     </div>)}
     {pages > 1 && <nav className={styles.pagination}>
       {current > 1 && <Link className={styles.button} href={`?page=${current - 1}`}><UiText text="Prethodna" /></Link>}

@@ -23,7 +23,7 @@ export default function PersonalPlaylists({ playlists }: { playlists: PersonalPl
       const categories = [...new Set(playlist.songs.map(item => item.song.category))]
       const category = categories.length > 1 ? "mix" : categories[0] ?? playlist.category ?? "mix"
       return <div className={styles.row} key={playlist.id}>
-        <Link href={`/plejliste/${playlist.id}`}><strong translate="no">{playlist.name}</strong><span className={styles.meta}>{playlist.songs.length}{" "}{t("pesama")}{" · "}<CategoryLabel value={category} /></span></Link>
+        <Link href={`/plejliste/${playlist.id}`} prefetch={false}><strong translate="no">{playlist.name}</strong><span className={styles.meta}>{playlist.songs.length}{" "}{t("pesama")}{" · "}<CategoryLabel value={category} /></span></Link>
         <span className={styles.visibility} title={t(playlist.isPublic ? "Javna" : "Privatna")}>{playlist.isPublic ? <Globe /> : <LockKeyhole />}<span>{t(playlist.isPublic ? "Javna" : "Privatna")}</span></span>
         <div className={styles.actions}><PlaylistActions id={playlist.id} name={playlist.name} /></div>
       </div>

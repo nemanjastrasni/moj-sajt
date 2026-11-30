@@ -25,7 +25,7 @@ export type PlaylistSongItem = {
 }
 function SongLink({ item }: { item: PlaylistSongItem }) {
   const { t } = useI18n()
-  return <Link href={playlistSongHref(item.song, "/plejliste/" + encodeURIComponent(item.playlistId))} translate="no">
+  return <Link href={playlistSongHref(item.song, "/plejliste/" + encodeURIComponent(item.playlistId))} prefetch={false} translate="no">
     <span className={styles.muted}>{item.song.artist.name}</span>{" - "}{item.song.title}
     {item.settings && (item.settings.transpose !== 0 || item.settings.capo !== null) && <span className={styles.meta}>{t("Ton")}: {item.settings.transpose > 0 ? "+" : ""}{item.settings.transpose}{item.settings.capo !== null ? ` · Capo ${item.settings.capo}` : ""}</span>}
   </Link>

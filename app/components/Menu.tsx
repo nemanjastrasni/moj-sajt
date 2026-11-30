@@ -152,7 +152,7 @@ function HeaderNavigation({ session, status, pathname, online }: {
               <span>{t(label)}</span><ChevronRight aria-hidden="true" className="song-category-arrow" />
             </Link>)}
           </div>}
-        </> : <Link href={item.href} onClick={close} aria-current={current(item.href) ? "page" : undefined} className="guitar-link">
+        </> : <Link href={item.href} prefetch={item.href === "/akordi" ? undefined : false} onClick={close} aria-current={current(item.href) ? "page" : undefined} className="guitar-link">
           {t(item.label)}
         </Link>}
       </div>)}

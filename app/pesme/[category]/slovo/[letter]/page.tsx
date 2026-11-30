@@ -62,6 +62,7 @@ export default async function LetterPage({ params }: Props) {
   <Link
     key={artist.id}
     href={`/pesme/${category}/${artist.slug}`}
+    prefetch={false}
     className={styles.artistRow}
   >
     <ArtistImage src={getArtistImage(artist)} name={artist.name} />

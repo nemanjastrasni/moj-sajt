@@ -37,7 +37,7 @@ export default function BiografijePage() {
         </ul>
       </nav>
 
-      <div className="mb-8 flex flex-wrap gap-3"><MusicButton /><Link href="/public-listening-playlists" className="ui-button"><UiText text="Javne muzicke liste" /></Link></div>
+      <div className="mb-8 flex flex-wrap gap-3"><MusicButton /><Link href="/public-listening-playlists" prefetch={false} className="ui-button"><UiText text="Javne muzicke liste" /></Link></div>
 
       <h1 className="text-3xl font-bold mb-6">
         <GuideText text={{ sr: "Biografije i diskografije izvođača", en: "Artist biographies and discographies" }} />

@@ -50,6 +50,7 @@ export default function PopularSongs({initialSongs}:{initialSongs?:HomeSong[]}={
           {songs.map((song) => (
             <Link
               key={song.id}
+              prefetch={false}
               href={"/pesme/" + [song.category, song.artist.slug, song.slug].map(encodeURIComponent).join("/")}
               className="block px-3 py-2 rounded-lg border border-white/10 hover:bg-white/10 transition"
             >

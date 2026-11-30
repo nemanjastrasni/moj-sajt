@@ -32,7 +32,7 @@ export default function PlaylistSongNavigation({ playlistId, songId, blocked = f
   function guard(event: React.MouseEvent<HTMLAnchorElement>) { if (blocked) event.preventDefault() }
   // Ordinary links also pass through the shared playlist autosave navigation guard.
   return <nav className={styles.nav} aria-label={t("Pesme u plejlisti")}>
-    <Link href={`/plejliste/${encodeURIComponent(playlistId)}`} className={styles.name} onClick={guard} aria-disabled={blocked}>
+    <Link href={`/plejliste/${encodeURIComponent(playlistId)}`} prefetch={false} className={styles.name} onClick={guard} aria-disabled={blocked}>
       <ListMusic size={18} aria-hidden="true" /><span translate="no">{data?.name ?? t("Playlista")}</span>
     </Link>
     {data ? <span className={styles.position} aria-live="polite">{index + 1} / {data.songs.length}</span> : <span role="status" className={styles.status}>{t(error ? "Navigacija plejliste nije dostupna." : "Ucitavam playlistu...")}</span>}

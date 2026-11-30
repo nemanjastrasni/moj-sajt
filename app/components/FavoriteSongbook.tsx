@@ -86,7 +86,7 @@ export default function FavoriteSongbook({ userId, favorites }: { userId: string
           {open && <div className={styles.tools}><button type="button" disabled={busy || favorites.length > MAX_BOOK_SONGS} className={styles.button} onClick={() => setDraft(current => ({ ...current, songs: [...entries, ...favorites.filter(song => !selected.has(song.id)).map(song => ({ id: song.id, transpose: song.transpose ?? 0 }))] }))}>{t("Izaberi sve")}</button><button type="button" disabled={busy || !entries.length} className={styles.button} onClick={() => setDraft(current => ({ ...current, songs: [] }))}>{t("Ponisti izbor")}</button></div>}
           <ul className={styles.list}>{favorites.map(song => <li key={song.id} className={styles.row}>
             {open && <label className={styles.check}><input type="checkbox" disabled={busy} checked={selected.has(song.id)} onChange={() => toggleSong(song.id)} aria-label={t("Dodaj u PDF knjigu") + ": " + song.title} /></label>}
-            <Link href={song.href} translate="no"><span className={styles.muted}>{song.artist}</span><br />{song.title}</Link>
+            <Link href={song.href} prefetch={false} translate="no"><span className={styles.muted}>{song.artist}</span><br />{song.title}</Link>
             {Boolean(song.transpose) && <span className={styles.muted}>{t("Ton")} {song.transpose! > 0 ? "+" : ""}{song.transpose}</span>}
           </li>)}</ul>
         </section>

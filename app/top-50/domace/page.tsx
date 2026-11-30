@@ -19,6 +19,7 @@ export default async function Page() {
 
       {songs.map((song) => (
         <Link
+          prefetch={false}
           key={song.id}
           href={playlistSongHref(song, "/top-50/domace")}
           className="block py-2 border-b border-gray-800"

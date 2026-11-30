@@ -36,6 +36,7 @@ export default async function Top50Page({
       <div className="space-y-4">
         {songs.map((song) => (
           <Link
+            prefetch={false}
             key={song.id}
             href={playlistSongHref(song, "/top-50/" + encodeURIComponent(category))}
             className="block border-b border-gray-800 pb-3 hover:text-yellow-400 transition"

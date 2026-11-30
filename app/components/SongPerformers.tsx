@@ -8,6 +8,6 @@ export default function SongPerformers({ artists, compact = false }: { artists: 
   if (artists.length < 2) return null
   return <span className={`${styles.credit} ${compact ? styles.compact : ""}`}>
     <span className={styles.label}><Users size={16} aria-hidden="true" /><UiText text={artists.length === 2 ? "Duet" : "Saradnja"} /></span>
-    <span>{artists.map((artist, index) => <span key={artist.id}>{index > 0 && " & "}<Link href={performerHref(artist)} translate="no">{artist.name}</Link></span>)}</span>
+    <span>{artists.map((artist, index) => <span key={artist.id}>{index > 0 && " & "}<Link href={performerHref(artist)} prefetch={false} translate="no">{artist.name}</Link></span>)}</span>
   </span>
 }

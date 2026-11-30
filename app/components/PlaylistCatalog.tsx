@@ -29,7 +29,7 @@ export default async function PlaylistCatalog({ slug, page = "1", category }: { 
     <p className={styles.notice}><UiText text="Pronadjeno {count} pesama." values={{ count: total }} /></p>
     {!songs.length && <p><UiText text="Nema pesama u ovom izboru." /></p>}
     {songs.map(song => <div key={song.id} className={styles.row}>
-      <Link href={playlistSongHref(song, href(current, selectedCategory))} translate="no"><span className={styles.muted}>{song.artist.name}</span>{" - "}{song.title}</Link>
+      <Link href={playlistSongHref(song, href(current, selectedCategory))} prefetch={false} translate="no"><span className={styles.muted}>{song.artist.name}</span>{" - "}{song.title}</Link>
       <span className={styles.level}><SongDifficulty level={song.level} /></span>
     </div>)}
     {pages > 1 && <nav className={styles.pagination} aria-label="Stranice">

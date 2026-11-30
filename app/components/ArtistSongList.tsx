@@ -41,7 +41,7 @@ export function ArtistSongRows({ category, artist, songs, statuses, artistId }: 
         return { level: result.level, hasChords: result.chords.length > 0 }
       })()
       return <li key={song.id} className={styles.row}>
-      <Link href={`/pesme/${encodeURIComponent(song.artist?.category ?? category)}/${encodeURIComponent(song.artist?.slug ?? artist)}/${encodeURIComponent(song.slug)}${artistContext}`} className={styles.link}>
+      <Link href={`/pesme/${encodeURIComponent(song.artist?.category ?? category)}/${encodeURIComponent(song.artist?.slug ?? artist)}/${encodeURIComponent(song.slug)}${artistContext}`} prefetch={false} className={styles.link}>
         {assessment.hasChords ? "\uD83C\uDFB8 " : "\uD83C\uDFB5 "}
         {song.title}
         <span className={styles.difficulty}>{" \u2022 "}<SongDifficulty level={assessment.level} /></span>

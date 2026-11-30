@@ -10,7 +10,7 @@ export function BiographyLetters({ category, artists }: { category: string; arti
   return <div className={styles.page}>
     <h1 className={styles.heading}><CategoryLabel value={category} /></h1>
     {letters.length ? <nav className={styles.letters} aria-label="A-Z">
-      {letters.map(letter => <Link key={letter} href={`/biografija/${encodeURIComponent(category)}/slovo/${letter === "#" ? "num" : encodeURIComponent(letter.toLowerCase())}`}>{letter}</Link>)}
+      {letters.map(letter => <Link key={letter} href={`/biografija/${encodeURIComponent(category)}/slovo/${letter === "#" ? "num" : encodeURIComponent(letter.toLowerCase())}`} prefetch={false}>{letter}</Link>)}
     </nav> : <p><UiText text="Nema dostupnih biografija ili diskografija." /></p>}
   </div>
 }
@@ -21,7 +21,7 @@ export function BiographyArtists({ category, letter, artists }: { category: stri
     <h1 className={styles.heading}><UiText text="Izvođači" /> - {letter.toUpperCase()}</h1>
     {selected.length ? <ul>
       {selected.map(artist => <li key={artist.id}>
-        <Link href={`/biografija/${encodeURIComponent(category)}/${encodeURIComponent(artist.slug)}`} className={styles.artistRow}>
+        <Link href={`/biografija/${encodeURIComponent(category)}/${encodeURIComponent(artist.slug)}`} prefetch={false} className={styles.artistRow}>
           <ArtistImage src={getArtistImage(artist)} name={artist.name} />
           <span>{artist.name}</span>
         </Link>

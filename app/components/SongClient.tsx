@@ -84,7 +84,7 @@ export default function SongClient({ song, adminTools, performanceHref, playlist
     {playlistId && <PlaylistSongNavigation playlistId={playlistId} songId={song.id} />}
     <div className={styles.heading}><h1 translate="no">{title}</h1></div>
     {adminTools}
-    {song.performers && song.performers.length >= 2 ? <SongPerformers artists={song.performers} /> : song.artistSlug ? <Link href={`/pesme/${song.category}/${song.artistSlug}`} className={styles.artist} translate="no">{artist}</Link> : <p className={styles.artist}>{artist}</p>}
+    {song.performers && song.performers.length >= 2 ? <SongPerformers artists={song.performers} /> : song.artistSlug ? <Link href={`/pesme/${song.category}/${song.artistSlug}`} prefetch={false} className={styles.artist} translate="no">{artist}</Link> : <p className={styles.artist}>{artist}</p>}
     <div className={styles.toolbar} aria-label={t("Kontrole pesme")} data-song-toolbar>
       <SongDisplayMode lyricsOnly={lyricsOnly} change={setLyricsOnly} />
       {!lyricsOnly && <div className={styles.key}>
