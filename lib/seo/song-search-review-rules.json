@@ -292,5 +292,1811 @@
       "category": "domace",
       "fingerprint": "91049c798992e6716c33586f0a185d30fbd9d0e1d5f794cf4f74e525f6571b6c"
     }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybnnj04p4objwagmjpqoi",
+      "title": "Aber Dojde Donke",
+      "slug": "stefanovski-vlatko-aber-dojde-donke",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "1d73d48d8a1182c4d0ed99eb5321d69d1ea0edd07348afa87c3d49b451037736"
+    },
+    "target": {
+      "id": "cmn7ygapf059cobjwchz80bzn",
+      "title": "Aber Dojde Donke",
+      "slug": "vlatko-stefanovski-aber-dojde-donke",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "1d73d48d8a1182c4d0ed99eb5321d69d1ea0edd07348afa87c3d49b451037736"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybo2y04p6objwdsyzzrhw",
+      "title": "Abvbushava Azbuka",
+      "slug": "stefanovski-vlatko-abvbushava-azbuka",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "155a85d2eed968b0fc6247332ed05dbfe963b0e166cc65d4de37288a677bf24b"
+    },
+    "target": {
+      "id": "cmn7ygb5z059eobjwlk0kemyc",
+      "title": "Abvbushava Azbuka",
+      "slug": "vlatko-stefanovski-abvbushava-azbuka",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "155a85d2eed968b0fc6247332ed05dbfe963b0e166cc65d4de37288a677bf24b"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybohk04p8objw0rmawcjz",
+      "title": "Ajde Da Li Znas",
+      "slug": "stefanovski-vlatko-ajde-da-li-znas",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "5b494b387ccbdad90c4d4f1d08bd1bc3e6d92f5d23272620aa9ef8bf9ba52140"
+    },
+    "target": {
+      "id": "cmn7ygbog059gobjwn7oizfuf",
+      "title": "Ajde Da Li Znas",
+      "slug": "vlatko-stefanovski-ajde-da-li-znas",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "5b494b387ccbdad90c4d4f1d08bd1bc3e6d92f5d23272620aa9ef8bf9ba52140"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yboxn04paobjwsamz6ps4",
+      "title": "Anadolu Oyun Havasi",
+      "slug": "stefanovski-vlatko-anadolu-oyun-havasi",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "cda074219300851c03f164629121503282096805ed7a460855b64cf3b50cac56"
+    },
+    "target": {
+      "id": "cmn7ygc35059iobjwgdeky1e1",
+      "title": "Anadolu Oyun Havasi",
+      "slug": "vlatko-stefanovski-anadolu-oyun-havasi",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "cda074219300851c03f164629121503282096805ed7a460855b64cf3b50cac56"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybptl04pcobjw6oycxvxx",
+      "title": "Bistra Voda",
+      "slug": "stefanovski-vlatko-bistra-voda",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "27477959a944210bea690c9803c7a6c3fc73f58c7b41e2012eb43b6cd4b47e31"
+    },
+    "target": {
+      "id": "cmn7ygchr059kobjwc2rwv8mk",
+      "title": "Bistra Voda",
+      "slug": "vlatko-stefanovski-bistra-voda",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "27477959a944210bea690c9803c7a6c3fc73f58c7b41e2012eb43b6cd4b47e31"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybq8r04peobjw0enj64nr",
+      "title": "Bonus",
+      "slug": "stefanovski-vlatko-bonus",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "557504e2e4a2b10a6487b4d336fdc0b7d7240b5b7e2d739798fd8aab15561af4"
+    },
+    "target": {
+      "id": "cmn7ygcxh059mobjwsh9uzqp2",
+      "title": "Bonus",
+      "slug": "vlatko-stefanovski-bonus",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "557504e2e4a2b10a6487b4d336fdc0b7d7240b5b7e2d739798fd8aab15561af4"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybqnh04pgobjw23fxfaoy",
+      "title": "Cudo Za Tri Dana",
+      "slug": "stefanovski-vlatko-cudo-za-tri-dana",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "7a8fc390804b7a970b920452e04216e5cdc656eb72a97b4b1645b20620a0bb81"
+    },
+    "target": {
+      "id": "cmn7ygdeh059oobjwt1feg7eq",
+      "title": "Cudo Za Tri Dana",
+      "slug": "vlatko-stefanovski-cudo-za-tri-dana",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "7a8fc390804b7a970b920452e04216e5cdc656eb72a97b4b1645b20620a0bb81"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybr4704piobjwibc6tztb",
+      "title": "Cukni Vo Drvo",
+      "slug": "stefanovski-vlatko-cukni-vo-drvo",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "81d0c5364939365daf5095d436e614ea3bab0e7398eaa734972adced742a87ab"
+    },
+    "target": {
+      "id": "cmn7ygdwj059qobjwgjr0z6mu",
+      "title": "Cukni Vo Drvo",
+      "slug": "vlatko-stefanovski-cukni-vo-drvo",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "81d0c5364939365daf5095d436e614ea3bab0e7398eaa734972adced742a87ab"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybrjf04pkobjw6gwh5o70",
+      "title": "Cuvam Noc Od Budnih",
+      "slug": "stefanovski-vlatko-cuvam-noc-od-budnih",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "aee593b9759b51128157d49e89f1041b80b9d4fb3e6947de819052e61ef96927"
+    },
+    "target": {
+      "id": "cmn7ygeeg059sobjw7q6npayz",
+      "title": "Cuvam Noc Od Budnih",
+      "slug": "vlatko-stefanovski-cuvam-noc-od-budnih",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "aee593b9759b51128157d49e89f1041b80b9d4fb3e6947de819052e61ef96927"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybs1804pmobjws92piulo",
+      "title": "Devetka Uvod",
+      "slug": "stefanovski-vlatko-devetka-uvod",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "5c28d2d31d50c6537e43b9d04bb93dd4dc8d766e9cf225a0db659444442fe083"
+    },
+    "target": {
+      "id": "cmn7ygew6059uobjw06hrhuuf",
+      "title": "Devetka Uvod",
+      "slug": "vlatko-stefanovski-devetka-uvod",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "5c28d2d31d50c6537e43b9d04bb93dd4dc8d766e9cf225a0db659444442fe083"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybsh604poobjwwxr7lp0u",
+      "title": "Dikijeva Igra",
+      "slug": "stefanovski-vlatko-dikijeva-igra",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "496ca2b7841239d779085c28d296a5c218246428b2966a8cdeb02763a1a97f05"
+    },
+    "target": {
+      "id": "cmn7ygfbw059wobjwsj9ihpse",
+      "title": "Dikijeva Igra",
+      "slug": "vlatko-stefanovski-dikijeva-igra",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "496ca2b7841239d779085c28d296a5c218246428b2966a8cdeb02763a1a97f05"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybswk04pqobjwqq7n25q4",
+      "title": "Femme Fatale",
+      "slug": "stefanovski-vlatko-femme-fatale",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "cc5004f4ae69a3a5423ba11bd5636d29e007f8ab989d02e6fc38282d5971f0ab"
+    },
+    "target": {
+      "id": "cmn7ygft5059yobjwl7t4l3pc",
+      "title": "Femme Fatale",
+      "slug": "vlatko-stefanovski-femme-fatale",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "cc5004f4ae69a3a5423ba11bd5636d29e007f8ab989d02e6fc38282d5971f0ab"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybtb904psobjwryhmiadg",
+      "title": "Gajdarsko Oro",
+      "slug": "stefanovski-vlatko-gajdarsko-oro",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "806bebf6dda02380ce9a9586070f27e15c831aade810dffd5fc848ca2a500806"
+    },
+    "target": {
+      "id": "cmn7yggfl05a0objw67fms9k0",
+      "title": "Gajdarsko Oro",
+      "slug": "vlatko-stefanovski-gajdarsko-oro",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "806bebf6dda02380ce9a9586070f27e15c831aade810dffd5fc848ca2a500806"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybtuk04puobjwilw97bn5",
+      "title": "Gipsy Song",
+      "slug": "stefanovski-vlatko-gipsy-song",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "7a4b9da4992c44be8a9af55c2f748b0065ae1ae614821ac5f55618f6ee032912"
+    },
+    "target": {
+      "id": "cmn7yggue05a2objwasux7okb",
+      "title": "Gipsy Song",
+      "slug": "vlatko-stefanovski-gipsy-song",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "7a4b9da4992c44be8a9af55c2f748b0065ae1ae614821ac5f55618f6ee032912"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybuar04pwobjw56jhbill",
+      "title": "Ima Jedno Nesto",
+      "slug": "stefanovski-vlatko-ima-jedno-nesto",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "dd45082136ec6f89c02e7d59a48268674cacbb6a5572edfb2dbb4709fd5650b4"
+    },
+    "target": {
+      "id": "cmn7ygh9w05a4objw55ardncs",
+      "title": "Ima Jedno Nesto",
+      "slug": "vlatko-stefanovski-ima-jedno-nesto",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "dd45082136ec6f89c02e7d59a48268674cacbb6a5572edfb2dbb4709fd5650b4"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybuq904pyobjw40keivp6",
+      "title": "Jovano Jovanke",
+      "slug": "stefanovski-vlatko-jovano-jovanke",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "53b2ab83b64f7fd2f607e0103e84e0d72edf3142bcbfcc63edf0a24f0b200915"
+    },
+    "target": {
+      "id": "cmn7yghpa05a6objw7a0cxnct",
+      "title": "Jovano Jovanke",
+      "slug": "vlatko-stefanovski-jovano-jovanke",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "53b2ab83b64f7fd2f607e0103e84e0d72edf3142bcbfcc63edf0a24f0b200915"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybv8704q0objwd29f0iqt",
+      "title": "Kako Ti Je Drago",
+      "slug": "stefanovski-vlatko-kako-ti-je-drago",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "182de25f4aa952e46d0e2fe8d321ee02cf75987e5dce9234b0e9323d9bbd3d00"
+    },
+    "target": {
+      "id": "cmn7ygi5x05a8objw3wzi5c4k",
+      "title": "Kako Ti Je Drago",
+      "slug": "vlatko-stefanovski-kako-ti-je-drago",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "182de25f4aa952e46d0e2fe8d321ee02cf75987e5dce9234b0e9323d9bbd3d00"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybvoe04q2objwbljgnm6p",
+      "title": "Kalajdzijsko Oro",
+      "slug": "stefanovski-vlatko-kalajdzijsko-oro",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "75dbe2ba03f4f5e5ab362c907d996143d37f37b55a39561c886b6ff133a63df9"
+    },
+    "target": {
+      "id": "cmn7ygiox05aaobjwtn7dvtgh",
+      "title": "Kalajdzijsko Oro",
+      "slug": "vlatko-stefanovski-kalajdzijsko-oro",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "75dbe2ba03f4f5e5ab362c907d996143d37f37b55a39561c886b6ff133a63df9"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybw6r04q4objwdx9x17i0",
+      "title": "Kao Kakao",
+      "slug": "stefanovski-vlatko-kao-kakao",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "c20c4a58161ead6c8557e0a734885bb1160cde9b795f0ee290687b366d773740"
+    },
+    "target": {
+      "id": "cmn7ygj8k05acobjwkrjlqxv5",
+      "title": "Kao Kakao",
+      "slug": "vlatko-stefanovski-kao-kakao",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "c20c4a58161ead6c8557e0a734885bb1160cde9b795f0ee290687b366d773740"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybwld04q6objw5xd36arr",
+      "title": "Kumova Slama",
+      "slug": "stefanovski-vlatko-kumova-slama",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "92fed52da49fc8104373ad9c554e4576015aa625968fdabb467146ca025fc79b"
+    },
+    "target": {
+      "id": "cmn7ygjow05aeobjwdar0xv3u",
+      "title": "Kumova Slama",
+      "slug": "vlatko-stefanovski-kumova-slama",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "92fed52da49fc8104373ad9c554e4576015aa625968fdabb467146ca025fc79b"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybx1u04q8objw5ygx2l8n",
+      "title": "Mamurni Ljudi",
+      "slug": "stefanovski-vlatko-mamurni-ljudi",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "51a06dfb0499c4d069458d7f18f7aa335daebbf2ea60c59642f99ce5773ea977"
+    },
+    "target": {
+      "id": "cmn7ygk4205agobjwg49ppn8y",
+      "title": "Mamurni Ljudi",
+      "slug": "vlatko-stefanovski-mamurni-ljudi",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "51a06dfb0499c4d069458d7f18f7aa335daebbf2ea60c59642f99ce5773ea977"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybxhs04qaobjwtmxqaabl",
+      "title": "Ne Si Ga Prodavaj Koljo",
+      "slug": "stefanovski-vlatko-ne-si-ga-prodavaj-koljo",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "a872d37b0d9cec0cb40ae0176bde138821b88258939bd1a90863a3113cf2d4d7"
+    },
+    "target": {
+      "id": "cmn7ygkkm05aiobjwqz6cgndr",
+      "title": "Ne Si Ga Prodavaj Koljo",
+      "slug": "vlatko-stefanovski-ne-si-ga-prodavaj-koljo",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "a872d37b0d9cec0cb40ae0176bde138821b88258939bd1a90863a3113cf2d4d7"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybyao04qcobjwten7egna",
+      "title": "Nisam Tvoj",
+      "slug": "stefanovski-vlatko-nisam-tvoj",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "fcf11e0174f7fe0e2a8455c06af511548c21f56f717028d29c0f46cf81ddf72b"
+    },
+    "target": {
+      "id": "cmn7ygl2g05akobjwij7imv92",
+      "title": "Nisam Tvoj",
+      "slug": "vlatko-stefanovski-nisam-tvoj",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "fcf11e0174f7fe0e2a8455c06af511548c21f56f717028d29c0f46cf81ddf72b"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybys904qeobjw1yewz2uu",
+      "title": "Nostalgija",
+      "slug": "stefanovski-vlatko-nostalgija",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "83f1c034881ab043892fa077c18199b18d257f757e07c547c1d970e9b2d2d2d7"
+    },
+    "target": {
+      "id": "cmn7yglhm05amobjwb5bh4ebg",
+      "title": "Nostalgija",
+      "slug": "vlatko-stefanovski-nostalgija",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "83f1c034881ab043892fa077c18199b18d257f757e07c547c1d970e9b2d2d2d7"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybz7h04qgobjwq14jlfvl",
+      "title": "Ova E Balkan",
+      "slug": "stefanovski-vlatko-ova-e-balkan",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "089c529443bc0d351f15e5ab5fdd4bdbb2fb926bd2f5940f7bab9321a54111db"
+    },
+    "target": {
+      "id": "cmn7yglyl05aoobjw8wahzev2",
+      "title": "Ova E Balkan",
+      "slug": "vlatko-stefanovski-ova-e-balkan",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "089c529443bc0d351f15e5ab5fdd4bdbb2fb926bd2f5940f7bab9321a54111db"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybzml04qiobjw5hbzy29q",
+      "title": "Pajduska",
+      "slug": "stefanovski-vlatko-pajduska",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "dd47195fbbc62475f6ab6c98da1c63e19494fe8a61fda728b5aab87d15b55cda"
+    },
+    "target": {
+      "id": "cmn7ygmee05aqobjw8eubwbio",
+      "title": "Pajduska",
+      "slug": "vlatko-stefanovski-pajduska",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "dd47195fbbc62475f6ab6c98da1c63e19494fe8a61fda728b5aab87d15b55cda"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yc01t04qkobjwowjr5i1e",
+      "title": "Pesna Za Prijatelot",
+      "slug": "stefanovski-vlatko-pesna-za-prijatelot",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "d243ed7e90349c441602ea11d75ca7afffb06d03156a889604452f38c76d04c6"
+    },
+    "target": {
+      "id": "cmn7ygmtw05asobjwxd0l7sjb",
+      "title": "Pesna Za Prijatelot",
+      "slug": "vlatko-stefanovski-pesna-za-prijatelot",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "d243ed7e90349c441602ea11d75ca7afffb06d03156a889604452f38c76d04c6"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yc0gf04qmobjwc0x7c3w6",
+      "title": "Raspukala Sar Planina",
+      "slug": "stefanovski-vlatko-raspukala-sar-planina",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "2f014c46c419e87b3d4bfb675bb61f218bf56781e36d2ffc913356d1f19f0b65"
+    },
+    "target": {
+      "id": "cmn7ygnas05auobjwsqh9zop7",
+      "title": "Raspukala Sar Planina",
+      "slug": "vlatko-stefanovski-raspukala-sar-planina",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "2f014c46c419e87b3d4bfb675bb61f218bf56781e36d2ffc913356d1f19f0b65"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yc0xt04qoobjwkbn4t6f3",
+      "title": "Romansa",
+      "slug": "stefanovski-vlatko-romansa",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "24721c5866a5153c2b26c435d71a746377ffb6bcecb6bec4ef17d22a4af8f331"
+    },
+    "target": {
+      "id": "cmn7ygnql05awobjw5sldpjhr",
+      "title": "Romansa",
+      "slug": "vlatko-stefanovski-romansa",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "24721c5866a5153c2b26c435d71a746377ffb6bcecb6bec4ef17d22a4af8f331"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yc1dj04qqobjwbs5kdi6d",
+      "title": "Skopje",
+      "slug": "stefanovski-vlatko-skopje",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "27f3e7521b00b581a0b0c3ce11215ae94397ea52711964a565adf576a4c810cc"
+    },
+    "target": {
+      "id": "cmn7ygo9b05ayobjwbggneb4m",
+      "title": "Skopje",
+      "slug": "vlatko-stefanovski-skopje",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "27f3e7521b00b581a0b0c3ce11215ae94397ea52711964a565adf576a4c810cc"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yc1t804qsobjwdn3ham5o",
+      "title": "Sutka By Night",
+      "slug": "stefanovski-vlatko-sutka-by-night",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "021a1c91cf8e60d16f50abd3dd68bc68c264e555b05d66c4af3a1335514f93b6"
+    },
+    "target": {
+      "id": "cmn7ygoq405b0objwni5hf3sq",
+      "title": "Sutka By Night",
+      "slug": "vlatko-stefanovski-sutka-by-night",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "021a1c91cf8e60d16f50abd3dd68bc68c264e555b05d66c4af3a1335514f93b6"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yc27g04quobjw1f9n8n8z",
+      "title": "Tako Blizu Tangenta",
+      "slug": "stefanovski-vlatko-tako-blizu-tangenta",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "73cb551d21fdce48534e58a6b696d80a3ab89feffcd4b88da3b950446295b3d2"
+    },
+    "target": {
+      "id": "cmn7ygp6i05b2objwbumsbtu6",
+      "title": "Tako Blizu Tangenta",
+      "slug": "vlatko-stefanovski-tako-blizu-tangenta",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "73cb551d21fdce48534e58a6b696d80a3ab89feffcd4b88da3b950446295b3d2"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yc2m004qwobjw9isv9mbv",
+      "title": "Talasna Duzina",
+      "slug": "stefanovski-vlatko-talasna-duzina",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "c0816558b12f2d3e88daeb80329b5223586afece37394c4289d9f7a7b54edc7f"
+    },
+    "target": {
+      "id": "cmn7ygpmi05b4objwbq6l7ftw",
+      "title": "Talasna Duzina",
+      "slug": "vlatko-stefanovski-talasna-duzina",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "c0816558b12f2d3e88daeb80329b5223586afece37394c4289d9f7a7b54edc7f"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yc30r04qyobjweei2tcy4",
+      "title": "Uci Me Majko Karaj Me",
+      "slug": "stefanovski-vlatko-uci-me-majko-karaj-me",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "b7e1cf13d42fb39a15a8bbe23ef7f06ed18eb46821f927000ee2250cd8aada8d"
+    },
+    "target": {
+      "id": "cmn7ygq4x05b6objwto7fqk4l",
+      "title": "Uci Me Majko Karaj Me",
+      "slug": "vlatko-stefanovski-uci-me-majko-karaj-me",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "b7e1cf13d42fb39a15a8bbe23ef7f06ed18eb46821f927000ee2250cd8aada8d"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yc3js04r0objwuu833sff",
+      "title": "Verba Nadez Ljubov",
+      "slug": "stefanovski-vlatko-verba-nadez-ljubov",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "4c5bcf93a96b23e6a6687c58d591bf0c58e61b9de6570bd027cc64b134c499f3"
+    },
+    "target": {
+      "id": "cmn7ygqk405b8objwvwkdcce3",
+      "title": "Verba Nadez Ljubov",
+      "slug": "vlatko-stefanovski-verba-nadez-ljubov",
+      "artistId": "cmmwlgdms007iobak6jfy4x6h",
+      "artistSlug": "vlatko-stefanovski",
+      "category": "domace",
+      "fingerprint": "4c5bcf93a96b23e6a6687c58d591bf0c58e61b9de6570bd027cc64b134c499f3"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vr77a015hob8ghmo2y55u",
+      "title": "Amigo",
+      "slug": "dedic-arsen-amigo",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "b8a0466cf8176de9074244ad3c31dfca9facde3c063d10bdbea3e3497ae15ebf"
+    },
+    "target": {
+      "id": "cmn7vif0b004tob8g5rxsa5q4",
+      "title": "Amigo",
+      "slug": "arsen-dedic-amigo",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "b8a0466cf8176de9074244ad3c31dfca9facde3c063d10bdbea3e3497ae15ebf"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vr7mi015job8gl6l0y1s5",
+      "title": "Balada O Prolaznosti",
+      "slug": "dedic-arsen-balada-o-prolaznosti",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "ebb93d72c670118fe640bc75c8700edede08253ed1f4d94d2bac545d291831fe"
+    },
+    "target": {
+      "id": "cmn7vifik004vob8gb3p81mhx",
+      "title": "Balada O Prolaznosti",
+      "slug": "arsen-dedic-balada-o-prolaznosti",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "ebb93d72c670118fe640bc75c8700edede08253ed1f4d94d2bac545d291831fe"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vr89m015lob8gurpa87qd",
+      "title": "Bit Ces Uvjek Moja",
+      "slug": "dedic-arsen-bit-ces-uvjek-moja",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "d580283635d39b0a337242e9f4ca8e9f339c1d31d12fccc5dec481debfc41e6e"
+    },
+    "target": {
+      "id": "cmn7vig1p004xob8gm09aiv0z",
+      "title": "Bit Ces Uvjek Moja",
+      "slug": "arsen-dedic-bit-ces-uvjek-moja",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "d580283635d39b0a337242e9f4ca8e9f339c1d31d12fccc5dec481debfc41e6e"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vr8pm015nob8g7nifi0d9",
+      "title": "Covjek Kao Ja",
+      "slug": "dedic-arsen-covjek-kao-ja",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f9ac795e7bfd6ab6e47447f9e13029fcfc8e219fa0cc3170449279b04d363919"
+    },
+    "target": {
+      "id": "cmn7vigi0004zob8g3c1wjn5z",
+      "title": "Covjek Kao Ja",
+      "slug": "arsen-dedic-covjek-kao-ja",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f9ac795e7bfd6ab6e47447f9e13029fcfc8e219fa0cc3170449279b04d363919"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vr94s015pob8g395mv1ay",
+      "title": "Dida Moj",
+      "slug": "dedic-arsen-dida-moj",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "e62c9ed044a1d59f2931fe295000a64be9c636aa5e0bd51b3fcacc18f99b4143"
+    },
+    "target": {
+      "id": "cmn7vigyh0051ob8g55ns7xtd",
+      "title": "Dida Moj",
+      "slug": "arsen-dedic-dida-moj",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "e62c9ed044a1d59f2931fe295000a64be9c636aa5e0bd51b3fcacc18f99b4143"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vr9j1015rob8g267q5pnb",
+      "title": "Djevojka Iz Moga Kraja",
+      "slug": "dedic-arsen-djevojka-iz-moga-kraja",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "ccbe73db2664060f96e0a6c5540985dabf0cbf34e9e963a82b27c32e5f3b3c43"
+    },
+    "target": {
+      "id": "cmn7vihfc0053ob8gvmfmuf22",
+      "title": "Djevojka Iz Moga Kraja",
+      "slug": "arsen-dedic-djevojka-iz-moga-kraja",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "ccbe73db2664060f96e0a6c5540985dabf0cbf34e9e963a82b27c32e5f3b3c43"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vra23015tob8gu4t1fb8q",
+      "title": "Djevojka Za Jedan Dan",
+      "slug": "dedic-arsen-djevojka-za-jedan-dan",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "fca5cb80f3d86f4dc9404e893deef55aceaf34ae2a7d72cb0def9dd264e97786"
+    },
+    "target": {
+      "id": "cmn7vihwz0055ob8gdxeybkhj",
+      "title": "Djevojka Za Jedan Dan",
+      "slug": "arsen-dedic-djevojka-za-jedan-dan",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "fca5cb80f3d86f4dc9404e893deef55aceaf34ae2a7d72cb0def9dd264e97786"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vraiy015vob8g7da7jpz5",
+      "title": "Duso Moja",
+      "slug": "dedic-arsen-duso-moja",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "5d530b48e79f2d588f523647da8ab4850a0d1498b29f340e63cb125619eabff3"
+    },
+    "target": {
+      "id": "cmn7viidf0057ob8gkni1bngg",
+      "title": "Duso Moja",
+      "slug": "arsen-dedic-duso-moja",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "5d530b48e79f2d588f523647da8ab4850a0d1498b29f340e63cb125619eabff3"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrayz015xob8gfo9pf8bw",
+      "title": "Ja Nisam Kao Ti",
+      "slug": "dedic-arsen-ja-nisam-kao-ti",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "00ecf54e86bc5314f9947c6d8b66b29c8f3df5351c09f98c8d38ab8886efc0aa"
+    },
+    "target": {
+      "id": "cmn7viisw0059ob8gdsfolz4r",
+      "title": "Ja Nisam Kao Ti",
+      "slug": "arsen-dedic-ja-nisam-kao-ti",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "00ecf54e86bc5314f9947c6d8b66b29c8f3df5351c09f98c8d38ab8886efc0aa"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrbg6015zob8gpi3kn83y",
+      "title": "Jer Ti Ljubis Drugoga",
+      "slug": "dedic-arsen-jer-ti-ljubis-drugoga",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "460e639ca2266be1d98b784e07898503c33974b8dcde336728cb78fe63bf5f44"
+    },
+    "target": {
+      "id": "cmn7vijbp005bob8g65rxx19i",
+      "title": "Jer Ti Ljubis Drugoga",
+      "slug": "arsen-dedic-jer-ti-ljubis-drugoga",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "460e639ca2266be1d98b784e07898503c33974b8dcde336728cb78fe63bf5f44"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrbw50161ob8g0zmljhd0",
+      "title": "Kamarade",
+      "slug": "dedic-arsen-kamarade",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f2b74f47cdb16db75eab8660f9f7512a8dfbc81509ce7a11642e5925ca4fd2b4"
+    },
+    "target": {
+      "id": "cmn7vijsd005dob8gjd4kkt5s",
+      "title": "Kamarade",
+      "slug": "arsen-dedic-kamarade",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f2b74f47cdb16db75eab8660f9f7512a8dfbc81509ce7a11642e5925ca4fd2b4"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrccs0163ob8gbti141k6",
+      "title": "Kuca Pored Mora",
+      "slug": "dedic-arsen-kuca-pored-mora",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f058654c51dde5a1625bd3ee80b47418974aa8967bd31c5d17cf399fb5d11812"
+    },
+    "target": {
+      "id": "cmn7vikks005fob8gcoydirsl",
+      "title": "Kuca Pored Mora",
+      "slug": "arsen-dedic-kuca-pored-mora",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f058654c51dde5a1625bd3ee80b47418974aa8967bd31c5d17cf399fb5d11812"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrcsu0165ob8gljl5l4o2",
+      "title": "Milena",
+      "slug": "dedic-arsen-milena",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f009c015cf4ed008ea593e4ee13f7f2e8d9ccefff791726575b318db57b249ba"
+    },
+    "target": {
+      "id": "cmn7vil1m005hob8gou1mf9s9",
+      "title": "Milena",
+      "slug": "arsen-dedic-milena",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f009c015cf4ed008ea593e4ee13f7f2e8d9ccefff791726575b318db57b249ba"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrd9l0167ob8gsbr8kfli",
+      "title": "Mladosti",
+      "slug": "dedic-arsen-mladosti",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "11c08562f03edf99f1dca0b49378814b2e2ae3238d5ff3ce3bcc86b8b9d138ba"
+    },
+    "target": {
+      "id": "cmn7vilhy005job8gdqp3xish",
+      "title": "Mladosti",
+      "slug": "arsen-dedic-mladosti",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "11c08562f03edf99f1dca0b49378814b2e2ae3238d5ff3ce3bcc86b8b9d138ba"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrdrq0169ob8gjk9we4fq",
+      "title": "Moderato Cantabile",
+      "slug": "dedic-arsen-moderato-cantabile",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "ea52cb9aa30bf350c0734ce0e665216e589fb7b2eacbb0afd94c25a0fda71139"
+    },
+    "target": {
+      "id": "cmn7vilz2005lob8gdna7yc7n",
+      "title": "Moderato Cantabile",
+      "slug": "arsen-dedic-moderato-cantabile",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "ea52cb9aa30bf350c0734ce0e665216e589fb7b2eacbb0afd94c25a0fda71139"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vre99016bob8g3fxx3xl5",
+      "title": "Na Balkonu",
+      "slug": "dedic-arsen-na-balkonu",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "2792e64119f136e931581b9692565ea133afad8c0ef9b45afebb7a7fa5561016"
+    },
+    "target": {
+      "id": "cmn7vimeo005nob8gx5g30l2p",
+      "title": "Na Balkonu",
+      "slug": "arsen-dedic-na-balkonu",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "2792e64119f136e931581b9692565ea133afad8c0ef9b45afebb7a7fa5561016"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrep1016dob8g53hyaab3",
+      "title": "Ne Placi Mila Moja",
+      "slug": "dedic-arsen-ne-placi-mila-moja",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "2bf978600ce12e5111070f8aeb86451f19f3edff94681ceecf9bd9801dd613ee"
+    },
+    "target": {
+      "id": "cmn7vimwq005pob8g04emio7q",
+      "title": "Ne Placi Mila Moja",
+      "slug": "arsen-dedic-ne-placi-mila-moja",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "2bf978600ce12e5111070f8aeb86451f19f3edff94681ceecf9bd9801dd613ee"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrf6g016fob8g8pb4onmj",
+      "title": "Ni Ti Ni Ja To Nismo Mogli Znati",
+      "slug": "dedic-arsen-ni-ti-ni-ja-to-nismo-mogli-znati",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f8c8b6cd3e86333df5aa404f1bf959bb156b24b7a8848ec462b78970b3848268"
+    },
+    "target": {
+      "id": "cmn7vindc005rob8gvg48ougq",
+      "title": "Ni Ti Ni Ja To Nismo Mogli Znati",
+      "slug": "arsen-dedic-ni-ti-ni-ja-to-nismo-mogli-znati",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f8c8b6cd3e86333df5aa404f1bf959bb156b24b7a8848ec462b78970b3848268"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrfp6016hob8gqcumslg3",
+      "title": "Odlazak",
+      "slug": "dedic-arsen-odlazak",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "fb2929b5ce2d18f5731293eb5cdf590b7af85535d89e9b414ddcdc7a45433570"
+    },
+    "target": {
+      "id": "cmn7vinsy005tob8g6achsr0a",
+      "title": "Odlazak",
+      "slug": "arsen-dedic-odlazak",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "fb2929b5ce2d18f5731293eb5cdf590b7af85535d89e9b414ddcdc7a45433570"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrg3v016job8g929jio6a",
+      "title": "Ono Sve Sto Znas O Meni",
+      "slug": "dedic-arsen-ono-sve-sto-znas-o-meni",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "e6f1a696d06a579e10327a4a410042c2aa975bdc3d67c1249ca747d7640fed80"
+    },
+    "target": {
+      "id": "cmn7vio8y005vob8gjb5mjc18",
+      "title": "Ono Sve Sto Znas O Meni",
+      "slug": "arsen-dedic-ono-sve-sto-znas-o-meni",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "e6f1a696d06a579e10327a4a410042c2aa975bdc3d67c1249ca747d7640fed80"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrgja016lob8gi5en445g",
+      "title": "Otkako Te Ne Volim",
+      "slug": "dedic-arsen-otkako-te-ne-volim",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f0cc8d65da556b61aa7028b99153613239135736c76dc164db76953eb0e915b7"
+    },
+    "target": {
+      "id": "cmn7vioqt005xob8g2dupl7bd",
+      "title": "Otkako Te Ne Volim",
+      "slug": "arsen-dedic-otkako-te-ne-volim",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "f0cc8d65da556b61aa7028b99153613239135736c76dc164db76953eb0e915b7"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrgyf016nob8gcwefxpha",
+      "title": "Pegasto Dekle",
+      "slug": "dedic-arsen-pegasto-dekle",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "b81b6c31ede3345da548f8d69e8a45286472fe3e98350097a4c583769759eef4"
+    },
+    "target": {
+      "id": "cmn7vip9d005zob8gspxs9mub",
+      "title": "Pegasto Dekle",
+      "slug": "arsen-dedic-pegasto-dekle",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "b81b6c31ede3345da548f8d69e8a45286472fe3e98350097a4c583769759eef4"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrhhq016pob8g95y11zj0",
+      "title": "Sa Okusom Mora",
+      "slug": "dedic-arsen-sa-okusom-mora",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "003491fc8c62b138bf755bc2cf69664c5bcc04183bf2017311c93eb4dab60a45"
+    },
+    "target": {
+      "id": "cmn7vipoe0061ob8g2m8y4ym7",
+      "title": "Sa Okusom Mora",
+      "slug": "arsen-dedic-sa-okusom-mora",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "003491fc8c62b138bf755bc2cf69664c5bcc04183bf2017311c93eb4dab60a45"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrhx8016rob8go7b250xl",
+      "title": "Sanjam Te",
+      "slug": "dedic-arsen-sanjam-te",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "8bf6b16496f3ccbba18a44943f9a2a76a75115aa0e9f9b3b9aeec3764b147798"
+    },
+    "target": {
+      "id": "cmn7viq4w0063ob8gfprbirvh",
+      "title": "Sanjam Te",
+      "slug": "arsen-dedic-sanjam-te",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "8bf6b16496f3ccbba18a44943f9a2a76a75115aa0e9f9b3b9aeec3764b147798"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrif8016tob8gu04dcilf",
+      "title": "Stari Vuci",
+      "slug": "dedic-arsen-stari-vuci",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "3596091ae16234f730786f6e1c4a0016f777a1674c1bfda71da454ec10a81494"
+    },
+    "target": {
+      "id": "cmn7viqle0065ob8gw899srh0",
+      "title": "Stari Vuci",
+      "slug": "arsen-dedic-stari-vuci",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "3596091ae16234f730786f6e1c4a0016f777a1674c1bfda71da454ec10a81494"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrixp016vob8g2ad0dcd5",
+      "title": "Sve Te Vodilo K Meni",
+      "slug": "dedic-arsen-sve-te-vodilo-k-meni",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "c8371ee7ad0752385fb668b1d74680c83f4892b8f4a5d198baec044ba803fc71"
+    },
+    "target": {
+      "id": "cmn7virmv0067ob8gydjegkyh",
+      "title": "Sve Te Vodilo K Meni",
+      "slug": "arsen-dedic-sve-te-vodilo-k-meni",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "c8371ee7ad0752385fb668b1d74680c83f4892b8f4a5d198baec044ba803fc71"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrjez016xob8g6pr6e5f3",
+      "title": "Takvim Sjajem Moze Sjati",
+      "slug": "dedic-arsen-takvim-sjajem-moze-sjati",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "75fe42f6d786e2f7de7a997eb13090547d247c7c7cd943b5f38e9afb41abac2b"
+    },
+    "target": {
+      "id": "cmn7vis3r0069ob8gwd2dv3e2",
+      "title": "Takvim Sjajem Moze Sjati",
+      "slug": "arsen-dedic-takvim-sjajem-moze-sjati",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "75fe42f6d786e2f7de7a997eb13090547d247c7c7cd943b5f38e9afb41abac2b"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrjwo016zob8g4rirgzgx",
+      "title": "Tko Mnogo Daje Malo Prima",
+      "slug": "dedic-arsen-tko-mnogo-daje-malo-prima",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "97744ea329c63f823745fe876dab8e86fefa2f82e2dd5962c988b61983bb3bab"
+    },
+    "target": {
+      "id": "cmn7viskh006bob8g9cf5hfqa",
+      "title": "Tko Mnogo Daje Malo Prima",
+      "slug": "arsen-dedic-tko-mnogo-daje-malo-prima",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "97744ea329c63f823745fe876dab8e86fefa2f82e2dd5962c988b61983bb3bab"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vrkby0171ob8gv6dq3slw",
+      "title": "To Je Moj Svijet",
+      "slug": "dedic-arsen-to-je-moj-svijet",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "16596bf5ae959246282d1f0e44a087b42db4008a437e04d4bfb86f1426a41b01"
+    },
+    "target": {
+      "id": "cmn7vit09006dob8ggsf1ls48",
+      "title": "To Je Moj Svijet",
+      "slug": "arsen-dedic-to-je-moj-svijet",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "16596bf5ae959246282d1f0e44a087b42db4008a437e04d4bfb86f1426a41b01"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vs6s20173ob8grir9gump",
+      "title": "Vlakom Prema Jugu",
+      "slug": "dedic-arsen-vlakom-prema-jugu",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "8bfa4e232fb20fb5d6e487109526975d9b66a6fa6c19890f12353602943b4bb8"
+    },
+    "target": {
+      "id": "cmn7vitxh006hob8gnti1zth9",
+      "title": "Vlakom Prema Jugu",
+      "slug": "arsen-dedic-vlakom-prema-jugu",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "8bfa4e232fb20fb5d6e487109526975d9b66a6fa6c19890f12353602943b4bb8"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7vs7bm0175ob8g40wd40pz",
+      "title": "Vracam Se Tu",
+      "slug": "dedic-arsen-vracam-se-tu",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "717ef39d84fbf1b62ab725096274d41c2ff2ab30d0fc609e4ffedcce1db53514"
+    },
+    "target": {
+      "id": "cmn7viudl006job8gqpbc49bh",
+      "title": "Vracam Se Tu",
+      "slug": "arsen-dedic-vracam-se-tu",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "717ef39d84fbf1b62ab725096274d41c2ff2ab30d0fc609e4ffedcce1db53514"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7x83jw016dobjw8sve7npk",
+      "title": "Tvoje Nijezne Godine",
+      "slug": "dedic-arsen-tvoje-nijezne-godine",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "91886bdb3e6fd80f137abb02d7fcd3c3738961ecfdf6c7e0ce0f879cc784da58"
+    },
+    "target": {
+      "id": "cmn7vitfg006fob8gqyidnoj8",
+      "title": "Tvoje Nijezne Godine",
+      "slug": "arsen-dedic-tvoje-nijezne-godine",
+      "artistId": "cmmxst04r005dobh83cuy4y6c",
+      "artistSlug": "arsen-dedic",
+      "category": "domace",
+      "fingerprint": "91886bdb3e6fd80f137abb02d7fcd3c3738961ecfdf6c7e0ce0f879cc784da58"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydlzz04xqobjwtd699r46",
+      "title": "Apsolutno Sve",
+      "slug": "topic-dado-apsolutno-sve",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "a3334f4745493cba7ab8074b114401057e26108a4e08603487b48ed76295e22a"
+    },
+    "target": {
+      "id": "cmn7vp3pv00wpob8g9gg9c3gd",
+      "title": "Apsolutno Sve",
+      "slug": "dado-topic-apsolutno-sve",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "a3334f4745493cba7ab8074b114401057e26108a4e08603487b48ed76295e22a"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydmem04xsobjw8vszms2j",
+      "title": "Bajka O Ljubavi",
+      "slug": "topic-dado-bajka-o-ljubavi",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "bdec3064a149e0eaa5779d5b4d3394cc2344fa94f6c04f6517b73df5ebd69fa8"
+    },
+    "target": {
+      "id": "cmn7vp45w00wrob8gg2ug3ga7",
+      "title": "Bajka O Ljubavi",
+      "slug": "dado-topic-bajka-o-ljubavi",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "bdec3064a149e0eaa5779d5b4d3394cc2344fa94f6c04f6517b73df5ebd69fa8"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydmtj04xuobjw6x967eey",
+      "title": "Cekajuci Jutro",
+      "slug": "topic-dado-cekajuci-jutro",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "b022c4bf43452666bb7ba1fc1947d90f257cee300e7a3a40d460fca48a048983"
+    },
+    "target": {
+      "id": "cmn7vp4m600wtob8g4aa1juka",
+      "title": "Cekajuci Jutro",
+      "slug": "dado-topic-cekajuci-jutro",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "b022c4bf43452666bb7ba1fc1947d90f257cee300e7a3a40d460fca48a048983"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydnaa04xwobjwpoovdjvb",
+      "title": "Da Li Znas Da Te Volim",
+      "slug": "topic-dado-da-li-znas-da-te-volim",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "0d27fd47c2a93dc567cfc55202853c64b34e7b18ccca10426bebafef3a31f8c5"
+    },
+    "target": {
+      "id": "cmn7vp55e00wvob8gk8kygrcx",
+      "title": "Da Li Znas Da Te Volim",
+      "slug": "dado-topic-da-li-znas-da-te-volim",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "0d27fd47c2a93dc567cfc55202853c64b34e7b18ccca10426bebafef3a31f8c5"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydnp304xyobjwrh3kjmkh",
+      "title": "Dok Ja I Moj Mis Sviramo Jazz",
+      "slug": "topic-dado-dok-ja-i-moj-mis-sviramo-jazz",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "4a968ae6bb50885a84ea29545539d7c3df0de3767c47e6e3e3a833fed5275f32"
+    },
+    "target": {
+      "id": "cmn7vp5op00wxob8gc13ryoou",
+      "title": "Dok Ja I Moj Mis Sviramo Jazz",
+      "slug": "dado-topic-dok-ja-i-moj-mis-sviramo-jazz",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "4a968ae6bb50885a84ea29545539d7c3df0de3767c47e6e3e3a833fed5275f32"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydo4p04y0objwaky57izt",
+      "title": "Elizabet",
+      "slug": "topic-dado-elizabet",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "797c24f1bfc162b3e7a295ac502c7ae9a8133b89f0f6e021713ee69e2ded906f"
+    },
+    "target": {
+      "id": "cmn7vp65b00wzob8g1vxnwogb",
+      "title": "Elizabet",
+      "slug": "dado-topic-elizabet",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "797c24f1bfc162b3e7a295ac502c7ae9a8133b89f0f6e021713ee69e2ded906f"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydojw04y2objwvuhyyv79",
+      "title": "Hegedupa Upa",
+      "slug": "topic-dado-hegedupa-upa",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "abfcf8d22fb90fe90a571ca5fc724caa332cddde6abc6e0c3120d11aaa36c0b5"
+    },
+    "target": {
+      "id": "cmn7vp6k800x1ob8g107iaz80",
+      "title": "Hegedupa Upa",
+      "slug": "dado-topic-hegedupa-upa",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "abfcf8d22fb90fe90a571ca5fc724caa332cddde6abc6e0c3120d11aaa36c0b5"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydoz504y4objwc4vegasv",
+      "title": "Igraj Narode Moj",
+      "slug": "topic-dado-igraj-narode-moj",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "fa721a6c39b36c9db3ccd52a18ce9da73a60418f613c14fb51bb24389957cfb7"
+    },
+    "target": {
+      "id": "cmn7vp76p00x3ob8gu8r1ro98",
+      "title": "Igraj Narode Moj",
+      "slug": "dado-topic-igraj-narode-moj",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "fa721a6c39b36c9db3ccd52a18ce9da73a60418f613c14fb51bb24389957cfb7"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydpej04y6objw9k73ywnq",
+      "title": "Jednom Ce Neko",
+      "slug": "topic-dado-jednom-ce-neko",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "3bea68013f4ae645243c00a78f71e254a24e5cc6e3c9b634135a79e7b09f234b"
+    },
+    "target": {
+      "id": "cmn7vp7pw00x5ob8g5wnqq3ja",
+      "title": "Jednom Ce Neko",
+      "slug": "dado-topic-jednom-ce-neko",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "3bea68013f4ae645243c00a78f71e254a24e5cc6e3c9b634135a79e7b09f234b"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydptf04y8objw7qisaj2v",
+      "title": "Jer Sve Je U Pjesmi Sto Covjeku Treba",
+      "slug": "topic-dado-jer-sve-je-u-pjesmi-sto-covjeku-treba",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "ea597a20171371140487423d4291999dd4c131746398de30d6df29eb05cdead7"
+    },
+    "target": {
+      "id": "cmn7vp88s00x7ob8g87wpxtz9",
+      "title": "Jer Sve Je U Pjesmi Sto Covjeku Treba",
+      "slug": "dado-topic-jer-sve-je-u-pjesmi-sto-covjeku-treba",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "ea597a20171371140487423d4291999dd4c131746398de30d6df29eb05cdead7"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydqdk04yaobjwxhoa0jsy",
+      "title": "Makedonija",
+      "slug": "topic-dado-makedonija",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "50088726aa66cf2744ee47233d6f01eb3f98744ae16700c0502102987956835e"
+    },
+    "target": {
+      "id": "cmn7vp8s900x9ob8gv4uk98jc",
+      "title": "Makedonija",
+      "slug": "dado-topic-makedonija",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "50088726aa66cf2744ee47233d6f01eb3f98744ae16700c0502102987956835e"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydqsm04ycobjwrqwsxgca",
+      "title": "Pjesma No 3",
+      "slug": "topic-dado-pjesma-no-3",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "48288abd56ae47c46816589e8042779e7616c7de68854cc13daa96859057673f"
+    },
+    "target": {
+      "id": "cmn7vp9b100xbob8g2k3wh6vb",
+      "title": "Pjesma No 3",
+      "slug": "dado-topic-pjesma-no-3",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "48288abd56ae47c46816589e8042779e7616c7de68854cc13daa96859057673f"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydr6r04yeobjw5ujcqozp",
+      "title": "Princeza",
+      "slug": "topic-dado-princeza",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "38d3b24a07da7287b96aeafaafdeed962853d171c211a319e42b87d97b58973d"
+    },
+    "target": {
+      "id": "cmn7vp9w300xdob8gmj8pwvbh",
+      "title": "Princeza",
+      "slug": "dado-topic-princeza",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "38d3b24a07da7287b96aeafaafdeed962853d171c211a319e42b87d97b58973d"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydroo04ygobjw3fcexhli",
+      "title": "Reci Ciganko Sto Mi U Dlanu Pise",
+      "slug": "topic-dado-reci-ciganko-sto-mi-u-dlanu-pise",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "05bdd6afab691948e9e2b39a016744689e4f211b1f41734f6dfd1882b430aca7"
+    },
+    "target": {
+      "id": "cmn7vpadw00xfob8gzuji1nn0",
+      "title": "Reci Ciganko Sto Mi U Dlanu Pise",
+      "slug": "dado-topic-reci-ciganko-sto-mi-u-dlanu-pise",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "05bdd6afab691948e9e2b39a016744689e4f211b1f41734f6dfd1882b430aca7"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yds4s04yiobjwme9r63ob",
+      "title": "Superstar",
+      "slug": "topic-dado-superstar",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "4dae61e534a6d985a85d1bce9beb0669fbf6e3a13e01ef39565cff63aa045d5f"
+    },
+    "target": {
+      "id": "cmn7vpax100xhob8geqlpp730",
+      "title": "Superstar",
+      "slug": "dado-topic-superstar",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "4dae61e534a6d985a85d1bce9beb0669fbf6e3a13e01ef39565cff63aa045d5f"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydsj304ykobjwh5c48gsu",
+      "title": "Tin I Tina",
+      "slug": "topic-dado-tin-i-tina",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "43c4a95a154c79276da4a3129af767c45e6582c46d765d3360e28ada5a88be41"
+    },
+    "target": {
+      "id": "cmn7vpbii00xjob8grvajaemp",
+      "title": "Tin I Tina",
+      "slug": "dado-topic-tin-i-tina",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "43c4a95a154c79276da4a3129af767c45e6582c46d765d3360e28ada5a88be41"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydsxe04ymobjwujeo9nkd",
+      "title": "Za Koji Zivot Treba Da Se Rodim",
+      "slug": "topic-dado-za-koji-zivot-treba-da-se-rodim",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "8cb86955b961766844478dc83bb2aeb7c9ef5308e6f3eec42dbe9214fe135541"
+    },
+    "target": {
+      "id": "cmn7vpc9900xlob8gbvkc5xee",
+      "title": "Za Koji Zivot Treba Da Se Rodim",
+      "slug": "dado-topic-za-koji-zivot-treba-da-se-rodim",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "8cb86955b961766844478dc83bb2aeb7c9ef5308e6f3eec42dbe9214fe135541"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydtck04yoobjwzgxhrl5h",
+      "title": "Zivjeti Slobodno",
+      "slug": "topic-dado-zivjeti-slobodno",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "3af3bd53373f5f3bead454d3d68e3d11af229a956170d560ef90054504e89260"
+    },
+    "target": {
+      "id": "cmn7vpcog00xnob8g0iluj0ol",
+      "title": "Zivjeti Slobodno",
+      "slug": "dado-topic-zivjeti-slobodno",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "3af3bd53373f5f3bead454d3d68e3d11af229a956170d560ef90054504e89260"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ydtse04yqobjw3fevtukv",
+      "title": "Zivot U Cizmama S Visokom Petom",
+      "slug": "topic-dado-zivot-u-cizmama-s-visokom-petom",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "9c75f53fe7575b6acc65c647e511205a153b65a2db0cf23cea212866ab745232"
+    },
+    "target": {
+      "id": "cmn7vpd3r00xpob8gsiny2jz6",
+      "title": "Zivot U Cizmama S Visokom Petom",
+      "slug": "dado-topic-zivot-u-cizmama-s-visokom-petom",
+      "artistId": "cmmxswqzk00o6ob3gyp0fevgs",
+      "artistSlug": "dado-topic",
+      "category": "domace",
+      "fingerprint": "9c75f53fe7575b6acc65c647e511205a153b65a2db0cf23cea212866ab745232"
+    }
   }
 ]
