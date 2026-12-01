@@ -11,9 +11,10 @@ import { PUBLIC_CATEGORIES, publicUrl, routePath, SITE_URL } from "./site"
 import { staticTranslatedRoutes } from "../i18n/routes"
 import { reviewedBiographyRoute } from "../biographies/routes"
 import exactSongRedirects from "./exact-song-redirects.json"
+import legacyRedirects from "./legacy-redirects.json"
 
 export const SITEMAP_BATCH_SIZE = 1000
-const redirectedSongUrls = new Set(exactSongRedirects.map(rule => publicUrl(rule.source)))
+const redirectedSongUrls = new Set([...exactSongRedirects, ...legacyRedirects].map(rule => publicUrl(rule.source)))
 export const sitemapStaticPaths = ["/", "/aplikacija", "/pesme", "/biografija", "/akordi", "/stimer", "/vodici", ...guitarGuides.map(guide => guidePath(guide.slug)), "/plejliste", "/public-listening-playlists", "/o-nama", "/kontakt", "/foto-izvori", "/wiki-izvori", "/prijava-povrede", ...CHORD_ROOTS.map(root => routePath("akordi", root)), ...catalogEntries.map(entry => routePath("plejliste", entry.slug)), ...PUBLIC_CATEGORIES.map(category => routePath("top-50", category)), ...PUBLIC_CATEGORIES.flatMap(category => [routePath("pesme", category), routePath("biografija", category)])]
 const where = { artist: { category: { in: [...PUBLIC_CATEGORIES] } }, lyrics: { not: "" } }
 async function songWhere() {
@@ -61,7 +62,7 @@ const publicPage = unstable_cache(async (kind: "songs" | "artists", page: number
     }
     return urls
   })
-}, ["seo-sitemap-pages-v4", SITE_URL, songSearchReviewRevision], { revalidate: 300, tags: ["seo-sitemap"] })
+}, ["seo-sitemap-pages-v5", SITE_URL, songSearchReviewRevision], { revalidate: 300, tags: ["seo-sitemap"] })
 
 export async function sitemapPage(file: string): Promise<string | null> {
   if (file === "pages.xml") return xmlUrlset([...sitemapStaticPaths, ...staticTranslatedRoutes.map(pair => pair.en)].map(publicUrl))

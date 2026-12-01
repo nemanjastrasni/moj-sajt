@@ -65,7 +65,7 @@ test('deletion gate requires deployed same-origin 308 redirects, working targets
   await assert.rejects(verifyRedirects('http://localhost',good,rules))
 })
 test('redirect rules have unique exact sources, no loops and no private/account routes',()=>{
-  assert.equal(redirects.length,37)
+  assert.equal(redirects.length,39)
   const sources=new Set(redirects.map(rule=>rule.source));assert.equal(sources.size,redirects.length)
   for(const rule of redirects){assert.ok(!sources.has(rule.destination));assert.ok(/^\/(pesme|biografija)\//.test(rule.source));assert.equal(rule.permanent,true)}
 })

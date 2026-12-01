@@ -183,5 +183,15 @@
     "source": "/pesme/domace/lacni-franc/zadnja-vecerja",
     "destination": "/pesme/domace/lacni-franz/zadnja-vecerja",
     "permanent": true
+  },
+  {
+    "source": "/pesme/strane/the-rolling-stones/angie",
+    "destination": "/pesme/strane/the-rolling-stones/angie-2",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/strane/the-beatles/yesterday",
+    "destination": "/pesme/strane/the-beatles/yesterday-1",
+    "permanent": true
   }
 ]
