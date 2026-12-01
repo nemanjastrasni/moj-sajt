@@ -60,9 +60,12 @@ async function main() {
   if (values.mode !== 'plan') {
     core.requireThat(values.plan, 'PLAN_REQUIRED')
     plan = JSON.parse(await fs.readFile(path.resolve(values.plan), 'utf8'))
-    core.validateRedirects(plan.pairs, require('../lib/seo/legacy-redirects.json'))
     const published = require('../lib/seo/exact-song-redirects.json')
-    core.requireThat(core.hash(published) === core.hash(plan.pairs.map(({ source, destination, permanent }) => ({ source, destination, permanent }))), 'REDIRECT_FILE_DOES_NOT_MATCH_PLAN')
+    core.validateRedirects(published, require('../lib/seo/legacy-redirects.json'))
+    const publishedBySource = new Map(published.map(rule => [rule.source, rule]))
+    core.requireThat(plan.pairs.every(({ source, destination, permanent }) =>
+      permanent === true && publishedBySource.get(source)?.destination === destination
+    ), 'REDIRECT_FILE_DOES_NOT_MATCH_PLAN')
     if (values.mode === 'apply') {
       // This deliberately runs before any SQL mutation. A successful deploy is mandatory.
       redirectCheck = await core.verifyRedirects(values.origin, fetch, plan.pairs)

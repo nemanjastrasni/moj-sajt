@@ -178,5 +178,10 @@
     "source": "/pesme/narodne/nick-cave--the-bad-seeds/o-children",
     "destination": "/pesme/strane/nick-cave--the-bad-seeds/o-children",
     "permanent": true
+  },
+  {
+    "source": "/pesme/domace/lacni-franc/zadnja-vecerja",
+    "destination": "/pesme/domace/lacni-franz/zadnja-vecerja",
+    "permanent": true
   }
 ]

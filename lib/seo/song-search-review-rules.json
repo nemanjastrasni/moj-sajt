@@ -250,5 +250,47 @@
       "category": "domace",
       "fingerprint": "623abdece7a00073c6ae22ddd75cf5baad4bfc31d00b2ad07c62812a0ddc06e1"
     }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7yb95c04ncobjwtvqkzx0a",
+      "title": "Ceta Ludjaka",
+      "slug": "sobic-miladin-ceta-ludjaka",
+      "artistId": "cmmxsy7bk020yob3ghzjzl1n4",
+      "artistSlug": "miladin-sobic",
+      "category": "domace",
+      "fingerprint": "efd9c7adb6381c056ec3abf6170a0ec8972e4c7303d68361dfe3e0a507906fb2"
+    },
+    "target": {
+      "id": "cmn7xxtbz032eobjw2ytqbtj0",
+      "title": "Ceta Ludjaka",
+      "slug": "miladin-sobic-ceta-ludjaka",
+      "artistId": "cmmxsy7bk020yob3ghzjzl1n4",
+      "artistSlug": "miladin-sobic",
+      "category": "domace",
+      "fingerprint": "efd9c7adb6381c056ec3abf6170a0ec8972e4c7303d68361dfe3e0a507906fb2"
+    }
+  },
+  {
+    "kind": "duplicate",
+    "source": {
+      "id": "cmn7ybdci04nuobjw77zsdz1i",
+      "title": "Ne Pokusavaj Mijenjat Me",
+      "slug": "sobic-miladin-ne-pokusavaj-mijenjat-me",
+      "artistId": "cmmxsy7bk020yob3ghzjzl1n4",
+      "artistSlug": "miladin-sobic",
+      "category": "domace",
+      "fingerprint": "91049c798992e6716c33586f0a185d30fbd9d0e1d5f794cf4f74e525f6571b6c"
+    },
+    "target": {
+      "id": "cmn7xxxqm032wobjwdqf4fn3t",
+      "title": "Ne Pokusavaj Mijenjat Me",
+      "slug": "miladin-sobic-ne-pokusavaj-mijenjat-me",
+      "artistId": "cmmxsy7bk020yob3ghzjzl1n4",
+      "artistSlug": "miladin-sobic",
+      "category": "domace",
+      "fingerprint": "91049c798992e6716c33586f0a185d30fbd9d0e1d5f794cf4f74e525f6571b6c"
+    }
   }
 ]

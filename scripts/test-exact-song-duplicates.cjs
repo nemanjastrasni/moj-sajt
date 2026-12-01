@@ -31,8 +31,10 @@ test('a reviewed canonical target stays; changed content, URLs, metadata or new 
 })
 test('the committed redirect list matches the reviewed IDs and has no conflicts, chains, patterns or loops', () => {
   const plan = require('./data/exact-song-duplicates-2026-11-16.json'), redirects = require('../lib/seo/exact-song-redirects.json'), legacy = require('../lib/seo/legacy-redirects.json')
-  assert.equal(plan.pairs.length, 299); assert.deepEqual(redirects, plan.pairs.map(({ source, destination, permanent }) => ({ source, destination, permanent })))
-  core.validateRedirects(plan.pairs, legacy)
+  const originalSources = new Set(plan.pairs.map(pair => pair.source))
+  assert.equal(plan.pairs.length, 299)
+  assert.deepEqual(redirects.filter(rule => originalSources.has(rule.source)), plan.pairs.map(({ source, destination, permanent }) => ({ source, destination, permanent })))
+  core.validateRedirects(redirects, legacy)
   assert.equal(new Set(plan.pairs.map(pair => pair.remove.id)).size, plan.pairs.length)
   assert.ok(!plan.pairs.some(pair => plan.pairs.some(other => pair.keep.id === other.remove.id)))
   for (const invalid of [[...redirects, redirects[0]], [{ ...redirects[0], destination: redirects[0].source }], [{ ...redirects[0], source: '/pesme/domace/artist/:slug' }], [{ ...redirects[0], destination: 'https://other.example' }]]) assert.throws(() => core.validateRedirects(invalid))

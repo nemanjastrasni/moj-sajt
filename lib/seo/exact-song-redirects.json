@@ -1493,5 +1493,440 @@
     "source": "/pesme/narodne/pedja-medenica/neka-boli",
     "destination": "/pesme/narodne/pedja-medenica/neka-boli-2",
     "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-ana-nirvana",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-ana-nirvana",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-bili-cvitak",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-bili-cvitak",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-boje-su-u-nama",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-boje-su-u-nama",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-chicago",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-chicago",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-dijete-ulice",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-dijete-ulice",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-dobre-vibracije",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-dobre-vibracije",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-doci-cu-ti-u-snovima",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-doci-cu-ti-u-snovima",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-dom",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-dom",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-idemo-kroz-zivot",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-idemo-kroz-zivot",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-ima-li-neko-kao-ja",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-ima-li-neko-kao-ja",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-ivana",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-ivana",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-kad-si-mlad",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-kad-si-mlad",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-lijepo-lijepo-neopisivo",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-lijepo-lijepo-neopisivo",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-ljubav-je-zakon",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-ljubav-je-zakon",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-mi-nismo-sami",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-mi-nismo-sami",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-mi-smo-pali-s-marsa",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-mi-smo-pali-s-marsa",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-moderna-djevojka",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-moderna-djevojka",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-neprilagodjen",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-neprilagodjen",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-njezno-njezno-njeznije",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-njezno-njezno-njeznije",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-odvedi-me-iz-ovog-grada",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-odvedi-me-iz-ovog-grada",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-pjevajmo-do-zore",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-pjevajmo-do-zore",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-rob-ljubavi",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-rob-ljubavi",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-sestra-noc",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-sestra-noc",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-sjecam-se-prvog-poljupca",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-sjecam-se-prvog-poljupca",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-srce-na-cesti",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-srce-na-cesti",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-ti-zracis-zrake-kroz-grad",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-ti-zracis-zrake-kroz-grad",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-uhvati-vjetar",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-uhvati-vjetar",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-valovi",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-valovi",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-zajedno",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-zajedno",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-zamisli-zivot-u-ritmu-muzike-za-ples",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-zamisli-zivot-u-ritmu-muzike-za-ples",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/jura-stublic/jura-stublic-zona-sumraka",
+    "destination": "/pesme/domace/jura-stublic/stublic-jura-zona-sumraka",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-a-vrijeme-ide-dalje",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-a-vrijeme-ide-dalje",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-antiratna-pjesma-od-majmuna-mi-nijesmo",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-antiratna-pjesma-od-majmuna-mi-nijesmo",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-asik-ajsa",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-asik-ajsa",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-bio-sam-jednom-novembar",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-bio-sam-jednom-novembar",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-bolesno-ljeto",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-bolesno-ljeto",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-cipele-nove",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-cipele-nove",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-desetka-iz-drugarstva",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-desetka-iz-drugarstva",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-djon",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-djon",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-dzemper-za-vinograd",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-dzemper-za-vinograd",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-hram-ljubavi",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-hram-ljubavi",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-ljubav-je-u-krizi",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-ljubav-je-u-krizi",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-marija",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-marija",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-mlada-jela",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-mlada-jela",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-od-druga-do-druga",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-od-druga-do-druga",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-opet-krivi-tip",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-opet-krivi-tip",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-pokvaren-telefon",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-pokvaren-telefon",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-prvi-jutarnji",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-prvi-jutarnji",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-stare-novine",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-stare-novine",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-stari-kisobran",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-stari-kisobran",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-sunce-tebi-sunce-meni",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-sunce-tebi-sunce-meni",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-sutomore",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-sutomore",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-svetionik",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-svetionik",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-svetozara-markovica-39",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-svetozara-markovica-39",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-to-sam-ja",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-to-sam-ja",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-umjesto-gluposti",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-umjesto-gluposti",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-zana",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-zana",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/miladin-sobic/miladin-sobic-zazvoni-zvono",
+    "destination": "/pesme/domace/miladin-sobic/sobic-miladin-zazvoni-zvono",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-cokolada",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-cokolada",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-dok-dobuje-kisa-u-ritmu-tam-tama",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-dok-dobuje-kisa-u-ritmu-tam-tama",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-gde-si-sada-cica-maco",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-gde-si-sada-cica-maco",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-glavna-ptica",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-glavna-ptica",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-hajde-sanjaj-me-sanjaj",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-hajde-sanjaj-me-sanjaj",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-jutros-su",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-jutros-su",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-kenozoik",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-kenozoik",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-ljubavi-nemoj-se-ljutiti",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-ljubavi-nemoj-se-ljutiti",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-malena",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-malena",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-maljciki",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-maljciki",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-marsal",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-marsal",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-moj-grad",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-moj-grad",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-nebeska-tema",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-nebeska-tema",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-nemo",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-nemo",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-nocas-trazim",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-nocas-trazim",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-odbrana",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-odbrana",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-odnesi-me",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-odnesi-me",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-ona-to-zna",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-ona-to-zna",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-plastika",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-plastika",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-poslednji-dani",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-poslednji-dani",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-radostan-dan",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-radostan-dan",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-retko-te-vidjam-sa-devojkama",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-retko-te-vidjam-sa-devojkama",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-rusija",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-rusija",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-stranac-u-noci",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-stranac-u-noci",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-svakog-jutra",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-svakog-jutra",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-sve-lazi-sveta",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-sve-lazi-sveta",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-sve-sto-hocu-da-znam",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-sve-sto-hocu-da-znam",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-vise-nisam-tu",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-vise-nisam-tu",
+    "permanent": true
+  },
+  {
+    "source": "/pesme/domace/vlada-divljan/vlada-divljan-zasto-su-danas-devojke-ljute",
+    "destination": "/pesme/domace/vlada-divljan/divljan-vlada-zasto-su-danas-devojke-ljute",
+    "permanent": true
   }
 ]
