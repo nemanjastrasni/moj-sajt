@@ -14,7 +14,7 @@ function makePlan(snapshot, reviewed = []) {
     groups.get(key).push(row)
   }
   const referenced = id => snapshot.references.some(ref => ref.rows.some(row => row[ref.column] === id)) || snapshot.auditIds.includes(id)
-  const protectedIds = new Set(reviewed.map(rule => rule.target.id))
+  const protectedIds = new Set(reviewed.flatMap(rule => rule.target ? [rule.target.id] : []))
   for (const songs of groups.values()) {
     if (songs.length < 2) continue
     const artist = snapshot.artists.find(row => row.id === songs[0].artistId)

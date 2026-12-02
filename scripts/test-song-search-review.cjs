@@ -4,10 +4,10 @@ const {test,beforeEach}=require('node:test'),assert=require('node:assert/strict'
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{load}=require('cheerio')
 const root=path.resolve(__dirname,'..'),original=Module._load,cacheStore=new Map()
 const make=(id,lyrics,slug=id)=>({id,title:'Probna pesma',slug,lyrics,chords:null,artist:{id:'artist',slug:'artist',category:'domace',name:'Probni izvodjac'},performers:[]})
-const initial=[make('fragment','Am\nKratak probni pocetak...'),make('complete','Am C G\nProbni ceo zapis za ovu sintetičku proveru.'),make('duplicate','C G\nProbni zajednicki zapis.'),make('preferred','C G\nProbni zajednicki zapis.'),make('ordinary','Am')]
+const initial=[make('fragment','Am\nKratak probni pocetak...'),make('complete','Am C G\nProbni ceo zapis za ovu sintetičku proveru.'),make('duplicate','C G\nProbni zajednicki zapis.'),make('preferred','C G\nProbni zajednicki zapis.'),make('ordinary','Am'),make('fragment-without-alternative','Am\nProbni red.')]
 const hash=song=>createHash('sha256').update(JSON.stringify([song.lyrics,song.chords])).digest('hex')
 const snapshot=id=>{const s=initial.find(song=>song.id===id);return{id:s.id,title:s.title,slug:s.slug,artistId:s.artist.id,artistSlug:s.artist.slug,category:s.artist.category,fingerprint:hash(s)}}
-const rules=[{kind:'incomplete',source:snapshot('fragment'),target:snapshot('complete')},{kind:'duplicate',source:snapshot('duplicate'),target:snapshot('preferred')}]
+const rules=[{kind:'incomplete',source:snapshot('fragment'),target:snapshot('complete')},{kind:'duplicate',source:snapshot('duplicate'),target:snapshot('preferred')},{kind:'incomplete',source:snapshot('fragment-without-alternative'),target:null}]
 let rows,calls,down
 const prisma={song:{
  findFirst:async query=>{calls.push(['first',query]);if(down)throw Error('private-db-secret');return rows.find(song=>song.id===query.where.id)||null},
@@ -50,10 +50,10 @@ test('ordinary short songs are not classified by length and do not add a target 
 test('a confirmed fragment has a visible alternative, truthful metadata and noindex while retaining its song ID',async()=>{
  const metadata=await page.generateMetadata(props('fragment'))
  assert.deepEqual(metadata.robots,{index:false,follow:true})
- assert.match(metadata.title,/početni fragment/)
+ assert.match(metadata.title,/nepotpun zapis/)
  assert.equal(new URL(metadata.alternates.canonical).pathname,'/pesme/domace/artist/fragment')
  const $=load(renderToStaticMarkup(await page.default(props('fragment'))))
- assert.ok($('aside').text().includes('početni fragment'))
+ assert.ok($('aside').text().includes('nepotpun'))
  assert.equal($('aside a').attr('href'),'/pesme/domace/artist/complete')
  assert.equal($('[data-song-id]').attr('data-song-id'),'fragment')
  assert.equal($('[data-playlist-id]').attr('data-playlist-id'),'user-list')
@@ -63,6 +63,20 @@ test('editing a fragment automatically removes the version-bound notice and noin
  assert.equal((await page.generateMetadata(props('fragment'))).robots,undefined)
  assert.equal(load(renderToStaticMarkup(await page.default(props('fragment'))))('aside').length,0)
  assert.equal(calls.length,0)
+})
+test('a fragment without an alternative stays playable, is noindex, and does not query a target',async()=>{
+ const slug='fragment-without-alternative'
+ const metadata=await page.generateMetadata(props(slug))
+ const $=load(renderToStaticMarkup(await page.default(props(slug))))
+ assert.deepEqual(metadata.robots,{index:false,follow:true})
+ assert.ok($('aside').text().includes('nepotpun'))
+ assert.equal($('aside a').length,0)
+ assert.equal($('[data-song-id]').attr('data-song-id'),slug)
+ assert.equal($('[data-playlist-id]').attr('data-playlist-id'),'user-list')
+ assert.deepEqual(calls,[])
+ rows.find(song=>song.id===slug).chords='Am G C'
+ assert.equal((await page.generateMetadata(props(slug))).robots,undefined)
+ assert.match(await maps.sitemapPage('songs-0.xml'),/\/fragment-without-alternative<\/loc>/)
 })
 test('missing or edited alternatives never leave a broken recommendation and do not fail the fragment',async()=>{
  rows=rows.filter(song=>song.id!=='complete')
@@ -100,9 +114,9 @@ test('optional canonical-target failure falls back to the current readable page'
 test('sitemap counts and batches use the same version-checked exclusions without exposing private data',async()=>{
  const xml=await maps.sitemapPage('songs-0.xml')
  assert.match(xml,/\/complete<\/loc>/);assert.match(xml,/\/preferred<\/loc>/);assert.match(xml,/\/ordinary<\/loc>/)
- assert.doesNotMatch(xml,/\/fragment<\/loc>|\/duplicate<\/loc>|fingerprint|lyrics|user-list/)
+ assert.doesNotMatch(xml,/\/fragment<\/loc>|\/fragment-without-alternative<\/loc>|\/duplicate<\/loc>|fingerprint|lyrics|user-list/)
  const filter=calls.find(([kind])=>kind==='count')[1].where.id.notIn
- assert.deepEqual([...filter].sort(),['duplicate','fragment'])
+ assert.deepEqual([...filter].sort(),['duplicate','fragment','fragment-without-alternative'])
  const pageQuery=calls.find(([kind,query])=>kind==='many'&&query.take===1000)[1]
  assert.deepEqual(pageQuery.where.id.notIn,filter)
  assert.equal(calls.filter(([kind,query])=>kind==='many'&&query.where.id?.in).length,1)

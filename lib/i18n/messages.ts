@@ -83,7 +83,7 @@ export const english: Record<string, string> = {
   "Učitavam capo preporuke...": "Loading capo suggestions...",
   "Capo preporuke nisu dostupne. Pokušaj ponovo.": "Capo suggestions are unavailable. Try again.",
   "Učitavam alat...": "Loading tool...",
-  "Ovaj zapis sadrži samo početni fragment pesme.": "This chart contains only the beginning of the song.",
+  "Ovaj zapis pesme je nepotpun.": "This song chart is incomplete.",
   "Otvori potpuniji zapis ove pesme": "Open a more complete chart of this song",
   "Vodiči za gitaru": "Guitar guides",
   "Vodič za čitanje akorda i dijagrama": "Guide to reading chords and diagrams",

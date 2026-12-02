@@ -6,6 +6,7 @@ import { reviewedSongIds, songSearchReviewRevision, songReviewRule, songSearchRe
 export const getSongSearchReview = cache(async (song: SearchReviewSong) => {
   const rule = songReviewRule(song)
   if (!rule) return null
+  if (!rule.target) return resolveSongSearchReview(song, [])
   try {
     const target = await prisma.song.findFirst({ where: { id: rule.target.id }, select: songSearchReviewSelect })
     return resolveSongSearchReview(song, target ? [target] : [])

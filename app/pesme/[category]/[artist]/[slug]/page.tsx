@@ -87,7 +87,7 @@ export default async function SongPage({ params, searchParams }: Props) {
     <Breadcrumbs items={[{ name: "Početna", path: "/" }, { name: "Pesme", path: "/pesme" }, { name: getCategoryLabel(category), path: routePath("pesme", category) }, { name: song.artist.name, path: routePath("pesme", category, song.artist.slug) }, { name: song.title, path: routePath("pesme", category, song.artist.slug, song.slug) }]} />
     {returnTo && <BackNavigationTarget pathname={pathname} href={returnTo} />}
     {searchReview?.kind === "incomplete" && <aside aria-label="Napomena o zapisu pesme" className="my-4 rounded-lg border border-amber-500/50 p-4 leading-relaxed">
-      <p><UiText text="Ovaj zapis sadrži samo početni fragment pesme." /></p>
+      <p><UiText text="Ovaj zapis pesme je nepotpun." /></p>
       {searchReview.alternativePath && <Link href={searchReview.alternativePath} prefetch={false} className="inline-block py-2 underline underline-offset-2"><UiText text="Otvori potpuniji zapis ove pesme" /></Link>}
     </aside>}
     <SongClient
