@@ -92,5 +92,9 @@ test("duets return to the credited performer used to open them, without trusting
       assert.equal(tree.props.children.find(child => child?.type === marker).props.href, expected)
       assert.equal(tree.props.children.find(child => child?.type === SongClient).props.song.performers.length, 2)
     }
+    song.performers[0].showOnArtistPage = false
+    const tree = await SongPage(props({ artist: "first" }))
+    assert.equal(tree.props.children.find(child => child?.type === marker).props.href, "/pesme/narodne/drugi")
+    assert.equal(tree.props.children.find(child => child?.type === SongClient).props.song.performers.length, 2)
   } finally { delete song.performers }
 })

@@ -58,7 +58,7 @@ async function main() {
     }
     const plan = collaborationPlan([...artists, ...profiles]), before = await fingerprints(db)
     const exists = Boolean((await db.query("SELECT to_regclass('public.\"SongPerformer\"') AS name")).rows[0].name)
-    const existing = exists ? (await db.query('SELECT * FROM public."SongPerformer" ORDER BY "songId",position')).rows : []
+    const existing = exists ? (await db.query('SELECT "songId","artistId",position FROM public."SongPerformer" ORDER BY "songId",position')).rows : []
     const added = [], conflicts = []
     for (const item of plan.ready) for (const song of songs.filter(song => song.artistId === item.source.id)) {
       const expected = item.performers.map((artist, position) => ({ songId: song.id, artistId: artist.id, position }))

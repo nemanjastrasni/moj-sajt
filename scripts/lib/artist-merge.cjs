@@ -67,7 +67,10 @@ function plan(state, input) {
     const moves = sourceSongs.map(song => { let slug = song.slug, suffix = 2; while (used.has(slug))
         slug = song.slug + '-' + suffix++; used.add(slug); return { id: song.id, title: song.title, oldSlug: song.slug, slug, category: song.category }; });
     const affected = new Set(state.credits.filter(p => p.artistId === source.id).map(p => p.songId));
-    const performanceMoves = [...affected].map(songId => { const positions = state.credits.filter(p => p.songId === songId && [source.id, target.id].includes(p.artistId)).map(p => p.position); return { songId, position: Math.min(...positions) }; });
+    const performanceMoves = [...affected].map(songId => {
+        const credits = state.credits.filter(p => p.songId === songId && [source.id, target.id].includes(p.artistId));
+        return { songId, position: Math.min(...credits.map(p => p.position)), showOnArtistPage: credits.some(p => p.showOnArtistPage !== false) };
+    });
     let profile = null;
     if (sourceProfile || targetProfile) {
         const base = targetProfile ?? sourceProfile;
@@ -100,7 +103,7 @@ async function apply(db, actorId, input) {
         await db.query('UPDATE public."Song" SET "artistId"=$2,slug=$3 WHERE id=$1', [move.id, p.target.id, move.slug]);
     for (const move of p.performanceMoves) {
         await db.query('DELETE FROM public."SongPerformer" WHERE "songId"=$1 AND "artistId"=ANY($2::text[])', [move.songId, [p.source.id, p.target.id]]);
-        await db.query('INSERT INTO public."SongPerformer" ("songId","artistId",position) VALUES ($1,$2,$3)', [move.songId, p.target.id, move.position]);
+        await db.query('INSERT INTO public."SongPerformer" ("songId","artistId",position,"showOnArtistPage") VALUES ($1,$2,$3,$4)', [move.songId, p.target.id, move.position, move.showOnArtistPage]);
     }
     if (p.profile)
         await db.query('INSERT INTO public."ArtistWikiProfile" ("artistId","artistName",slug,"wikidataId",state,"bioSource","discographySource","checkedAt") VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8) ON CONFLICT ("artistId") DO UPDATE SET "artistName"=EXCLUDED."artistName",slug=EXCLUDED.slug,"wikidataId"=EXCLUDED."wikidataId",state=EXCLUDED.state,"bioSource"=EXCLUDED."bioSource","discographySource"=EXCLUDED."discographySource","checkedAt"=EXCLUDED."checkedAt"', [p.target.id, p.target.name, p.target.slug, p.profile.wikidataId, p.profile.state, json(p.profile.bioSource), json(p.profile.discographySource), p.profile.checkedAt]);

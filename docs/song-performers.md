@@ -22,7 +22,11 @@ node scripts/link-song-performers.cjs --ca "C:\path\to\certificate.crt" --apply
 
 The first command is read-only and writes a local report. Matching uses normalized full names, with an explicit band exclusion list and approved missing-profile allowlist. Multiple possible matches, abbreviated aliases, slug collisions and conflicting existing links are never guessed or overwritten. The schema check creates an isolated temporary schema, tests constraints and cascades, then rolls everything back. Apply saves its plan before writing and uses one transaction for the additive schema, profiles and links. The SQL must precede deployment of this code; Prisma Client must be regenerated.
 
-New admin-entered songs do not automatically acquire duet credits. After validating the artist profiles, rerun the report/import. There is no public performer-editing endpoint. Legacy artist delete/merge operations now stop for linked artists/combined entries, avoiding accidental loss of credits. A full credit-aware merge editor is future work.
+## Admin editor
+
+On **Admin → Pesme → Nova pesma** or **Uredi pesmu**, choose **Dodaj duet**, select existing artist profiles, then use **Prikaži kod …** to choose where the song appears. Each selected artist is still credited on the song. The song keeps one ID and canonical URL. An existing combined profile can remain the canonical owner of an old song. When a song has a restricted profile selection, only the checked participants list it.
+
+Apply `prisma/sql/song-performer-visibility.sql` after `song-performers.sql` and before deploying the editor. The additive migration defaults existing credits to visible and can be applied again. Regenerate the Prisma Client on the new schema.
 
 ## Ordinary Playlist Navigation
 

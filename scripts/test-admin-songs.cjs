@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- The Node test harness stubs CommonJS module loads. */
 require("./lib/test-public-origin.cjs")
 require("ts-node").register({ transpileOnly: true, compilerOptions: { module: "CommonJS", moduleResolution: "Node" } })
 const { test, beforeEach, afterEach } = require("node:test")
@@ -7,7 +8,7 @@ const path = require("node:path")
 const { Prisma } = require("@prisma/client")
 const validation = require("../lib/adminSongs/validation.ts")
 const query = require("../lib/adminSongs/query.ts")
-let failAssessment, assessmentWrites, state, session, failCreate, failDelete, down, serialFailures, attempts, listArgs, cacheFailure, failReview, revokeOnWrite
+let failAssessment, assessmentWrites, state, session, failCreate, failDelete, down, serialFailures, attempts, listArgs, cacheFailure, failReview, failCredits, revokeOnWrite
 function matches(row, where = {}) {
   return Object.entries(where).every(([key, value]) => {
     if (key === "AND") return value.every(w => matches(row, w))
@@ -15,6 +16,7 @@ function matches(row, where = {}) {
     if (key === "NOT") return (Array.isArray(value) ? value : [value]).every(w => !matches(row, w))
     if (key === "artist") return matches(state.artists.find(a => a.id === row.artistId), value)
     if (value && typeof value === "object") {
+      if ("in" in value) return value.in.includes(row?.[key])
       if ("not" in value) return row[key] !== value.not
       let actual = row[key] || ""
       let expected = String(value.equals ?? value.contains ?? value.startsWith).replace(/\\([\\%_])/g, "$1")
@@ -34,6 +36,13 @@ const tx = {
   },
   user: { findUnique: async ({ where }) => state.users.find(u => u.id === where.id) ?? null },
   songReview: { create: async ({ data }) => { if (failReview) throw Error("review-write-failed"); state.reviews.push({ ...data }); return data } },
+  songPerformer: {
+    deleteMany: async ({ where }) => { state.credits = state.credits.filter(row => !matches(row, where)) },
+    createMany: async ({ data }) => {
+      if (failCredits) throw Error("credit-write-failed")
+      state.credits.push(...structuredClone(data))
+    },
+  },
   artist: {
     findUnique: async ({ where }) => state.artists.find(a => a.id === where.id) ?? null,
     findMany: async ({ where, take }) => state.artists.filter(a => matches(a, where)).slice(0, take),
@@ -95,9 +104,9 @@ const seeded = () => {
   state.songs.push({ id: "target", artistId: "artist", title: "Moja pesma", slug: "legacy-song", category: "domace", lyrics: "Original lyrics", chords: "Original chords" })
 }
 beforeEach(() => {
-  state = { users: [{ id: "admin", role: "admin", banned: false }, { id: "user", role: "user", banned: false }], artists: [], songs: [], reviews: [], favorites: [], playlistSongs: [], proposals: [], playlists: [{ id: "playlist" }], listening: [{ id: "listening" }] }
+  state = { users: [{ id: "admin", role: "admin", banned: false }, { id: "user", role: "user", banned: false }], artists: [], songs: [], reviews: [], credits: [], favorites: [], playlistSongs: [], proposals: [], playlists: [{ id: "playlist" }], listening: [{ id: "listening" }] }
   session = { user: { id: "admin", role: "admin" } }; failCreate = ""; failDelete = false; down = false; serialFailures = 0; attempts = 0; cacheFailure = false
-  failReview = false; revokeOnWrite = false; failAssessment=false; assessmentWrites=0
+  failReview = false; failCredits = false; revokeOnWrite = false; failAssessment=false; assessmentWrites=0
 })
 const nativeFetch = global.fetch
 afterEach(() => { global.fetch = nativeFetch })
@@ -191,6 +200,42 @@ test("edits retain the original slug and do not alter artist metadata", async ()
   seeded(); const original = structuredClone(state.artists)
   const response = await item.PATCH(request({ title: "Nov naslov", lyrics: "  Em\nNovi stih\n", chords: "kept", artistId: "artist", artistName: "Bend", category: "domace" }, "PATCH"), context("target"))
   assert.equal(response.status, 200); assert.equal(state.songs[0].slug, "legacy-song"); assert.equal(state.songs[0].lyrics, "  Em\nNovi stih\n"); assert.deepEqual(state.artists, original)
+})
+
+test("admin creates one duet and changes its profile visibility without replacing its song or credits", async () => {
+  seeded()
+  state.artists.push({ id: "guest", name: "Gost", category: "narodne", slug: "gost" })
+  const artist = { artistId: "artist", artistName: "Bend", category: "domace" }
+  const performer = (artistId, showOnArtistPage) => ({ artistId, showOnArtistPage })
+  const content = { title: "Duet", lyrics: "Am G\nProbni tekst", chords: "" }
+  const first = [performer("artist", false), performer("guest", true)]
+  const created = await routes.POST(request({ ...artist, songs: [{ ...content, performers: first }] }))
+  assert.equal(created.status, 201)
+  assert.equal(state.songs.length, 2)
+  const { id, slug } = state.songs[1]
+  const credits = list => list.map((credit, position) => ({ songId: id, position, ...credit }))
+  assert.deepEqual(state.credits, credits(first))
+  const patch = performers => item.PATCH(request({ ...artist, ...content, performers }, "PATCH"), context(id))
+  const both = [performer("artist", true), performer("guest", true)]
+  assert.equal((await patch(both)).status, 200)
+  assert.deepEqual(state.credits, credits(both))
+  const onlyFirst = [performer("artist", true), performer("guest", false)]
+  assert.equal((await patch(onlyFirst)).status, 200)
+  assert.deepEqual(state.credits, credits(onlyFirst))
+  assert.equal((await patch(undefined)).status, 200)
+  assert.deepEqual(state.credits, credits(onlyFirst))
+  for (const bad of [[performer("artist", true)], [performer("artist", true), performer("artist", true)], [performer("artist", false), performer("guest", false)]]) {
+    assert.equal((await patch(bad)).status, 400)
+  }
+  assert.equal((await patch([performer("artist", true), performer("missing", true)])).status, 409)
+  failCredits = true
+  assert.equal((await patch(both)).status, 503)
+  assert.deepEqual(state.credits, credits(onlyFirst))
+  assert.equal(state.songs[1].id, id)
+  assert.equal(state.songs[1].slug, slug)
+  failCredits = false
+  assert.equal((await patch([])).status, 200)
+  assert.deepEqual(state.credits, [])
 })
 test("old POST edit endpoint is authenticated and routes to the same checked update", async () => {
   seeded(); session = null

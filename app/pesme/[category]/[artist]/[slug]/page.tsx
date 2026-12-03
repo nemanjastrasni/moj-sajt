@@ -18,7 +18,7 @@ import { playlistReturnHref } from "@/lib/navigation/parent"
 import { isFavoriteView } from "@/lib/favorites/model"
 import { catalogEntry } from "@/lib/playlists/catalog-model"
 import { performanceHref } from "@/lib/performance/model"
-import { performerArtists, performerHref } from "@/lib/artists/performers"
+import { listedPerformerArtists, performerArtists, performerHref } from "@/lib/artists/performers"
 import { playlistViewerId } from "@/lib/playlists/server"
 import { omiljeneId } from "@/lib/playlists/omiljene"
 import { getSongSearchReview } from "@/lib/seo/song-search-review-server"
@@ -68,8 +68,10 @@ export default async function SongPage({ params, searchParams }: Props) {
 
   if (!song) { await redirectMergedArtist(category, artist, "song", slug, query); notFound() }
   const performers = performerArtists(song.performers)
-  const fromArtist = typeof query.artist === "string" ? performers.find(artist => artist.id === query.artist) : undefined
-  const returnTo = playlist ?? (fromFavorites ? "/favorite" : fromArtist ? performerHref(fromArtist) : performers[0] ? performerHref(performers[0]) : null)
+  const listed = listedPerformerArtists(song.performers)
+  const fromArtist = typeof query.artist === "string" ? listed.find(artist => artist.id === query.artist) : undefined
+  const returnArtist = fromArtist ?? listed[0]
+  const returnTo = playlist ?? (fromFavorites ? "/favorite" : returnArtist ? performerHref(returnArtist) : null)
   const contentVersion = songReviewVersion(song)
   const searchReview = await getSongSearchReview(song)
   const practiceSong = searchReview ? undefined : guitarPracticeSongs.find(example => example.path === pathname)

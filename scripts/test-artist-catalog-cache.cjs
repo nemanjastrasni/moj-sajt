@@ -3,7 +3,17 @@ require('ts-node').register({transpileOnly:true,compilerOptions:{module:'CommonJ
 const {test,beforeEach}=require('node:test'),assert=require('node:assert/strict'),Module=require('node:module'),path=require('node:path')
 const root=path.join(__dirname,'..'),original=Module._load,cacheStore=new Map(),definitions=[]
 let reads,artists,songs,down,assessments
-const prisma={artist:{findMany:async q=>{reads.push(['artist',q]);if(down)throw Error('db-secret');return artists.filter(a=>a.category===q.where.category)}},song:{findMany:async q=>{reads.push(['song',q]);if(down)throw Error('db-secret');return songs}}}
+const visible = credit => credit.showOnArtistPage !== false
+const prisma={
+ artist:{findMany:async q=>{reads.push(['artist',q]);if(down)throw Error('db-secret');return artists.filter(a=>a.category===q.where.category)
+  .map(a=>({...a,performances:a.performances.filter(credit=>!q.select.performances.where?.showOnArtistPage||visible(credit))}))}},
+ song:{findMany:async q=>{reads.push(['song',q]);if(down)throw Error('db-secret');return songs.filter(song=>{
+  if(q.where.id?.in)return q.where.id.in.includes(song.id)
+  return q.where.OR.some(condition=>condition.artistId
+   ? (song.artistId??song.artist.slug)===condition.artistId&&(!condition.performers?.none||song.performers.every(visible))
+   : song.performers.some(credit=>credit.artist.id===condition.performers.some.artistId&&(!condition.performers.some.showOnArtistPage||visible(credit))))
+ })}},
+}
 prisma.$transaction=async(work,options)=>{assert.equal(options.isolationLevel,'RepeatableRead');return work(prisma)}
 Module._load=function(request,parent,main){
  if(request==='@/lib/prisma')return{prisma}
@@ -38,6 +48,29 @@ test('cached song cards preserve assessments and links without retaining lyrics 
  assert.equal(a[0].assessment.hasChords,true);assert.equal(a[1].assessment.hasChords,false)
  assert.equal(a[0].artist.slug,'Azra');assert.doesNotMatch(JSON.stringify(a),/Probni zapis|Samo probni tekst|lyrics|chords/)
  assert.ok(definitions.some(d=>d.options.tags.includes('public-artist-songs')))
+})
+test('a duet listed only under the guest retains both credits and is counted only on the selected profile',async()=>{
+ const first=artists[0], guest=artists[1], duet=songs[0]
+ duet.performers=[{artist:first,showOnArtistPage:false},{artist:guest,showOnArtistPage:true}]
+ first.songs=[{id:duet.id,performers:[{artistId:first.id,showOnArtistPage:false},{artistId:guest.id,showOnArtistPage:true}]}]
+ first.performances=[{songId:duet.id,showOnArtistPage:false}]
+ guest.songs=[]
+ guest.performances=[{songId:duet.id,showOnArtistPage:true}]
+ const firstSongs=await catalog.readArtistSongCards(first.id), guestSongs=await catalog.readArtistSongCards(guest.id)
+ assert.deepEqual(firstSongs.map(song=>song.id),['two'])
+ assert.deepEqual(guestSongs.map(song=>song.id),[duet.id])
+ assert.deepEqual(guestSongs[0].performers.map(credit=>credit.artist.id),[first.id,guest.id])
+ let cards=await catalog.readArtistCards(first.category)
+ assert.equal(cards.find(artist=>artist.id===first.id).songCount,0)
+ assert.equal(cards.find(artist=>artist.id===guest.id).songCount,1)
+ assert.equal(cards.find(artist=>artist.id===first.id).collaboration,false)
+ duet.performers[0].showOnArtistPage=true
+ first.songs[0].performers[0].showOnArtistPage=true
+ first.performances[0].showOnArtistPage=true
+ cacheStore.clear()
+ assert.deepEqual((await catalog.readArtistSongCards(first.id)).map(song=>song.id),[duet.id,'two'])
+ cards=await catalog.readArtistCards(first.category)
+ assert.equal(cards.find(artist=>artist.id===first.id).songCount,1)
 })
 test('category boundaries are distinct, invalid categories skip DB, errors retry, and refresh observes edits',async()=>{
  assert.deepEqual(await catalog.readArtistCards('invalid'),[]);assert.equal(reads.length,0)

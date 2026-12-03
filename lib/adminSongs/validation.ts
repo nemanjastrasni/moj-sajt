@@ -1,7 +1,9 @@
 import { SubmissionError, submissionCategories } from "../submissions/validation"
 
 export const MAX_BATCH = 20
-export type SongDraft = { title: string; lyrics: string; chords: string }
+export const MAX_SONG_PERFORMERS = 6
+export type AdminPerformerCredit = { artistId: string; showOnArtistPage: boolean }
+export type SongDraft = { title: string; lyrics: string; chords: string; performers?: AdminPerformerCredit[] }
 export type ArtistChoice = { artistId?: string; artistName: string; category: string }
 export type SongBatch = ArtistChoice & { songs: SongDraft[]; artistBio: string; artistDiscography: string }
 
@@ -24,13 +26,31 @@ function choice(data: Record<string, unknown>): ArtistChoice {
   if (!artistName || /[\r\n\t]/.test(String(data.artistName))) throw new SubmissionError(400, "Unesi naziv izvodjaca.")
   return { artistName, category: String(data.category), ...(data.artistId ? { artistId: adminSongId(data.artistId) } : {}) }
 }
+function performerCredits(input: unknown): AdminPerformerCredit[] {
+  if (!Array.isArray(input) || input.length === 1 || input.length > MAX_SONG_PERFORMERS) {
+    throw new SubmissionError(400, "Izaberi najmanje dva različita izvođača za duet ili saradnju.")
+  }
+  const credits = input.map(item => {
+    const { artistId, showOnArtistPage } = record(item)
+    if (typeof showOnArtistPage !== "boolean") throw new SubmissionError(400, "Proveri izbor profila za prikaz.")
+    return { artistId: adminSongId(artistId), showOnArtistPage }
+  })
+  if (new Set(credits.map(credit => credit.artistId)).size !== credits.length) {
+    throw new SubmissionError(400, "Istog izvođača možeš dodati samo jednom.")
+  }
+  if (credits.length && !credits.some(credit => credit.showOnArtistPage)) {
+    throw new SubmissionError(400, "Označi bar jedan profil na kojem će se pesma prikazivati.")
+  }
+  return credits
+}
 function draft(value: unknown): SongDraft {
   const data = record(value)
   const title = text(data.title, 200, "naziv pesme").trim().replace(/\s+/g, " ")
   if (!title || /[\r\n\t]/.test(String(data.title))) throw new SubmissionError(400, "Unesi naziv pesme.")
   const lyrics = text(data.lyrics, 100000, "tekst pesme")
   if (!lyrics.trim()) throw new SubmissionError(400, "Unesi tekst pesme.")
-  return { title, lyrics, chords: text(data.chords, 100000, "akordi", true) }
+  return { title, lyrics, chords: text(data.chords, 100000, "akordi", true),
+    ...(data.performers === undefined ? {} : { performers: performerCredits(data.performers) }) }
 }
 export function validateSongBatch(value: unknown): SongBatch {
   const data = record(value)

@@ -11,7 +11,8 @@ import { readLimitedJson, RequestBodyError } from "@/lib/auth/request"
 import { isSameOrigin } from "@/lib/auth/origin.cjs"
 import { NextResponse } from "next/server"
 import { ADMIN_PAGE_SIZE, adminSongWhere, escapeAdminLike, type AdminSongFilters } from "./query"
-import type { ArtistChoice, SongBatch, validateSongEdit } from "./validation"
+import { isPublicCategory } from "@/lib/seo/site"
+import type { AdminPerformerCredit, ArtistChoice, SongBatch, validateSongEdit } from "./validation"
 
 export const requireSongAdmin = () => submissionUser(true)
 export function adminSameOrigin(request: Request) {
@@ -49,6 +50,21 @@ async function chooseArtist(tx: Prisma.TransactionClient, input: ArtistChoice, a
 async function duplicateTitle(tx: Prisma.TransactionClient, artistId: string, title: string, except?: string) {
   if (await tx.song.findFirst({ where: { artistId, title: { equals: escapeAdminLike(title), mode: "insensitive" }, ...(except ? { id: { not: except } } : {}) } })) throw new SubmissionError(409, `Pesma "${title}" vec postoji kod ovog izvodjaca.`)
 }
+async function savePerformerCredits(tx: Prisma.TransactionClient, songId: string, credits: AdminPerformerCredit[]) {
+  if (credits.length) {
+    const artists = await tx.artist.findMany({
+      where: { id: { in: credits.map(credit => credit.artistId) } },
+      select: { id: true, category: true },
+    })
+    if (artists.length !== credits.length || artists.some(artist => !artist.category || !isPublicCategory(artist.category))) {
+      throw new SubmissionError(409, "Izaberi postojeće izvođače koji imaju javni profil.")
+    }
+  }
+  await tx.songPerformer.deleteMany({ where: { songId } })
+  if (credits.length) {
+    await tx.songPerformer.createMany({ data: credits.map((credit, position) => ({ songId, position, ...credit })) })
+  }
+}
 export async function createAdminSongs(input: SongBatch, actorId: string) {
   return transaction(async tx => {
     const actor = await tx.user.findUnique({ where: { id: actorId }, select: { role: true, banned: true } })
@@ -63,7 +79,12 @@ export async function createAdminSongs(input: SongBatch, actorId: string) {
         if (suffix > 50) throw new SubmissionError(409, "Previse slicnih oznaka. Promeni naziv pesme.")
         slug = `${base}-${suffix++}`
       }
-      const song = await tx.song.create({ data: { ...draft, slug, category: input.category, artistId: artist.id }, select: { id: true, title: true, slug: true } })
+      const { performers, ...content } = draft
+      if (performers?.length && !performers.some(credit => credit.artistId === artist.id)) {
+        throw new SubmissionError(400, "U duet za novu pesmu uključi i glavnog izvođača.")
+      }
+      const song = await tx.song.create({ data: { ...content, slug, category: input.category, artistId: artist.id }, select: { id: true, title: true, slug: true } })
+      if (performers?.length) await savePerformerCredits(tx, song.id, performers)
       await persistSongAssessment(tx, song.id, draft)
       await tx.songReview.create({ data: { songId: song.id, status: "manually_corrected", reviewedById: actorId, updatedAt: new Date() } })
       songs.push(song)
@@ -81,6 +102,7 @@ export async function updateAdminSong(id: string, input: ReturnType<typeof valid
     // An untouched empty form field must not turn NULL into a content change.
     const chords = before.chords === null && input.chords === "" ? null : input.chords
     const song = await tx.song.update({ where: { id }, data: { title: input.title, lyrics: input.lyrics, chords, artistId: artist.id, category: input.category } })
+    if (input.performers !== undefined) await savePerformerCredits(tx, id, input.performers)
     if (before.lyrics !== input.lyrics || before.chords !== chords || !storedAssessment(before.musicAssessment)) {
       await persistSongAssessment(tx, id, { lyrics: input.lyrics, chords })
     }

@@ -8,7 +8,16 @@ test('all songs retained with deterministic unique slugs; target identity stays 
 test('preview contains counts and conflicts, not song lyrics', () => { const p = core.preview(core.plan(fixture(), input)); assert.equal(p.total, 4); assert.equal(p.collisions.length, 2); assert.equal(p.conflicts[0].field, 'bio'); assert.ok(!JSON.stringify(p).includes('lyrics')); });
 test('field choice carries its original credits, revisions and hashes without changing them', () => { const state = fixture(), p = core.plan(state, { ...input, choices: { bio: 'source' } }); assert.equal(p.after.bio, 'Old bio'); assert.equal(p.after.bioShort, 'Short'); assert.deepEqual(p.profile.bioSource, state.profiles[0].bioSource); assert.deepEqual(p.profile.discographySource, state.profiles[1].discographySource); });
 test('missing data are filled and identical content retains available attribution', () => { const state = fixture(); state.artists[1].bio = state.artists[0].bio; state.profiles[1].bioSource = null; state.artists[1].image = null; state.artists[0].image = '/source.webp'; const p = core.plan(state, input); assert.equal(p.after.image, '/source.webp'); assert.deepEqual(p.profile.bioSource, state.profiles[0].bioSource); });
-test('duets deduplicate the same artist without altering the position of other artists', () => { const p = core.plan(fixture(), input); assert.deepEqual(p.performanceMoves, [{ songId: 'duet', position: 1 }]); assert.equal(core.preview(p).creditedSongs, 1); });
+test('duets deduplicate the same artist while preserving position and profile visibility', () => {
+  const state = fixture();
+  assert.deepEqual(core.plan(state, input).performanceMoves, [{ songId: 'duet', position: 1, showOnArtistPage: true }]);
+  state.credits[1].showOnArtistPage = false;
+  assert.equal(core.plan(state, input).performanceMoves[0].showOnArtistPage, true);
+  state.credits[2].showOnArtistPage = false;
+  const p = core.plan(state, input);
+  assert.deepEqual(p.performanceMoves, [{ songId: 'duet', position: 1, showOnArtistPage: false }]);
+  assert.equal(core.preview(p).creditedSongs, 1);
+});
 test('different categories block merging and different Wikipedia identities require explicit consent', () => { const state = fixture(); state.artists[1].category = 'strane'; assert.throws(() => core.plan(state, input), /kategorij/); state.artists[1].category = 'narodne'; state.profiles[1].wikidataId = 'Q2'; assert.deepEqual(core.preview(core.plan(state,input)).identityConflict,{sourceWikidataId:'Q1',targetWikidataId:'Q2'}); });
 test('preview version changes for content, membership, profile or credit changes', () => { const before = core.plan(fixture(), input).version; for (const change of [s => s.songs[0].lyrics = 'Am', s => s.artists[0].name = 'Changed', s => s.profiles[0].bioSource.hash = 'edited', s => s.credits[0].position = 5, s => s.songs.push({ id: 'new', artistId: 'source', slug: 'new' })]) {
     const s = fixture();

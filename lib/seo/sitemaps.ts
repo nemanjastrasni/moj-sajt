@@ -10,6 +10,7 @@ import { songSearchReviewRevision } from "./song-search-review"
 import { PUBLIC_CATEGORIES, publicUrl, routePath, SITE_URL } from "./site"
 import { staticTranslatedRoutes } from "../i18n/routes"
 import { reviewedBiographyRoute } from "../biographies/routes"
+import { unrestrictedArtistSong, visiblePerformer } from "../artists/performers"
 import exactSongRedirects from "./exact-song-redirects.json"
 import legacyRedirects from "./legacy-redirects.json"
 
@@ -49,7 +50,7 @@ const publicPage = unstable_cache(async (kind: "songs" | "artists", page: number
       return url && !redirectedSongUrls.has(url) ? [url] : []
     })
   }
-  const artists = await prisma.artist.findMany({ where: { category: { in: [...PUBLIC_CATEGORIES] } }, select: { id: true, slug: true, category: true, bio: true, bioShort: true, discography: true, _count: { select: { songs: true, performances: true } } }, orderBy: { id: "asc" }, skip: page * SITEMAP_BATCH_SIZE, take: SITEMAP_BATCH_SIZE })
+  const artists = await prisma.artist.findMany({ where: { category: { in: [...PUBLIC_CATEGORIES] } }, select: { id: true, slug: true, category: true, bio: true, bioShort: true, discography: true, _count: { select: { songs: { where: unrestrictedArtistSong }, performances: { where: visiblePerformer } } } }, orderBy: { id: "asc" }, skip: page * SITEMAP_BATCH_SIZE, take: SITEMAP_BATCH_SIZE })
   return artists.flatMap(artist => {
     if (!artist.category) return []
     const urls: string[] = []
@@ -62,7 +63,7 @@ const publicPage = unstable_cache(async (kind: "songs" | "artists", page: number
     }
     return urls
   })
-}, ["seo-sitemap-pages-v5", SITE_URL, songSearchReviewRevision], { revalidate: 300, tags: ["seo-sitemap"] })
+}, ["seo-sitemap-pages-v6", SITE_URL, songSearchReviewRevision], { revalidate: 300, tags: ["seo-sitemap"] })
 
 export async function sitemapPage(file: string): Promise<string | null> {
   if (file === "pages.xml") return xmlUrlset([...sitemapStaticPaths, ...staticTranslatedRoutes.map(pair => pair.en)].map(publicUrl))

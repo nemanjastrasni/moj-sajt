@@ -9,9 +9,9 @@ import SongDifficulty from "./SongDifficulty"
 import UiText from "./UiText"
 import { difficultyExplanation } from "@/lib/music/difficultyModel"
 import SongPerformers from "./SongPerformers"
-import { performerArtists, type SongPerformerView } from "@/lib/artists/performers"
+import { listedPerformerArtists, performerArtists, type SongPerformerView } from "@/lib/artists/performers"
 
-type Song = { id: string; slug: string; title: string; lyrics?: string; chords?: string | null; difficulty?: string; assessment?: { level: Difficulty | null; hasChords: boolean }; artist?: { slug: string; category: string | null }; performers?: { artist: SongPerformerView }[] }
+type Song = { id: string; slug: string; title: string; lyrics?: string; chords?: string | null; difficulty?: string; assessment?: { level: Difficulty | null; hasChords: boolean }; artist?: { slug: string; category: string | null }; performers?: { artist: SongPerformerView; showOnArtistPage?: boolean }[] }
 type Props = { category: string; artist: string; songs: Song[]; artistId?: string }
 
 export default async function ArtistSongList({ category, artist, songs, artistId }: Props) {
@@ -31,9 +31,9 @@ export function ArtistSongRows({ category, artist, songs, statuses, artistId }: 
   return <><ul className={styles.list}>
     {songs.map(song => {
       const artists = performerArtists(song.performers)
-      // Song pages return to the first performer by default. Retain context only
-      // for a different credited performer; ordinary links use the canonical URL.
-      const artistContext = artistId && artists[0]?.id !== artistId && artists.some(item => item.id === artistId) ? "?artist=" + encodeURIComponent(artistId) : ""
+      const listed = listedPerformerArtists(song.performers)
+      // The first listed performer is the default back target.
+      const artistContext = artistId && listed[0]?.id !== artistId && listed.some(item => item.id === artistId) ? "?artist=" + encodeURIComponent(artistId) : ""
       const assessment = song.assessment ?? (() => {
         // eslint-disable-next-line @typescript-eslint/no-require-imports -- Server-only compatibility for legacy callers without supplied assessments.
         const { estimateDifficulty } = require("../../lib/music/difficulty") as typeof import("../../lib/music/difficulty")
