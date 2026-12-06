@@ -5,7 +5,7 @@ const assert = require("node:assert/strict")
 const Module = require("node:module")
 const path = require("node:path")
 const { playlistSongHref } = require("../lib/navigation/parent.ts")
-const song = { id: "song", title: "Pesma", slug: "pesma", category: "domace", lyrics: "G\nStih", chords: null, artist: { name: "Bend", slug: "bend", category: "domace" } }
+const song = { id: "song", title: "Pesma", slug: "pesma", category: "domace", lyrics: "G\nStih", chords: "Separate legacy chord data", artist: { name: "Bend", slug: "bend", category: "domace" } }
 const marker = () => null, SongClient = () => null
 const original = Module._load
 let reads = 0, updates = 0, queuedViews = 0
@@ -34,7 +34,11 @@ test("real song server page binds validated playlist context to this exact song 
   const tree = await SongPage(context(url.searchParams.get("playlist")))
   const target = tree.props.children.find(child => child?.type === marker)
   assert.deepEqual(target.props, { pathname: "/pesme/domace/bend/pesma", href: "/plejliste/first" })
-  assert.equal(tree.props.children.find(child => child?.type === SongClient).props.song.lyrics, song.lyrics)
+  const songPayload = tree.props.children.find(child => child?.type === SongClient).props.song
+  assert.equal(songPayload.lyrics, song.lyrics)
+  assert.equal(songPayload.artist, song.artist.name)
+  assert.equal(Object.hasOwn(songPayload, "chords"), false)
+  assert.equal(Object.hasOwn(songPayload, "artistName"), false)
 })
 
 test("artist/direct visits and forged or repeated query values do not acquire a playlist target", async () => {

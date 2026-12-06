@@ -98,10 +98,8 @@ export default async function SongPage({ params, searchParams }: Props) {
         title: song.title,
         artist: song.artist.name,
         lyrics: song.lyrics ?? undefined,
-        chords: song.chords ?? undefined,
         category: song.artist.category ?? undefined,
         artistSlug: song.artist.slug,
-        artistName: song.artist.name,
         performers,
         tutorial: song.tutorial,
       }}

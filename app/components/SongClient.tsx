@@ -27,7 +27,7 @@ const SongExtraTools = dynamic(() => import("./SongExtraTools"), { loading: () =
 
 type Props = {
   adminTools?: ReactNode; fromFavorites?: boolean; performanceHref?: string; playlistId?: string; songVersion?: string; startPerformance?: boolean
-  song: { id: string; title: string; artist: string; content?: string; lyrics?: string; chords?: string; category?: string; artistSlug?: string; artistName?: string; performers?: SongPerformerView[]; tutorial?: { videoId: string; title: string } | null }
+  song: { id: string; title: string; artist: string; content?: string; lyrics?: string; category?: string; artistSlug?: string; performers?: SongPerformerView[]; tutorial?: { videoId: string; title: string } | null }
   media?: { platform: string; embedUrl: string } | null
 }
 

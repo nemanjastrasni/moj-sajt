@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react"
+import { Fragment, memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import Chord from "./Chord"
 import { transposeChordSymbol } from "@/lib/chords/chordSymbols"
 import { wrapSheetBlock, type SheetLine } from "@/lib/chords/songSheet"
@@ -61,13 +61,13 @@ function SongSheet({ lines, transpose, textSize, chordSize, lyricsOnly = false }
       const size = Math.min(chordSize, Math.max(1, (limit - token.start) * textSize / symbol.length))
       return { token, symbol, size }
     })
-    return <div className="relative whitespace-pre" style={{ height: Math.max(textSize, chordSize) * 1.65, minWidth: `${end - start}ch` }} data-chord-row>
+    return <div style={{ minWidth: `${end - start}ch` }} data-chord-row>
       {Array.from(chordText.matchAll(/\S+/g), match => {
         const previous = displayedTokens.filter(({ token }) => token.end - start <= match.index!).at(-1)
         const left = Math.max(match.index!, previous ? previous.token.start - start + previous.symbol.length * previous.size / textSize + 0.15 : 0)
-        return <span key={`text-${match.index}`} className="absolute top-0 inline-flex h-full items-center" style={{ left: `${left}ch`, lineHeight: 1 }}>{match[0]}</span>
+        return <span key={`text-${match.index}`} style={{ left: `${left}ch` }}>{match[0]}</span>
       })}
-      {displayedTokens.map(({ token, symbol, size }) => <span key={token.start} className="absolute top-0 inline-flex h-full items-center" style={{ left: `${token.start - start}ch`, lineHeight: 1 }} data-chord-column={token.start - start}>
+      {displayedTokens.map(({ token, symbol, size }) => <span key={token.start} style={{ left: `${token.start - start}ch` }} data-chord-column={token.start - start}>
         {token.bass ? <span className="text-blue-500" style={{ fontSize: size }} data-bass-note>{symbol}</span> : <Chord chord={symbol} size={size} />}
       </span>)}
     </div>
@@ -76,8 +76,8 @@ function SongSheet({ lines, transpose, textSize, chordSize, lyricsOnly = false }
   return (
     <div
       ref={sheetRef}
-      className="relative min-w-0 max-w-full font-mono"
-      style={{ fontSize: textSize, letterSpacing: 0, fontVariantLigatures: "none" }}
+      className={`relative min-w-0 max-w-full font-mono ${styles.sheet}`}
+      style={{ fontSize: textSize, letterSpacing: 0, fontVariantLigatures: "none", "--song-chord-row-height": `${Math.max(textSize, chordSize) * 1.65}px` } as CSSProperties}
       data-song-sheet
       translate="no"
     >
@@ -103,10 +103,10 @@ function SongSheet({ lines, transpose, textSize, chordSize, lyricsOnly = false }
           <div key={blockIndex} data-song-block>
             {wrapSheetBlock(block, columns).map(({ start, end }) => {
               return (
-                <div key={start} className="max-w-full overflow-x-auto" data-song-pair>
+                <div key={start} data-song-pair>
                   {renderChordRow(block.chordLine, start, end)}
                   {block.lyricLine && (
-                    <div className="whitespace-pre" style={{ minHeight: textSize * 1.65, lineHeight: 1.65 }} data-lyric-row>
+                    <div data-lyric-row>
                       {block.lyricLine.text.slice(start, end) || "\u00a0"}
                     </div>
                   )}

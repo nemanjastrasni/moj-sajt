@@ -1,3 +1,8 @@
+.sheet [data-song-pair] { max-width: 100%; overflow-x: auto; }
+.sheet [data-chord-row] { position: relative; white-space: pre; height: var(--song-chord-row-height); }
+.sheet [data-chord-row] > span { position: absolute; top: 0; display: inline-flex; height: 100%; align-items: center; line-height: 1; }
+.sheet [data-lyric-row] { white-space: pre; min-height: 1.65em; line-height: 1.65; }
+
 .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; font-family: var(--font-poppins, Arial), sans-serif; font-size: 14px; line-height: 1.5; }
 .tools button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--control-line, #56616c); border-radius: 6px; cursor: pointer; }
 .tools button[aria-pressed="true"] { color: var(--control-focus, #69baff); border-color: currentColor; }
