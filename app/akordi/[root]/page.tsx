@@ -1,13 +1,16 @@
 import { notFound, permanentRedirect } from "next/navigation"
+import Link from "next/link"
 import { publicPageMetadata } from "@/lib/seo/metadata"
 import { routePath } from "@/lib/seo/site"
-import { chordRoot, decodeCatalogSegment } from "@/lib/seo/catalog"
+import { CHORD_ROOTS, chordRoot, decodeCatalogSegment } from "@/lib/seo/catalog"
 import Breadcrumbs from "@/app/components/Breadcrumbs"
+import styles from "@/app/components/CatalogGuide.module.css"
 import fs from "fs"
 import path from "path"
 
 function formatChordName(ch: string) {
   return ch
+    .replace(/^([A-G]#?)maj$/, "$1")
     .replace("-major", "")
     .replace("-minor", "m")
     .replace("-diminished", "dim")
@@ -32,6 +35,10 @@ function formatChordName(ch: string) {
 
 type Props = { params: Promise<{ root: string }> }
 
+export function generateStaticParams() {
+  return CHORD_ROOTS.map(root => ({ root }))
+}
+
 async function readRoot(params: Props["params"]) {
   const { root: raw } = await params
   const root = chordRoot(raw)
@@ -42,7 +49,11 @@ async function readRoot(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props) {
   const root = await readRoot(params)
-  return publicPageMetadata(`${root} akordi za gitaru – Dijagrami i hvatovi`, `Dijagrami ${root} akorda za gitaru: durski, molski i drugi hvatovi. Pregledaj oblike i nazive akorda.`, routePath("akordi", root))
+  return publicPageMetadata(
+    `${root} akordi za gitaru – ${root}-dur, ${root}-mol i ${root}7`,
+    `Pogledaj dijagrame za gitaru za ${root}-dur (${root}), ${root}-mol (${root}m) i ${root}7. Pronađi i druge hvatove sa osnovnim tonom ${root}.`,
+    routePath("akordi", root),
+  )
 }
 
 export default async function RootPage({ params }: Props) {
@@ -108,14 +119,24 @@ export default async function RootPage({ params }: Props) {
     return ai - bi
   })
 
+  const commonShapes = [
+    { asset: `${root}maj`, label: `${root}-dur (${root})` },
+    { asset: `${root}m`, label: `${root}-mol (${root}m)` },
+    { asset: `${root}7`, label: `${root}7` },
+  ].filter(({ asset }) => chords.includes(asset))
+
   return (
     <div className="p-6">
       <Breadcrumbs items={[{ name: "Početna", path: "/" }, { name: "Akordi za gitaru", path: "/akordi" }, { name: `${root} akordi`, path: routePath("akordi", root) }]} />
-      <h1 className="text-3xl font-bold mb-6">{root} akordi</h1>
+      <h1 className="text-3xl font-bold">{root} akordi za gitaru</h1>
+      <nav aria-label={`Hvatovi za ${root} akorde`} className={`${styles.links} mb-6`}>
+        {commonShapes.map(({ asset, label }) => <a key={asset} href={`#hvat-${encodeURIComponent(asset)}`}>{label}</a>)}
+        <Link href="/akordi#tabela-akorda" prefetch={false}>Tabela osnovnih akorda</Link>
+      </nav>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
         {chords.map(ch => (
-          <div key={ch} id={`hvat-${ch}`} className="flex scroll-mt-4 flex-col items-center gap-2 target:outline target:outline-2 target:outline-offset-4">
+          <div key={ch} id={`hvat-${ch}`} className={`${styles.chordAnchor} flex flex-col items-center gap-2 target:outline target:outline-2 target:outline-offset-4`}>
             <img
               src={`/chords_final/${encodeURIComponent(ch)}_v1.png`}
               width={100}

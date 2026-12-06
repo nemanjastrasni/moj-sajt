@@ -1,17 +1,19 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Render public entry pages without network or DB. */
 require('ts-node').register({transpileOnly:true,compilerOptions:{module:'CommonJS',moduleResolution:'Node',jsx:'react-jsx'}})
 const {test}=require('node:test'),assert=require('node:assert/strict'),Module=require('node:module'),path=require('node:path'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{load}=require('cheerio')
+const {NextRequest}=require('next/server')
 const root=path.resolve(__dirname,'..'),original=Module._load
-let locale='sr',chords,basics,content,guides
+let locale='sr',chords,chordRootPage,basics,content,guides,middleware
 Module._load=function(request,parent,main){
  if(request==='next/link')return{__esModule:true,default:props=>{const clean={...props};delete clean.prefetch;return React.createElement('a',clean,clean.children)}}
+ if(request==='next-auth/middleware')return{withAuth:()=>()=>new Response(null,{status:401})}
  if(request.endsWith('/UiText')||request==='./UiText')return{__esModule:true,default:({text})=>text,useI18n:()=>({locale})}
  if(request.endsWith('/prisma'))throw Error('Unexpected database access')
  if(request.endsWith('.css'))return{__esModule:true,default:{}}
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
  return original.call(this,request,parent,main)
 }
-try{chords=require('../app/akordi/page.tsx');basics=require('../lib/guitarBasics.ts');content=require('../lib/seo/content.ts');guides=require('../lib/guitarGuides.ts')}finally{Module._load=original}
+try{chords=require('../app/akordi/page.tsx');chordRootPage=require('../app/akordi/[root]/page.tsx');basics=require('../lib/guitarBasics.ts');content=require('../lib/seo/content.ts');guides=require('../lib/guitarGuides.ts');middleware=require('../middleware.ts')}finally{Module._load=original}
 
 test('guitar chord landing renders eight real shapes and crawlable root links without JavaScript',()=>{
  const $=load(renderToStaticMarkup(React.createElement(chords.default)))
@@ -35,6 +37,42 @@ test('both beginner guides link to the fret table',()=>{
  for(const slug of ['kako-se-citaju-akordi-za-gitaru','vezbanje-promene-akorda']){
    assert.ok(guides.getGuitarGuide(slug).links.some(link=>link.href==='/akordi#tabela-akorda'))
  }
+})
+test('all twelve chord root pages link to their own major, minor and seventh diagrams',async()=>{
+ const roots=chordRootPage.generateStaticParams()
+ const $landing=load(renderToStaticMarkup(React.createElement(chords.default)))
+ assert.equal(roots.length,12)
+ for(const {root} of roots){
+   const props={params:Promise.resolve({root})}
+   const slug=encodeURIComponent(root)
+   const metadata=await chordRootPage.generateMetadata(props)
+   const $=load(renderToStaticMarkup(await chordRootPage.default(props)))
+   assert.equal(new URL(metadata.alternates.canonical).pathname,`/akordi/${slug}`)
+   assert.equal($landing(`section[aria-labelledby="svi-akordi"] a[href="/akordi/${slug}"]`).length,1)
+   assert.equal($('h1').text(),`${root} akordi za gitaru`)
+   assert.match(metadata.title, /-dur, .+-mol i .+7$/)
+   const links=$('nav').find('a[href^="#hvat-"]').toArray()
+   assert.deepEqual(links.map(link=>$(link).text()),[`${root}-dur (${root})`,`${root}-mol (${root}m)`,`${root}7`])
+   for(const link of links){
+     const id=decodeURIComponent($(link).attr('href').slice(1))
+     assert.equal($(`[id="${id}"] img`).length,1)
+   }
+   assert.equal($(`[id="hvat-${root}maj"] span`).text(),root)
+   assert.equal($('a[href="/akordi#tabela-akorda"]').length,1)
+ }
+})
+test('chord aliases use a permanent redirect before static HTML or authentication',()=>{
+ const origin='https://www.gitarakordi.com'
+ for(const [alias,canonical] of [['c','C'],['c%23','C%23'],['%43','C']]){
+   const response=middleware.default(new NextRequest(`${origin}/akordi/${alias}`))
+   assert.equal(response.status,308)
+   assert.equal(response.headers.get('location'),`${origin}/akordi/${canonical}`)
+ }
+ for(const slug of ['C','C%23','unknown']){
+   const response=middleware.default(new NextRequest(`${origin}/akordi/${slug}`))
+   assert.equal(response.headers.get('x-middleware-next'),'1')
+ }
+ assert.equal(middleware.default(new NextRequest(`${origin}/admin`)).status,401)
 })
 test('practice songs have crawlable links and translated practice instructions',()=>{
  for(const [language,heading] of [['sr','Pesme za vežbanje akorda'],['en','Songs for practising guitar chords']]){
