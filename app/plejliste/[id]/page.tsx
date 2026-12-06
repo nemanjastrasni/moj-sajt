@@ -4,7 +4,7 @@ import PlaylistCatalog from "@/app/components/PlaylistCatalog"
 import { notFound } from "next/navigation"
 import { playlistOrder, playlistViewerId, readablePlaylistWhere } from "@/lib/playlists/server"
 import { catalogEntry } from "@/lib/playlists/catalog-model"
-import { catalogPage, catalogPageNumber } from "@/lib/playlists/catalog-server"
+import { publicCatalogPage } from "@/lib/playlists/catalog-server"
 import { isPublicCategory, routePath } from "@/lib/seo/site"
 import { publicPageMetadata } from "@/lib/seo/metadata"
 import { getCategoryLabel } from "@/lib/categories"
@@ -13,13 +13,18 @@ import { playlistCatalogMetadata } from "@/lib/seo/playlistContent"
 export const dynamic = "force-dynamic"
 type Props = { params: Promise<{ id: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }
 
+async function readCatalog(id: string, query: Awaited<Props["searchParams"]>) {
+  const category = typeof query?.category === "string" && isPublicCategory(query.category) ? query.category : null
+  const listing = await publicCatalogPage(id, category, query?.page)
+  if (!listing) notFound()
+  return { category, listing }
+}
+
 export async function generateMetadata({ params, searchParams }: Props) {
   const { id } = await params
   const entry = catalogEntry(id)
   if (!entry) return { title: "Plejlista", robots: { index: false, follow: false } }
-  const query = await searchParams ?? {}
-  const category = typeof query.category === "string" && isPublicCategory(query.category) ? query.category : null
-  const { current, total } = await catalogPage(id, category, catalogPageNumber(query.page))
+  const { category, listing: { current, total } } = await readCatalog(id, await searchParams)
   const canonicalQuery: Record<string, string> = {}
   if (current > 1) canonicalQuery.page = String(current)
   if (category) canonicalQuery.category = category
@@ -29,11 +34,11 @@ export async function generateMetadata({ params, searchParams }: Props) {
     ...(!total ? { robots: { index: false, follow: true } } : {}),
   }
 }
-export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function Page({ params, searchParams }: Props) {
   const { id } = await params
   if (catalogEntry(id)) {
-    const query = await searchParams ?? {}
-    return <PlaylistCatalog slug={id} page={typeof query.page === "string" ? query.page : "1"} category={typeof query.category === "string" ? query.category : undefined} />
+    const { category, listing } = await readCatalog(id, await searchParams)
+    return <PlaylistCatalog slug={id} listing={listing} category={category ?? undefined} />
   }
   const viewerId = await playlistViewerId()
   const playlist = await prisma.playlist.findFirst({

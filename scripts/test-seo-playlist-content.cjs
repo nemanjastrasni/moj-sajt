@@ -3,11 +3,11 @@ require('ts-node').register({transpileOnly:true,compilerOptions:{module:'CommonJ
 const {test}=require('node:test'),assert=require('node:assert/strict'),Module=require('node:module'),path=require('node:path'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{load}=require('cheerio')
 const {catalogBrowseHref}=require('../lib/playlists/catalog-url.ts'),{playlistCatalogContent,playlistCatalogMetadata}=require('../lib/seo/playlistContent.ts'),{catalogEntry}=require('../lib/playlists/catalog-model.ts'),{playlistReturnHref}=require('../lib/navigation/parent.ts')
 const root=path.resolve(__dirname,'..'),original=Module._load
-let locale='sr',page=1,reads=0,Catalog
+let locale='sr',Catalog
+const listing=current=>({total:60,pages:2,current,songs:[{id:'s',title:'Probna pesma',slug:'probna',category:'domace',artist:{name:'Bend',slug:'bend'},level:'easy'}]})
 Module._load=function(request,parent,main){
  if(request==='next/link')return{__esModule:true,default:props=>{const clean={...props};delete clean.prefetch;return React.createElement('a',clean,clean.children)}}
  if(request.endsWith('UiText'))return{__esModule:true,default:({text,values={}})=>text.replace(/\{(\w+)\}/g,(_,k)=>values[k]),CategoryLabel:({value})=>value,useI18n:()=>({locale,t:s=>s})}
- if(request==='@/lib/playlists/catalog-server')return{catalogPageNumber:v=>Number(v)||1,catalogPage:async()=>{reads++;return{total:60,pages:2,current:page,songs:[{id:'s',title:'Probna pesma',slug:'probna',category:'domace',artist:{name:'Bend',slug:'bend'},level:'easy'}]}}}
  if(request==='@/lib/prisma')throw Error('Unexpected DB access')
  if(request.endsWith('.css'))return{__esModule:true,default:{}}
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
@@ -31,11 +31,11 @@ test('public choices explain actual selection rules, with distinct useful search
 })
 test('visible catalog descriptions and guide links render in both languages without changing song return context',async()=>{
  for(const lang of ['sr','en'])for(const slug of ['beginner','4-akorda','acoustic']){
-  locale=lang;page=1;reads=0;const $=load(renderToStaticMarkup(await Catalog({slug,category:'domace'})))
-  assert.equal($('h1').length,1);assert.equal($('h1').text(),playlistCatalogContent(slug).heading[lang]);assert.ok($('p').text().includes(playlistCatalogContent(slug).intro[lang]));assert.equal(reads,1)
+  locale=lang;const $=load(renderToStaticMarkup(Catalog({slug,listing:listing(1),category:'domace'})))
+  assert.equal($('h1').length,1);assert.equal($('h1').text(),playlistCatalogContent(slug).heading[lang]);assert.ok($('p').text().includes(playlistCatalogContent(slug).intro[lang]))
   assert.equal($('a[href*="page=1"]').length,0)
   for(const href of ['/akordi','/vodici/kako-se-citaju-akordi-za-gitaru','/vodici/vezbanje-promene-akorda'])assert.ok($(`a[href="${href}"]`).length)
   const song=new URL($('a[href^="/pesme/"]').attr('href'),'https://test.example');assert.equal(song.searchParams.get('playlist'),'/plejliste/'+slug+'?category=domace')
  }
- locale='sr';page=2;const $=load(renderToStaticMarkup(await Catalog({slug:'beginner'})));assert.equal($('nav[aria-label="Stranice"] a').first().attr('href'),'/plejliste/beginner')
+ locale='sr';const $=load(renderToStaticMarkup(Catalog({slug:'beginner',listing:listing(2)})));assert.equal($('nav[aria-label="Stranice"] a').first().attr('href'),'/plejliste/beginner')
 })

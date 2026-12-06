@@ -16,6 +16,7 @@ type CatalogCard = {
 }
 const compress = promisify(gzip), decompress = promisify(gunzip)
 const PUBLIC_CATEGORIES = ["domace", "strane", "narodne"]
+const CATALOG_PAGE_SIZE = 50
 type CatalogIndex = { version: string; encoded: string; counts: Record<string, Record<string, number>> }
 type CatalogSource = Omit<CatalogCard, "level" | "catalogs"> & { musicAssessment: unknown }
 
@@ -67,23 +68,37 @@ function sharedBuild() {
   return building
 }
 const encodedCatalog = unstable_cache(sharedBuild, ["playlist-catalog-index-v5", assessmentRevision, JSON.stringify(catalogEntries)], { revalidate: 1800, tags: ["playlist-catalog"] })
+const catalogIndex = cache(encodedCatalog)
+const pageCount = (total: number) => Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE))
 
 export const catalogPage = cache(async (slug: string, category: string | null, page: number, maximumSkill: number | null = null) => {
   if (category !== null && !PUBLIC_CATEGORIES.includes(category) || maximumSkill === null && !catalogEntry(slug) || maximumSkill !== null && (!Number.isInteger(maximumSkill) || maximumSkill < 0 || maximumSkill >= difficultyLevels.length)) return { total: 0, pages: 1, current: 1, songs: [] as Omit<CatalogCard, "catalogs">[] }
   const selection = maximumSkill === null ? slug : "skill:" + maximumSkill
   // Read the shared index outside the page cache: nested unstable_cache calls
   // bypass the inner cache in Next 15 and would repeat the expensive assessment.
-  const index = await encodedCatalog()
-  const total = index.counts[category ?? "all"][selection] ?? 0, pages = Math.max(1, Math.ceil(total / 50))
+  const index = await catalogIndex()
+  const total = index.counts[category ?? "all"][selection] ?? 0, pages = pageCount(total)
   const current = Math.min(pages, Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1)
   // Include the source revision so a refreshed index cannot serve an older page.
   // Only finite public filters and the actual clamped page enter the cache key.
   return unstable_cache(async () => {
     const cards: CatalogCard[] = JSON.parse((await decompress(Buffer.from(index.encoded, "base64"))).toString("utf8"))
     const filtered = cards.filter(song => (category === null || song.category === category) && (maximumSkill === null ? song.catalogs.includes(slug) : song.level !== null && difficultyLevels.indexOf(song.level) <= maximumSkill))
-    return { total, pages, current, songs: filtered.slice((current - 1) * 50, current * 50).map(song => ({ id: song.id, title: song.title, slug: song.slug, category: song.category, artist: song.artist, level: song.level })) }
+    return { total, pages, current, songs: filtered.slice((current - 1) * CATALOG_PAGE_SIZE, current * CATALOG_PAGE_SIZE).map(song => ({ id: song.id, title: song.title, slug: song.slug, category: song.category, artist: song.artist, level: song.level })) }
   }, ["playlist-catalog-page-v1", index.version, selection, category ?? "all", String(current)], { revalidate: 1800, tags: ["playlist-catalog"] })()
 })
+
+export async function publicCatalogPage(slug: string, category: string | null, value: unknown) {
+  if (value !== undefined && (typeof value !== "string" || !/^[1-9]\d*$/.test(value))) return null
+  const page = value === undefined ? 1 : Number(value)
+  if (!Number.isSafeInteger(page) || !catalogEntry(slug) || (category !== null && !PUBLIC_CATEGORIES.includes(category))) return null
+
+  if (page > 1) {
+    const index = await catalogIndex()
+    if (page > pageCount(index.counts[category ?? "all"][slug] ?? 0)) return null
+  }
+  return catalogPage(slug, category, page)
+}
 
 export function catalogPageNumber(value: unknown) {
   return typeof value === "string" && /^[1-9]\d{0,5}$/.test(value) ? Math.min(1000, Number(value)) : 1

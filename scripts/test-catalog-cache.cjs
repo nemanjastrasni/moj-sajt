@@ -26,8 +26,8 @@ Module._load=function(request,parent,main){
   if(request.startsWith('@/'))request=path.join(__dirname,'..',request.slice(2))
   return original.call(this,request,parent,main)
 }
-let catalogPage
-try{({catalogPage}=require('../lib/playlists/catalog-server.ts'))}finally{Module._load=original}
+let catalogPage,publicCatalogPage
+try{({catalogPage,publicCatalogPage}=require('../lib/playlists/catalog-server.ts'))}finally{Module._load=original}
 const fixture=(id,lyrics='C G Am',category='domace')=>({id,title:'Pesma '+id,slug:id,category,lyrics:lyrics+'\nLYRIC_BODY_NOT_IN_CACHE',chords:'CHORD_BODY_NOT_IN_CACHE',artist:{name:'Bend',slug:'bend',email:'SECRET'},userId:'SECRET',transpose:5})
 const request=(...args)=>scope.run(new Map(),()=>catalogPage(...args))
 beforeEach(()=>{stored.clear();requestMemo.clear();payloads.length=0;queries=[];sourceQueries=[];assessments=decodes=now=0;down=false;gate=null;rows=[fixture('a'),fixture('b','E(#9) A7'),fixture('c','C D','narodne'),fixture('d','Samo tekst','strane')]})
@@ -109,6 +109,20 @@ test('warm pages skip decompression, while excessive page numbers share the actu
   for(const page of [1000,999999,1e9,3])assert.deepEqual(await request('4-akorda',null,page),first)
   assert.equal(decodes,1);assert.equal(queries.length,1)
   await request('4-akorda',null,1);assert.equal(decodes,2)
+})
+
+test('public page validation rejects missing pages using counts before decoding song cards',async()=>{
+  rows=Array.from({length:125},(_,i)=>fixture(String(i),'C G Am',i<15?'strane':'domace'))
+  for(const value of ['0','-2','01','two','1.5','9007199254740992',['2','3']])assert.equal(await publicCatalogPage('4-akorda',null,value),null)
+  assert.equal(queries.length,0)
+  assert.equal(await publicCatalogPage('4-akorda',null,'9999'),null)
+  assert.equal(await publicCatalogPage('4-akorda','strane','2'),null)
+  assert.equal(queries.length,1)
+  assert.equal(decodes,0)
+  const page=await publicCatalogPage('4-akorda',null,'3')
+  assert.equal(page.current,3)
+  assert.equal(page.songs.length,25)
+  assert.equal(decodes,1)
 })
 
 test('TTL refresh and administrative invalidation observe changed cards, totals and source revisions',async()=>{

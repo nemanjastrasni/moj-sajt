@@ -85,6 +85,7 @@ Module._load = function(request, parent, isMain) {
   if (request === "@/lib/prisma") return { prisma }
   if (request === "@/lib/playlists/catalog-server") return {
     catalogPage: async () => ({ total: state.songs.length, pages: 1, current: 1, songs: state.songs }),
+    publicCatalogPage: async () => ({ total: state.songs.length, pages: 1, current: 1, songs: state.songs }),
     catalogPageNumber: () => 1,
   }
   if (request === "next/cache") return { unstable_cache: fn => fn, revalidatePath() { if (cacheFailure) throw Error("cache") } }

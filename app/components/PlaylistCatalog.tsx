@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { catalogEntry } from "@/lib/playlists/catalog-model"
-import { catalogPage, catalogPageNumber } from "@/lib/playlists/catalog-server"
+import type { catalogPage } from "@/lib/playlists/catalog-server"
 import { difficultyExplanation } from "@/lib/music/difficultyModel"
 import { playlistSongHref } from "@/lib/navigation/parent"
 import UiText, { CategoryLabel } from "./UiText"
@@ -11,11 +11,11 @@ import { playlistCatalogContent } from "@/lib/seo/playlistContent"
 import { catalogBrowseHref } from "@/lib/playlists/catalog-url"
 import GuideText from "./GuideText"
 
-export default async function PlaylistCatalog({ slug, page = "1", category }: { slug: string; page?: string; category?: string }) {
+export default function PlaylistCatalog({ slug, listing, category }: { slug: string; listing: Awaited<ReturnType<typeof catalogPage>>; category?: string }) {
   const entry = catalogEntry(slug)!
   const copy = playlistCatalogContent(slug)
-  const selectedCategory = ["domace", "strane", "narodne"].includes(category ?? "") ? category : undefined
-  const { songs, total, pages, current } = await catalogPage(slug, selectedCategory ?? null, catalogPageNumber(page))
+  const selectedCategory = category
+  const { songs, total, pages, current } = listing
   const href = (p: number, cat?: string) => catalogBrowseHref(slug, p, cat)
   return <section className={styles.page}>
     <h1 className={entry.level ? `${styles.title} ${difficultyStyles.label}` : styles.title} data-difficulty={entry.level ?? undefined}>{copy ? <GuideText text={copy.heading} /> : <UiText text={entry.title} />}</h1>

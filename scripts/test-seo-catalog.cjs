@@ -106,10 +106,21 @@ test("public playlist pagination has distinct canonical URLs without personal qu
   assert.equal(second.alternates.canonical, site.SITE_URL + "/plejliste/veoma-lako?page=2&category=domace")
   assert.equal(second.openGraph.url, second.alternates.canonical)
   assert.match(second.title, /Strana 2/)
-  const last = await playlist.generateMetadata(props({ id: "veoma-lako" }, { page: "999" }))
-  assert.equal(last.alternates.canonical, site.SITE_URL + "/plejliste/veoma-lako?page=2")
   const empty = await playlist.generateMetadata(props({ id: "veoma-lako" }, { category: "strane" }))
   assert.deepEqual(empty.robots, { index: false, follow: true })
+})
+
+test("invalid and out-of-range playlist pages return not found in metadata and content", async () => {
+  for (const page of ["0", "02", "x", ["2", "3"]]) {
+    await assert.rejects(playlist.generateMetadata(props({ id: "veoma-lako" }, { page })), notFound)
+    await assert.rejects(playlist.default(props({ id: "veoma-lako" }, { page })), notFound)
+  }
+  assert.equal(songReads, 0)
+  for (const query of [{ page: "9999" }, { page: "2", category: "strane" }]) {
+    await assert.rejects(playlist.generateMetadata(props({ id: "veoma-lako" }, query)), notFound)
+    await assert.rejects(playlist.default(props({ id: "veoma-lako" }, query)), notFound)
+  }
+  assert.equal(songReads, 1)
 })
 
 test("private playlist metadata never reads or exposes a user playlist name", async () => {
