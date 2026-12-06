@@ -4,7 +4,7 @@ export const guitarPracticeSongs = [
   {
     title: "Let It Be",
     artist: "The Beatles",
-    path: "/pesme/strane/the-beatles/let-it-be",
+    path: "/pesme/strane/the-beatles/let-it-be-2",
     chords: ["C", "G", "Am", "F"],
     exercise: {
       sr: "Počni od prelaza C–G i G–Am, pa uvežbaj prelaz sa Am na F.",

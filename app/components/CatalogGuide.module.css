@@ -7,3 +7,12 @@
 .practiceSongs li { border-top: 1px solid var(--control-line); padding-block: .25rem; }
 .practiceSongs h3 a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .practiceSongs p { margin-block: .125rem .5rem; }
+.chordIntro { max-width: 52rem; }
+.chordIntro p { line-height: 1.6; margin-block: .5rem; }
+.chordAnchor { scroll-margin-top: 8rem; }
+.fretTable { width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.fretTable caption { text-align: left; font-weight: 700; margin-block-end: .5rem; }
+.fretTable th, .fretTable td { padding: .15rem; text-align: center; border-block-end: 1px solid var(--control-line); }
+.fretTable th:first-child { width: 20%; text-align: left; }
+.fretTable thead span { display: block; }
+.fretTable th a { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }

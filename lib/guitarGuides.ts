@@ -30,7 +30,11 @@ export const guitarGuides: GuitarGuide[] = [
         text("Tek kada se potrebne žice čuju, odsviraj ceo akord i pređi na vežbu promene hvatova.", "Once the required strings ring clearly, strum the whole chord and move on to practising chord changes.")
       ] }
     ],
-    links: [{ href: "/akordi/E", label: text("Dijagrami akorda sa osnovnim tonom E", "Chord diagrams rooted on E") }, { href: "/akordi/A", label: text("Dijagrami akorda sa osnovnim tonom A", "Chord diagrams rooted on A") }],
+    links: [
+      { href: "/akordi#tabela-akorda", label: text("Tabela osnovnih akorda za gitaru", "Basic guitar chord chart") },
+      { href: "/akordi/E", label: text("Dijagrami akorda sa osnovnim tonom E", "Chord diagrams rooted on E") },
+      { href: "/akordi/A", label: text("Dijagrami akorda sa osnovnim tonom A", "Chord diagrams rooted on A") },
+    ],
     source: { href: "https://www.fender.com/articles/chords/read-guitar-chord-charts", title: "Fender: How to Read Guitar Chord Charts" }
   },
   {
@@ -55,7 +59,11 @@ export const guitarGuides: GuitarGuide[] = [
         text("Za kratku sesiju odvoji približno minut za proveru zvuka, dva minuta za putanju prstiju i dva za ravnomerno sviranje. To je predlog rasporeda, a ne rok u kom moraš savladati promenu.", "For a short session, allow roughly a minute to check the sound, two minutes for finger movements and two for steady playing. This is a suggested routine, not a deadline for mastering the change.")
       ] }
     ],
-    links: [{ href: "/plejliste/beginner", label: text("Izaberi pesmu za početak", "Choose a song to start with") }, { href: "/plejliste/acoustic", label: text("Pesme sa otvorenim hvatovima", "Songs with open chord shapes") }],
+    links: [
+      { href: "/akordi#tabela-akorda", label: text("Proveri hvatove pre vežbe", "Check the chord shapes before practising") },
+      { href: "/plejliste/beginner", label: text("Izaberi pesmu za početak", "Choose a song to start with") },
+      { href: "/plejliste/acoustic", label: text("Pesme sa otvorenim hvatovima", "Songs with open chord shapes") },
+    ],
     source: { href: "https://www.fender.com/articles/chords/5-tips-to-master-chord-changes", title: "Fender: 5 Tips to Master Chord Changes" }
   },
   {

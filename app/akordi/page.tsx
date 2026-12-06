@@ -5,18 +5,29 @@ import Link from "@/app/components/LocalizedLink"
 import styles from "@/app/components/CatalogGuide.module.css"
 import BasicGuitarChords from "@/app/components/BasicGuitarChords"
 import GuideText from "@/app/components/GuideText"
+import { basicGuitarChords } from "@/lib/guitarBasics"
 import { guitarPracticeSectionId, guitarPracticeSongs } from "@/lib/guitarPracticeSongs"
 
-export const metadata = publicPageMetadata("Gitarski akordi – Dijagrami i osnovni hvatovi", "Gitarski akordi Em, Am, C, G, D, Dm, E i A sa dijagramima. Nauči oznake žica i pragova, pronađi druge hvatove i pesme za vežbanje.", "/akordi")
+export const metadata = publicPageMetadata("Akordi za gitaru – dijagrami i osnovni hvatovi", "Uporedi osam otvorenih gitarskih akorda u tabeli pragova i na dijagramima. Pronađi druge hvatove po osnovnom tonu i pesme sa akordima za vežbanje.", "/akordi")
+
+const openStrings = ["E", "A", "D", "G", "B", "E"]
 
 export default function AkordiPage() {
   const roots = CHORD_ROOTS
 
   return (
     <div className="p-6">
-      <h1 className="text-3xl font-bold mb-6"><UiText text="Akordi za gitaru" /></h1>
+      <header className={styles.chordIntro}>
+        <h1 className="text-3xl font-bold"><UiText text="Akordi za gitaru" /></h1>
+        <p><GuideText text={{ sr: "Izaberi osnovni ton za više varijanti hvata. Ako tek počinješ, uporedi otvorene akorde u tabeli i isprobaj ih u pesmama za vežbanje.", en: "Choose a root note for more chord shapes. If you are starting out, compare the open chords in the table and try them in the practice songs." }} /></p>
+        <nav className={styles.links}>
+          <a href="#svi-akordi"><GuideText text={{ sr: "Izaberi osnovni ton", en: "Choose a root note" }} /></a>
+          <a href="#tabela-akorda"><GuideText text={{ sr: "Tabela osnovnih akorda", en: "Basic chord chart" }} /></a>
+          <a href={`#${guitarPracticeSectionId}`}><GuideText text={{ sr: "Pesme za vežbanje", en: "Practice songs" }} /></a>
+        </nav>
+      </header>
       <section aria-labelledby="svi-akordi" className={styles.guide}>
-      <h2 id="svi-akordi"><GuideText text={{ sr: "Pregled akorda po osnovnom tonu", en: "Browse chords by root note" }} /></h2>
+      <h2 id="svi-akordi" className={styles.chordAnchor}><GuideText text={{ sr: "Pregled akorda po osnovnom tonu", en: "Browse chords by root note" }} /></h2>
       <div className="grid grid-cols-3 gap-4 sm:grid-cols-4">
         {roots.map((r) => (
           <a
@@ -30,11 +41,27 @@ export default function AkordiPage() {
       </div>
       </section>
       <section className={styles.guide} aria-labelledby="osnovni-akordi">
-        <h2 id="osnovni-akordi"><GuideText text={{ sr: "Osnovni akordi za gitaru", en: "Basic guitar chords" }} /></h2>
+        <h2 id="osnovni-akordi" className={styles.chordAnchor}><GuideText text={{ sr: "Osnovni akordi za gitaru", en: "Basic guitar chords" }} /></h2>
+        <p id="oznaka-pragova"><GuideText text={{ sr: "Brojevi pokazuju pragove u standardnom štimovanju E–A–D–G–B–E. Čitaj od najdeblje ka najtanjoj žici. X znači da žicu izostaviš, a 0 da je sviraš praznu. Klikni na naziv akorda da vidiš njegov dijagram.", en: "The numbers show frets in standard E–A–D–G–B–E tuning. Read from the thickest string to the thinnest. X means omit the string and 0 means play it open. Select a chord name to see its diagram." }} /></p>
+        <table id="tabela-akorda" className={`${styles.fretTable} ${styles.chordAnchor}`} aria-describedby="oznaka-pragova">
+          <caption><GuideText text={{ sr: "Tabela hvatova od šeste do prve žice", en: "Chord shapes from string six to string one" }} /></caption>
+          <thead>
+            <tr>
+              <th scope="col"><GuideText text={{ sr: "Akord", en: "Chord" }} /></th>
+              {openStrings.map((note, i) => <th key={i} scope="col"><span>{6 - i}</span><span>{note}</span></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {basicGuitarChords.map(({ name, frets }) => <tr key={name}>
+              <th scope="row"><a href={`#hvat-${name}`}>{name}</a></th>
+              {frets.map((fret, i) => <td key={i}>{fret < 0 ? "X" : fret}</td>)}
+            </tr>)}
+          </tbody>
+        </table>
         <BasicGuitarChords />
       </section>
       <section className={styles.guide} aria-labelledby={guitarPracticeSectionId}>
-        <h2 id={guitarPracticeSectionId} className="scroll-mt-4">
+        <h2 id={guitarPracticeSectionId} className={styles.chordAnchor}>
           <GuideText text={{ sr: "Pesme za vežbanje akorda", en: "Songs for practising guitar chords" }} />
         </h2>
         <ul className={styles.practiceSongs}>
@@ -47,25 +74,11 @@ export default function AkordiPage() {
           ))}
         </ul>
       </section>
-      <div className={styles.guide}>
-        <p><GuideText text={{ sr: "Najdeblja žica je levo. X: ne sviraš žicu; 0: prazna žica; tačka: mesto pritiska.", en: "The thickest string is on the left. X: omit the string; 0: open string; dot: fretted position." }} /></p>
-        <p><GuideText text={{ sr: "Pronađi gitarske akorde i njihove hvatove. Počni od osnovnih dijagrama ili izaberi ton za pregled drugih oblika.", en: "Find guitar chords and their shapes. Start with the basic diagrams or choose a root note to browse other shapes." }} /></p>
-        <nav className={styles.links} aria-label="Pregled akorda">
-          <a href="#osnovni-akordi"><GuideText text={{ sr: "Osnovni hvatovi", en: "Basic shapes" }} /></a>
-          <a href="#svi-akordi"><GuideText text={{ sr: "Akordi po osnovnom tonu", en: "Chords by root note" }} /></a>
-          <a href={`#${guitarPracticeSectionId}`}><GuideText text={{ sr: "Pesme za vežbanje", en: "Practice songs" }} /></a>
-          <Link href="/pesme" prefetch={false}><GuideText text={{ sr: "Pesme sa akordima", en: "Songs with chords" }} /></Link>
-        </nav>
-      </div>
-      <div className={styles.guide}>
-        <p><GuideText text={{ sr: "Primeri su za standardno štimovanje E–A–D–G–B–E. Brojevi ispod mreže označavaju žice; niz ispod dijagrama pokazuje pragove od šeste do prve žice.", en: "These examples use standard E–A–D–G–B–E tuning. Numbers below the grid identify strings; the sequence below each diagram lists frets from string 6 to string 1." }} /></p>
-        <p><GuideText text={{ sr: "Ovo je po jedan mogući hvat svakog akorda. Za druge oblike otvori odgovarajući osnovni ton. Najpre proveri žice pojedinačno, zatim vežbaj prelaz između dva hvata i primeni ih u pesmi.", en: "Each example shows one possible shape. Open its root note for other shapes. Check each string separately, then practise changing between two chords and apply them to a song." }} /></p>
-      </div>
       <section className={styles.guide} aria-labelledby="reading-chords">
         <h2 id="reading-chords"><UiText text="Kako se čitaju oznake akorda?" /></h2>
         <p><UiText text="Slovo označava osnovni ton: C je C-dur, a dodatak m označava mol, kao u Am ili Dm. Znak # povisuje ton za polustepen. Brojevi i druge oznake, poput 7, maj7 i sus4, označavaju drugačiji sastav akorda." /></p>
         <h2><UiText text="Šta znače oznake na dijagramu?" /></h2>
-        <p><UiText text="Oznaka X iznad žice znači da je ne sviraš, a 0 da žica ostaje prazna. Tačke pokazuju mesta na kojima pritiskaš žice. Obrati pažnju na početni prag: isti oblik pomeren uz vrat gitare može dati drugi akord." /></p>
+        <p><GuideText text={{ sr: "Na dijagramu je najdeblja žica levo. Tačke pokazuju gde pritiskaš žicu. Ako je označen početni prag, od njega čitaš mrežu. Isti oblik pomeren uz vrat gitare može dati drugi akord.", en: "On the diagram, the thickest string is on the left. Dots show where to fret a string. If the diagram labels a starting fret, read the grid from that fret. Moving the same shape along the neck can produce a different chord." }} /></p>
         <h2><UiText text="Akordi za početnike" /></h2>
         <p><UiText text="Za prve vežbe možeš krenuti od otvorenih hvatova Em, Am, C, G i D. Vežbaj polako prelazak između dva hvata i proveri da li se potrebne žice jasno čuju, pa tek onda povećaj tempo." /></p>
         <nav className={styles.links} aria-labelledby="reading-chords">
