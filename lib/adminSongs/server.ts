@@ -3,6 +3,7 @@ import { storedAssessment } from "@/lib/music/storedAssessment"
 import { randomUUID } from "node:crypto"
 import { Prisma } from "@prisma/client"
 import { revalidatePath, revalidateTag } from "next/cache"
+import { clearPublicSongCache } from "@/lib/publicPages"
 import { prisma } from "@/lib/prisma"
 import { slugify } from "@/lib/until/slug"
 import { submissionUser } from "@/lib/submissions/server"
@@ -131,6 +132,7 @@ export async function listAdminSongs(filters: AdminSongFilters) {
   return { songs, total, totalPages, page }
 }
 export function refreshAdminSongs() {
+  clearPublicSongCache()
   // Database work has committed; cache errors must not report a failed write.
   try { revalidateTag("playlist-catalog") } catch {}
   try { revalidateTag("public-artist-index"); revalidateTag("public-artist-songs") } catch {}

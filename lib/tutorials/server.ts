@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/prisma"
+import { clearPublicSongCache } from "@/lib/publicPages"
 import { contentAdmin } from "@/lib/adminContent/server"
 import { adminSongFailure } from "@/lib/adminSongs/server"
 import { playlistTransaction } from "@/lib/playlists/server"
@@ -14,7 +15,7 @@ export async function readTutorial(songId: string): Promise<TutorialSnapshot> {
   return { songId, editable: Boolean(admin), tutorial: await prisma.songTutorial.findUnique({ where: { songId }, select }) }
 }
 export async function writeTutorial(songId: string, actorId: string, input: ReturnType<typeof tutorialInput>, remove: boolean): Promise<TutorialSnapshot> {
-  return playlistTransaction(async tx => {
+  const result = await playlistTransaction<TutorialSnapshot>(async tx => {
     const actor = await tx.user.findUnique({ where: { id: actorId }, select: { role: true, banned: true } })
     if (!actor || actor.banned || actor.role !== "admin") throw new SubmissionError(403, "Nije dozvoljeno.")
     const songs = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`SELECT id FROM public."Song" WHERE id = ${songId} FOR UPDATE`)
@@ -30,6 +31,8 @@ export async function writeTutorial(songId: string, actorId: string, input: Retu
     const tutorial = await tx.songTutorial.upsert({ where: { songId }, create: { songId, ...data }, update: data, select })
     return { songId, editable: true, tutorial }
   })
+  clearPublicSongCache()
+  return result
 }
 export function tutorialFailure(cause: unknown) {
   const response = adminSongFailure(cause)

@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
+import { clearPublicSongCache } from "@/lib/publicPages"
 import { getCategoryLabel } from "@/lib/categories"
 import { requireSongAdmin } from "@/lib/adminSongs/server"
 import { Plus, Search, Pencil, Merge } from "lucide-react"
@@ -16,6 +17,7 @@ if (credited) throw new Error("Izvo\u0111a\u010d ima povezane duete. Brisanje za
 await prisma.artist.delete({
 where: { id }
 })
+clearPublicSongCache()
 revalidatePath("/admin/artists")
 }
 

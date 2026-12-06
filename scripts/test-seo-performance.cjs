@@ -2,11 +2,17 @@
 require('ts-node').register({ transpileOnly: true, compilerOptions: { module: 'CommonJS', moduleResolution: 'Node', jsx: 'react-jsx' } })
 const { test, beforeEach, afterEach } = require('node:test'), assert = require('node:assert/strict'), Module = require('node:module'), path = require('node:path'), fs = require('node:fs'), sharp = require('sharp')
 const root = path.join(__dirname, '..'), cacheStore = new Map(), requestCache = new Map(), definitions = []
-let data, calls, jobs, down, functionId = 0
+let data, calls, jobs, down, songReadGate, functionId = 0
 const prisma = {
   $queryRawUnsafe: async () => [],
   song: {
-    findFirst: async query => { calls.push(['song', 'first', query]); if (down) throw Error('private-database-secret'); return query.where.slug === 'missing' ? null : data.song },
+    findFirst: async query => {
+      calls.push(['song', 'first', query])
+      if (down) throw Error('private-database-secret')
+      const song = query.where.slug === 'missing' ? null : data.song
+      if (songReadGate) await songReadGate
+      return song
+    },
     count: async query => { calls.push(['song', 'count', query]); if (down) throw Error('private-database-secret'); return 1001 },
     findMany: async query => { calls.push(['song', 'many', query]); if (down) throw Error('private-database-secret'); return query.take === 5 ? [data.song] : data.sitemapSongs ?? [{ slug: 'pesma', artist: data.artist }] },
     update: async query => { calls.push(['song', 'update', query]); if (down) throw Error('private-database-secret'); return {} },
@@ -45,10 +51,11 @@ Module._load = function(request, parent, main) {
   if (request.startsWith('@/')) request = path.join(root, request.slice(2))
   return original.call(this, request, parent, main)
 }
-let site, maps, songViews, home, homeModel, pages, routes, config, biographyIndex
+let site, maps, songViews, home, homeModel, pages, routes, config, biographyIndex, publicPages
 try {
   site = require('../lib/seo/site.ts'); maps = require('../lib/seo/sitemaps.ts'); songViews = require('../lib/songViews.ts'); home = require('../lib/homeSongsServer.ts'); homeModel = require('../lib/homeSongs.ts')
   biographyIndex = require('../lib/biographies/server.ts')
+  publicPages = require('../lib/publicPages.ts')
   pages = { song: require('../app/pesme/[category]/[artist]/[slug]/page.tsx'), artist: require('../app/pesme/[category]/[artist]/page.tsx'), bio: require('../app/biografija/[category]/[artist]/page.tsx') }
   routes = { index: require('../app/sitemap.xml/route.ts'), map: require('../app/sitemaps/[file]/route.ts'), popular: require('../app/api/popular/route.ts'), latest: require('../app/api/latest/route.ts'), robots: require('../app/robots.ts') }
   config = require('../next.config.ts').default
@@ -58,7 +65,7 @@ beforeEach(() => {
   data = { artist: { id: 'artist', name: '\u017deljko Joksimovi\u0107', slug: 'zeljko', category: 'domace', image: null, bio: 'Probna biografija.', bioShort: null, discography: null, _count: { songs: 1, performances: 0 } } }
   data.song = { id: 'song', title: '\u010cuvena pesma', slug: 'pesma', lyrics: 'Am C\nProbni stih.', chords: null, category: 'stale-category', artist: data.artist, performers: [], privateField: 'must-not-leak' }
   data.artists = [data.artist, { ...data.artist, slug: 'empty', bio: null, _count: { songs: 0, performances: 0 } }, { ...data.artist, slug: 'discography', bio: null, discography: [{ title: 'Probni album', year: 2001 }], _count: { songs: 0, performances: 0 } }]
-  calls = []; jobs = []; down = false; cacheStore.clear(); requestCache.clear()
+  calls = []; jobs = []; down = false; songReadGate = null; cacheStore.clear(); requestCache.clear(); publicPages.clearPublicSongCache()
 })
 afterEach(() => { console.warn = warning })
 const props = (slug = 'pesma', extra = {}) => ({ params: Promise.resolve({ category: 'domace', artist: 'zeljko', slug }), searchParams: Promise.resolve(extra) })
@@ -92,6 +99,53 @@ test('metadata and song rendering share a request read; view counting is deferre
   assert.equal(calls.filter(call => call[1] === 'update').length, 0); assert.equal(jobs.length, 1)
   await jobs[0](); assert.equal(calls.filter(call => call[1] === 'update').length, 1)
   assert.deepEqual(calls.find(call => call[1] === 'update')[2], { where: { id: 'song' }, data: { popularity: { increment: 1 } } })
+})
+
+test('separate song requests share public data until expiry or a content edit', async t => {
+  let now = 1000
+  t.mock.method(Date, 'now', () => now)
+  const read = () => { requestCache.clear(); return publicPages.getPublicSong('domace', 'zeljko', 'pesma') }
+  const title = data.song.title
+  assert.equal((await read()).title, title)
+  data.song = { ...data.song, title: 'Izmenjen naslov' }
+  assert.equal((await read()).title, title)
+  assert.equal(calls.length, 1)
+  publicPages.clearPublicSongCache()
+  assert.equal((await read()).title, 'Izmenjen naslov')
+  now += 60_000
+  data.song = { ...data.song, title: 'Nova verzija' }
+  assert.equal((await read()).title, 'Nova verzija')
+  assert.equal(calls.length, 3)
+})
+
+test('song cache rereads misses, database errors and oversized charts', async () => {
+  const read = (slug = 'pesma') => { requestCache.clear(); return publicPages.getPublicSong('domace', 'zeljko', slug) }
+  assert.equal(await read('missing'), null)
+  assert.equal(await read('missing'), null)
+  down = true
+  await assert.rejects(read(), /private-database-secret/)
+  down = false
+  data.song = { ...data.song, lyrics: 'X'.repeat(16_385) }
+  assert.ok(await read())
+  assert.ok(await read())
+  assert.equal(calls.length, 5)
+})
+
+test('an in-flight song read cannot restore a cache entry after invalidation', async () => {
+  let resolveOld
+  songReadGate = new Promise(resolve => { resolveOld = resolve })
+  const old = publicPages.getPublicSong('domace', 'zeljko', 'pesma')
+  requestCache.clear()
+  publicPages.clearPublicSongCache()
+  songReadGate = null
+  data.song = { ...data.song, title: 'Nova verzija' }
+  const current = publicPages.getPublicSong('domace', 'zeljko', 'pesma')
+  resolveOld()
+  assert.notEqual((await old).title, 'Nova verzija')
+  assert.equal((await current).title, 'Nova verzija')
+  requestCache.clear()
+  assert.equal((await publicPages.getPublicSong('domace', 'zeljko', 'pesma')).title, 'Nova verzija')
+  assert.equal(calls.length, 2)
 })
 
 test('the normal song route exposes diagram shortcuts from the displayed chart only', async () => {
