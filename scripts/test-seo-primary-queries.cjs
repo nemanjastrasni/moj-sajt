@@ -3,7 +3,7 @@ require('ts-node').register({transpileOnly:true,compilerOptions:{module:'CommonJ
 const {test}=require('node:test'),assert=require('node:assert/strict'),Module=require('node:module'),path=require('node:path'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{load}=require('cheerio')
 const {NextRequest}=require('next/server')
 const root=path.resolve(__dirname,'..'),original=Module._load
-let locale='sr',chords,chordRootPage,basics,content,guides,middleware
+let locale='sr',chords,chordRootPage,basics,content,guides,middleware,references
 Module._load=function(request,parent,main){
  if(request==='next/link')return{__esModule:true,default:props=>{const clean={...props};delete clean.prefetch;return React.createElement('a',clean,clean.children)}}
  if(request==='next-auth/middleware')return{withAuth:()=>()=>new Response(null,{status:401})}
@@ -13,7 +13,7 @@ Module._load=function(request,parent,main){
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
  return original.call(this,request,parent,main)
 }
-try{chords=require('../app/akordi/page.tsx');chordRootPage=require('../app/akordi/[root]/page.tsx');basics=require('../lib/guitarBasics.ts');content=require('../lib/seo/content.ts');guides=require('../lib/guitarGuides.ts');middleware=require('../middleware.ts')}finally{Module._load=original}
+try{chords=require('../app/akordi/page.tsx');chordRootPage=require('../app/akordi/[root]/page.tsx');basics=require('../lib/guitarBasics.ts');content=require('../lib/seo/content.ts');guides=require('../lib/guitarGuides.ts');middleware=require('../middleware.ts');references=require('../lib/chords/songReferenceLinks.ts')}finally{Module._load=original}
 
 test('guitar chord landing renders eight real shapes and crawlable root links without JavaScript',()=>{
  const $=load(renderToStaticMarkup(React.createElement(chords.default)))
@@ -89,6 +89,22 @@ test('practice songs have crawlable links and translated practice instructions',
      assert.match(section.find('li').first().text(),language==='sr'?/Počni od prelaza C–G/:/Start with the C–G/)
    } finally { locale='sr' }
  }
+})
+test('song diagram links are bounded, match the parsed chart and preserve practice order',()=>{
+ const links=references.songReferenceLinks('Am Am C Cmaj F#m D/F# Bb G D E')
+ assert.deepEqual(links,[
+   {chord:'Am',href:'/akordi#hvat-Am'},
+   {chord:'C',href:'/akordi#hvat-C'},
+   {chord:'F#m',href:'/akordi/F%23#hvat-F%23m'},
+   {chord:'D/F#',href:'/akordi/D#hvat-D_f%23'},
+   {chord:'Bb',href:'/akordi/A%23#hvat-A%23maj'},
+   {chord:'G',href:'/akordi#hvat-G'},
+ ])
+ assert.deepEqual(references.songReferenceLinks('[C]Probni [G]stih.\nF(#9)').map(link=>link.chord),['C','G'])
+ assert.deepEqual(references.songReferenceLinks('e|---0---2---3---|\nB|---1---3---0---|\nBas: C G'),[])
+ assert.deepEqual(references.songReferenceLinks('C G Am F E',['G','Am','C','F','D']).map(link=>link.href),[
+   '/akordi/G#hvat-Gmaj','/akordi/A#hvat-Am','/akordi/C#hvat-Cmaj','/akordi/F#hvat-Fmaj',
+ ])
 })
 test('biography description uses existing opening text, preserves names and never cuts a word',()=>{
  const bio='Bilja Krstić je pevačica poznata po izvođenju tradicionalne muzike. '+ 'Dodatni podaci o muzičkoj karijeri. '.repeat(15)

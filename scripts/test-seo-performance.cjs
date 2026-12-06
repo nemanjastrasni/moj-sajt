@@ -94,6 +94,19 @@ test('metadata and song rendering share a request read; view counting is deferre
   assert.deepEqual(calls.find(call => call[1] === 'update')[2], { where: { id: 'song' }, data: { popularity: { increment: 1 } } })
 })
 
+test('the normal song route exposes diagram shortcuts from the displayed chart only', async () => {
+  const findSection = page => page.props.children.find(child => child?.props?.['aria-labelledby'] === 'hvatovi-za-pesmu')
+  const section = findSection(await pages.song.default(props()))
+  const [, shapes, chart] = section.props.children
+  assert.deepEqual(shapes.props.children.map(link => link.props.href), ['/akordi#hvat-Am', '/akordi#hvat-C'])
+  assert.equal(chart.props.children.props.href, '/akordi#tabela-akorda')
+  assert.equal(calls.filter(call => call[0] === 'song' && call[1] === 'first').length, 1)
+
+  data.song.lyrics = 'Običan tekst pesme.\nDrugi stih.'
+  data.song.chords = 'Am C'
+  assert.equal(findSection(await pages.song.default(props())), undefined)
+})
+
 test('song search snippets describe rendered text, notation and missing content without inventing chords', async () => {
   data.song.lyrics = 'A kada pođem daleko\nBiće mi drago.'
   data.song.chords = 'Am Dm E7'
