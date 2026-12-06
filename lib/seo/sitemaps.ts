@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { unstable_cache } from "next/cache"
 import { encodeXML } from "entities"
 import { prisma } from "@/lib/prisma"
@@ -17,6 +18,18 @@ import legacyRedirects from "./legacy-redirects.json"
 export const SITEMAP_BATCH_SIZE = 1000
 const redirectedSongUrls = new Set([...exactSongRedirects, ...legacyRedirects].map(rule => publicUrl(rule.source)))
 export const sitemapStaticPaths = ["/", "/aplikacija", "/pesme", "/biografija", "/akordi", "/stimer", "/vodici", ...guitarGuides.map(guide => guidePath(guide.slug)), "/plejliste", "/public-listening-playlists", "/o-nama", "/kontakt", "/foto-izvori", "/wiki-izvori", "/prijava-povrede", ...CHORD_ROOTS.map(root => routePath("akordi", root)), ...catalogEntries.map(entry => routePath("plejliste", entry.slug)), ...PUBLIC_CATEGORIES.map(category => routePath("top-50", category)), ...PUBLIC_CATEGORIES.flatMap(category => [routePath("pesme", category), routePath("biografija", category)])]
+
+// Record substantive content edits here. The chart and guide links changed in 807041d, and the root pages in a5e505f.
+const staticPageLastModified = new Map([
+  "/akordi",
+  "/en/guitar-chords",
+  "/vodici/kako-se-citaju-akordi-za-gitaru",
+  "/vodici/vezbanje-promene-akorda",
+  "/en/guides/reading-guitar-chord-diagrams",
+  "/en/guides/practising-chord-changes",
+  ...CHORD_ROOTS.map(root => routePath("akordi", root)),
+].map(path => [publicUrl(path), "2026-12-06"]))
+
 const where = { artist: { category: { in: [...PUBLIC_CATEGORIES] } }, lyrics: { not: "" } }
 async function songWhere() {
   const excluded = await getSitemapSongExclusions()
@@ -32,7 +45,13 @@ export function sitemapFiles(songCount: number, artistCount: number) {
   if ([songCount, artistCount].some(count => !Number.isSafeInteger(count) || count < 0 || count > 10000000)) throw Error("Invalid public catalog size.")
   return ["pages.xml", ...Array.from({ length: Math.ceil(songCount / SITEMAP_BATCH_SIZE) }, (_, page) => `songs-${page}.xml`), ...Array.from({ length: Math.ceil(artistCount / SITEMAP_BATCH_SIZE) }, (_, page) => `artists-${page}.xml`)]
 }
-export const xmlUrlset = (urls: string[]) => `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...new Set(urls)].map(url => `<url><loc>${encodeXML(url)}</loc></url>`).join("")}</urlset>`
+export function xmlUrlset(urls: string[], lastModified?: ReadonlyMap<string, string>) {
+  const entries = [...new Set(urls)].map(url => {
+    const date = lastModified?.get(url)
+    return `<url><loc>${encodeXML(url)}</loc>${date ? `<lastmod>${encodeXML(date)}</lastmod>` : ""}</url>`
+  })
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join("")}</urlset>`
+}
 function catalogUrl(...segments: string[]) {
   try { return publicUrl(routePath(...segments)) }
   catch { return null }
@@ -66,15 +85,25 @@ const publicPage = unstable_cache(async (kind: "songs" | "artists", page: number
 }, ["seo-sitemap-pages-v6", SITE_URL, songSearchReviewRevision], { revalidate: 300, tags: ["seo-sitemap"] })
 
 export async function sitemapPage(file: string): Promise<string | null> {
-  if (file === "pages.xml") return xmlUrlset([...sitemapStaticPaths, ...staticTranslatedRoutes.map(pair => pair.en)].map(publicUrl))
+  if (file === "pages.xml") return xmlUrlset([...sitemapStaticPaths, ...staticTranslatedRoutes.map(pair => pair.en)].map(publicUrl), staticPageLastModified)
   const match = /^(songs|artists)-(0|[1-9]\d{0,5})\.xml$/.exec(file)
   if (!match) return null
   const kind = match[1] as "songs" | "artists", page = Number(match[2]), totals = await counts()
   if (page >= Math.ceil(totals[kind] / SITEMAP_BATCH_SIZE)) return null
   return xmlUrlset(await publicPage(kind, page))
 }
-export function sitemapResponse(xml: string) {
-  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600", "X-Content-Type-Options": "nosniff" } })
+export function sitemapResponse(xml: string, ifNoneMatch: string | null) {
+  const checksum = `"${createHash("sha256").update(xml).digest("hex")}"`
+  const headers = new Headers({
+    "ETag": `W/${checksum}`,
+    "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
+    "X-Content-Type-Options": "nosniff",
+  })
+  if (ifNoneMatch?.trim() === "*" || ifNoneMatch?.split(",").some(tag => tag.trim().replace(/^W\//, "") === checksum)) {
+    return new Response(null, { status: 304, headers })
+  }
+  headers.set("Content-Type", "application/xml; charset=utf-8")
+  return new Response(xml, { headers })
 }
 export function sitemapFailure() {
   return new Response("Sitemap temporarily unavailable", { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60", "X-Robots-Tag": "noindex" } })

@@ -62,7 +62,8 @@ beforeEach(() => {
 })
 afterEach(() => { console.warn = warning })
 const props = (slug = 'pesma', extra = {}) => ({ params: Promise.resolve({ category: 'domace', artist: 'zeljko', slug }), searchParams: Promise.resolve(extra) })
-const mapRequest = file => routes.map.GET(new Request('https://site.test/sitemaps/' + file), { params: Promise.resolve({ file }) })
+const indexRequest = headers => routes.index.GET(new Request('https://site.test/sitemap.xml', { headers }))
+const mapRequest = (file, headers) => routes.map.GET(new Request('https://site.test/sitemaps/' + file, { headers }), { params: Promise.resolve({ file }) })
 
 test('site origin is stable across preview URLs and ready for one future owned domain setting', () => {
   assert.equal(site.resolveSiteOrigin({}), site.DEFAULT_SITE_URL)
@@ -151,7 +152,7 @@ test('sitemap index partitions large catalogs instead of silently truncating the
   assert.deepEqual(maps.sitemapFiles(1001, 1), ['pages.xml', 'songs-0.xml', 'songs-1.xml', 'artists-0.xml'])
   assert.deepEqual(maps.sitemapFiles(0, 0), ['pages.xml'])
   for (const count of [-1, NaN, Infinity, 1.5, 10000001]) assert.throws(() => maps.sitemapFiles(count, 0))
-  const response = await routes.index.GET(), text = await response.text()
+  const response = await indexRequest(), text = await response.text()
   assert.equal(response.status, 200); assert.match(text, /<sitemapindex/); assert.match(text, /songs-1\.xml/)
   assert.ok(response.headers.get('content-type').startsWith('application/xml'))
 })
@@ -194,13 +195,52 @@ test('static sitemap excludes personal/admin screens and safely serializes XML',
   const xml = maps.xmlUrlset(['https://site.test/?a=1&b=<script>', 'https://site.test/?a=1&b=<script>'])
   assert.match(xml, /&amp;/); assert.doesNotMatch(xml, /<script>/); assert.equal((xml.match(/<url>/g) || []).length, 1)
 })
+test('only verified static content changes receive dates in the sitemap', async () => {
+  const xml = await (await mapRequest('pages.xml')).text()
+  const dated = [...xml.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)]
+  const paths = dated.map(([, url]) => new URL(url).pathname)
+  const roots = require('../lib/seo/catalog.ts').CHORD_ROOTS
+  assert.deepEqual(paths.sort(), [
+    '/akordi', '/en/guitar-chords', '/vodici/kako-se-citaju-akordi-za-gitaru',
+    '/vodici/vezbanje-promene-akorda', '/en/guides/reading-guitar-chord-diagrams',
+    '/en/guides/practising-chord-changes', ...roots.map(root => '/akordi/' + encodeURIComponent(root)),
+  ].sort())
+  assert.ok(dated.every(([, , date]) => date === '2026-12-06'))
+  assert.equal(calls.length, 0)
+})
+test('sitemaps return 304 only for existing content matching the request validator', async () => {
+  for (const read of [indexRequest, headers => mapRequest('pages.xml', headers), headers => mapRequest('songs-0.xml', headers)]) {
+    const first = await read()
+    const etag = first.headers.get('etag')
+    const xml = await first.text()
+    assert.equal(first.status, 200)
+    assert.match(etag, /^W\/"[a-f0-9]{64}"$/)
+    assert.match(xml, /^<\?xml /)
+    for (const validator of [etag, `"unrelated", ${etag.slice(2)}`, '*']) {
+      const cached = await read({ 'If-None-Match': validator })
+      assert.equal(cached.status, 304)
+      assert.equal(cached.headers.get('etag'), etag)
+      assert.equal(cached.headers.get('cache-control'), first.headers.get('cache-control'))
+      assert.equal(await cached.text(), '')
+    }
+    const stale = await read({ 'If-None-Match': '"old-data"' })
+    assert.equal(stale.status, 200)
+    assert.equal(await stale.text(), xml)
+    assert.equal(stale.headers.get('etag'), etag)
+  }
+  const newer = maps.sitemapResponse('<new-xml/>', maps.sitemapResponse('<old-xml/>', null).headers.get('etag'))
+  assert.equal(newer.status, 200)
+  assert.equal(await newer.text(), '<new-xml/>')
+  assert.equal((await mapRequest('songs-99.xml', { 'If-None-Match': '*' })).status, 404)
+})
 test('invalid/out-of-range sitemap pages never issue large offset data queries', async () => {
   for (const file of ['songs--1.xml', 'songs-01.xml', 'songs-999999999.xml', 'private-0.xml', 'songs-2.xml', 'artists-1.xml']) assert.equal((await mapRequest(file)).status, 404)
   assert.equal(calls.filter(call => call[1] === 'many' && call[2].skip !== undefined).length, 0)
 })
 test('sitemap database failures return retryable 503, never an empty successful catalog', async () => {
   down = true
-  for (const response of [await routes.index.GET(), await mapRequest('songs-0.xml')]) {
+  const conditional = { 'If-None-Match': '*' }
+  for (const response of [await indexRequest(conditional), await mapRequest('songs-0.xml', conditional)]) {
     assert.equal(response.status, 503); assert.equal(response.headers.get('cache-control'), 'no-store'); assert.equal(response.headers.get('retry-after'), '60')
     assert.doesNotMatch(await response.text(), /private|secret/)
   }
