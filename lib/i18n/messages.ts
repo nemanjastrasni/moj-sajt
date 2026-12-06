@@ -1,5 +1,9 @@
 // Only explicitly marked interface copy is translated; song/user content never passes here.
 export const english: Record<string, string> = {
+  "Plutajuci plejer": "Floating player",
+  "Za plutajuci plejer koristi Chrome ili Edge na racunaru.": "For the floating player, use Chrome or Edge on a computer.",
+  "Plutajuci prozor nije otvoren. Pokusaj ponovo.": "The floating window could not be opened. Try again.",
+  "Plejer je u plutajucem prozoru. Ostavi ovu karticu otvorenu.": "The player is in a floating window. Keep this tab open.",
   "Muzička saradnja": "Music collaboration",
   "Akordi za pesmu {title}": "Guitar chords for {title}",
   "Pesme bez interneta": "Offline songs",
