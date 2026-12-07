@@ -11,60 +11,80 @@ async function readPublicSong(category: string, artist: string, slug: string) {
   })
 }
 
-type PublicSongCacheEntry = {
+type PublicPageCache<T> = Map<string, {
   expiresAt: number
-  result: ReturnType<typeof readPublicSong>
-}
+  result: Promise<T | null>
+}>
 
-const songCacheTtlMs = 60_000
-const songCacheMaxEntries = 128
-const songCacheMaxChartLength = 16_384
+type PublicSong = NonNullable<Awaited<ReturnType<typeof readPublicSong>>>
+type PublicArtist = NonNullable<Awaited<ReturnType<typeof readPublicArtist>>>
+const publicCacheTtlMs = 60_000
+const maxCachedTextLength = 16_384
 
 // Next.js can bundle readers and admin mutations into separate route modules.
-const songCacheGlobal = globalThis as typeof globalThis & {
-  gitarAkordiPublicSongs?: Map<string, PublicSongCacheEntry>
+const publicCacheGlobal = globalThis as typeof globalThis & {
+  gitarAkordiPublicSongs?: PublicPageCache<PublicSong>
+  gitarAkordiPublicArtists?: PublicPageCache<PublicArtist>
 }
-const publicSongs = songCacheGlobal.gitarAkordiPublicSongs ??= new Map()
+const publicSongs = publicCacheGlobal.gitarAkordiPublicSongs ??= new Map()
+const publicArtists = publicCacheGlobal.gitarAkordiPublicArtists ??= new Map()
 
 export function clearPublicSongCache() {
   publicSongs.clear()
 }
 
-export const getPublicSong = cache(async (category: string, artist: string, slug: string) => {
-  if (!isPublicCategory(category)) return null
+export function clearPublicArtistCache() {
+  publicArtists.clear()
+}
 
-  const key = JSON.stringify([category, artist, slug])
+function readCachedPublicPage<T>(
+  entries: PublicPageCache<T>, key: string, maxEntries: number,
+  read: () => Promise<T | null>, fitsInCache: (value: T) => boolean,
+) {
   const now = Date.now()
-  const cached = publicSongs.get(key)
-  publicSongs.delete(key)
+  const cached = entries.get(key)
+  entries.delete(key)
   if (cached && cached.expiresAt > now) {
-    publicSongs.set(key, cached)
+    entries.set(key, cached)
     return cached.result
   }
 
-  const entry: PublicSongCacheEntry = {
-    expiresAt: now + songCacheTtlMs,
-    result: readPublicSong(category, artist, slug),
-  }
+  const entry = { expiresAt: now + publicCacheTtlMs, result: read() }
   const forget = () => {
-    if (publicSongs.get(key) === entry) publicSongs.delete(key)
+    if (entries.get(key) === entry) entries.delete(key)
   }
-  entry.result = entry.result.then(song => {
-    // Keep misses and unusually long charts out of the cache.
-    if (!song || (song.lyrics?.length ?? 0) + (song.chords?.length ?? 0) > songCacheMaxChartLength) forget()
-    return song
+  entry.result = entry.result.then(value => {
+    if (value === null || !fitsInCache(value)) forget()
+    return value
   }, error => {
     forget()
     throw error
   })
 
-  const oldest = publicSongs.keys().next().value
-  if (publicSongs.size >= songCacheMaxEntries && oldest !== undefined) publicSongs.delete(oldest)
-  publicSongs.set(key, entry)
+  const oldest = entries.keys().next().value
+  if (entries.size >= maxEntries && oldest !== undefined) entries.delete(oldest)
+  entries.set(key, entry)
   return entry.result
+}
+
+export const getPublicSong = cache(async (category: string, artist: string, slug: string) => {
+  if (!isPublicCategory(category)) return null
+  return readCachedPublicPage(publicSongs, JSON.stringify([category, artist, slug]), 128,
+    () => readPublicSong(category, artist, slug),
+    song => (song.lyrics?.length ?? 0) + (song.chords?.length ?? 0) <= maxCachedTextLength)
 })
+
+async function readPublicArtist(category: string, slug: string) {
+  return prisma.artist.findFirst({
+    where: { category, slug },
+    select: { id: true, name: true, slug: true, category: true, image: true, bio: true, bioShort: true, discography: true },
+  })
+}
 
 export const getPublicArtist = cache(async (category: string, slug: string) => {
   if (!isPublicCategory(category)) return null
-  return prisma.artist.findFirst({ where: { category, slug } })
+  return readCachedPublicPage(publicArtists, JSON.stringify([category, slug]), 64,
+    () => readPublicArtist(category, slug),
+    artist => (artist.bio?.length ?? 0) + (artist.bioShort?.length ?? 0) +
+      (JSON.stringify(artist.discography)?.length ?? 0) <= maxCachedTextLength)
 })

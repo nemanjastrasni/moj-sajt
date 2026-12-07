@@ -66,6 +66,7 @@ beforeEach(() => {
   data.song = { id: 'song', title: '\u010cuvena pesma', slug: 'pesma', lyrics: 'Am C\nProbni stih.', chords: null, category: 'stale-category', artist: data.artist, performers: [], privateField: 'must-not-leak' }
   data.artists = [data.artist, { ...data.artist, slug: 'empty', bio: null, _count: { songs: 0, performances: 0 } }, { ...data.artist, slug: 'discography', bio: null, discography: [{ title: 'Probni album', year: 2001 }], _count: { songs: 0, performances: 0 } }]
   calls = []; jobs = []; down = false; songReadGate = null; cacheStore.clear(); requestCache.clear(); publicPages.clearPublicSongCache()
+  publicPages.clearPublicArtistCache()
 })
 afterEach(() => { console.warn = warning })
 const props = (slug = 'pesma', extra = {}) => ({ params: Promise.resolve({ category: 'domace', artist: 'zeljko', slug }), searchParams: Promise.resolve(extra) })
@@ -175,6 +176,27 @@ test('song search snippets describe rendered text, notation and missing content 
   const empty = await pages.song.generateMetadata(props())
   assert.deepEqual(empty.robots, { index: false, follow: true })
   assert.equal(calls.filter(call => call[0] === 'song').length, 1)
+})
+
+test('artist catalog and biography share a public profile across requests and refresh after an edit', async () => {
+  const catalog = await pages.artist.generateMetadata(props())
+  requestCache.clear()
+  const bio = await pages.bio.generateMetadata(props())
+  assert.match(catalog.alternates.canonical, /\/pesme\/domace\/zeljko$/)
+  assert.match(bio.alternates.canonical, /\/biografija\/domace\/zeljko$/)
+  assert.equal(calls.length, 1)
+  assert.deepEqual(Object.keys(calls[0][2].select).sort(), ['bio', 'bioShort', 'category', 'discography', 'id', 'image', 'name', 'slug'])
+  data.artist = { ...data.artist, name: 'Novi naziv' }
+  publicPages.clearPublicArtistCache()
+  requestCache.clear()
+  assert.match((await pages.bio.generateMetadata(props())).title, /^Novi naziv/)
+  assert.equal(calls.length, 2)
+})
+test('artist misses remain uncached so a newly created profile can open immediately', async () => {
+  const read = () => { requestCache.clear(); return publicPages.getPublicArtist('domace', 'missing') }
+  assert.equal(await read(), null)
+  assert.equal(await read(), null)
+  assert.equal(calls.length, 2)
 })
 
 test('biography metadata advertises only the content actually available on the profile', async () => {

@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
-import { clearPublicSongCache } from "@/lib/publicPages"
+import { clearPublicArtistCache, clearPublicSongCache } from "@/lib/publicPages"
 import { getCategoryLabel } from "@/lib/categories"
 import { requireSongAdmin } from "@/lib/adminSongs/server"
 import { Plus, Search, Pencil, Merge } from "lucide-react"
@@ -18,6 +18,7 @@ await prisma.artist.delete({
 where: { id }
 })
 clearPublicSongCache()
+clearPublicArtistCache()
 revalidatePath("/admin/artists")
 }
 

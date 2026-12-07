@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import { Prisma } from "@prisma/client"
 import { revalidatePath, revalidateTag } from "next/cache"
 import { prisma } from "@/lib/prisma"
+import { clearPublicArtistCache } from "@/lib/publicPages"
 import { stableStringify } from "@/lib/wiki-values.cjs"
 import { requireSongAdmin, refreshAdminSongs } from "@/lib/adminSongs/server"
 import { SubmissionError } from "@/lib/submissions/validation"
@@ -62,6 +63,7 @@ export async function updateUserRole(id: string, actorId: string, input: ReturnT
   })
 }
 export function refreshArtistContent(...artists: { category: string | null; slug: string }[]) {
+  clearPublicArtistCache()
   refreshAdminSongs()
   refreshWikiCredits()
   for (const tag of ["admin-content-backlog", "admin-catalog-review"]) { try { revalidateTag(tag) } catch {} }
