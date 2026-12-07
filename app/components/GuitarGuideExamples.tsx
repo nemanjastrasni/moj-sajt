@@ -1,19 +1,31 @@
 import GuideText from "./GuideText"
 import styles from "./GuitarGuides.module.css"
 
+const stringX = (index: number) => 30 + index * 24
+const fretLines = "M30 74h120 M30 108h120 M30 142h120 M30 176h120"
+
 export function GuideChordDiagram({ name, frets }: { name: string; frets: readonly number[] }) {
+  const fingering = frets.map(fret => fret < 0 ? "X" : fret).join(" ")
+  const stringLines = frets.map((_, index) => `M${stringX(index)} 40v136`).join(" ")
+
   return <figure className={styles.diagram}>
     <figcaption>{name}</figcaption>
-    <svg viewBox="0 0 180 220" role="img" aria-label={`${name}: ${frets.map(fret => fret < 0 ? "X" : fret).join(" ")}`}>
-      {frets.map((fret, index) => <text key={index} x={30 + index * 24} y="25" textAnchor="middle" fontSize="18" fill="currentColor">{fret < 0 ? "X" : fret === 0 ? "0" : ""}</text>)}
-      {[0, 1, 2, 3, 4].map(fret => <line key={fret} x1="30" x2="150" y1={40 + fret * 34} y2={40 + fret * 34} stroke="currentColor" strokeWidth={fret === 0 ? 5 : 1} />)}
-      {frets.map((fret, index) => <g key={index}>
-        <line x1={30 + index * 24} x2={30 + index * 24} y1="40" y2="176" stroke="currentColor" />
-        {fret > 0 && <circle cx={30 + index * 24} cy={40 + (fret - .5) * 34} r="9" fill="currentColor" />}
-        <text x={30 + index * 24} y="202" textAnchor="middle" fontSize="14" fill="currentColor">{6 - index}</text>
-      </g>)}
+    <svg viewBox="0 0 180 220" role="img" aria-label={`${name}: ${fingering}`}>
+      <g fill="none" stroke="currentColor">
+        <path d="M30 40h120" strokeWidth={5} />
+        <path d={fretLines} />
+        <path d={stringLines} />
+      </g>
+      <g fill="currentColor" textAnchor="middle">
+        {frets.map((fret, index) => fret <= 0
+          ? <text key={index} x={stringX(index)} y="25" fontSize="18">{fret < 0 ? "X" : "0"}</text>
+          : <circle key={index} cx={stringX(index)} cy={40 + (fret - .5) * 34} r="9" />)}
+        {frets.map((_, index) =>
+          <text key={index} x={stringX(index)} y="202" fontSize="14">{6 - index}</text>
+        )}
+      </g>
     </svg>
-    <code>{frets.map(fret => fret < 0 ? "X" : fret).join(" ")}</code>
+    <code>{fingering}</code>
   </figure>
 }
 
