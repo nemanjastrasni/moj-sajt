@@ -13,7 +13,12 @@ import { artistCatalogLetters } from "@/lib/artists/catalogLetters"
 import Breadcrumbs from "@/app/components/Breadcrumbs"
 import { getCategoryLabel } from "@/lib/categories"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 300
+
+export function generateStaticParams() {
+  // Generate these public pages on first visit, so builds don't depend on catalog reads.
+  return []
+}
 
 export async function generateMetadata(
   { params }: { params: Promise<{ category: string }> }

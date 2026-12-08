@@ -31,6 +31,13 @@ test('homepage exposes one visible H1 and crawlable routes to each public featur
  assert.deepEqual(firstSection.find('nav a').map((_, link) => $(link).attr('href')).get(), ['/pesme', '/akordi', '/plejliste/beginner', '/vodici'])
  assert.equal(reads,2,'only the existing popular/latest reads');assert.equal($('[hidden]').length,0)
 })
+test('category pages regenerate public HTML without loading the catalog during the build', () => {
+ reads = 0
+ assert.deepEqual(category.generateStaticParams(), [])
+ assert.equal(category.revalidate, 300)
+ assert.equal(reads, 0)
+})
+
 test('categories have distinct descriptive titles, single visible H1 and relevant practice links',async()=>{
  const seen=new Set();for(const kind of ['domace','narodne','strane']){reads=0;const props={params:Promise.resolve({category:kind})},meta=await category.generateMetadata(props),$=render(await category.default(props));assert.ok(!seen.has(meta.title));seen.add(meta.title);assert.equal(new URL(meta.alternates.canonical).pathname,'/pesme/'+kind);assert.equal($('h1').length,1);assert.ok($('p').text().length>150);assert.ok($(`a[href="/plejliste/${kind}"]`).length);assert.equal(reads,1)}
  await assert.rejects(category.generateMetadata({params:Promise.resolve({category:'unknown'})}),e=>e.status===404)
