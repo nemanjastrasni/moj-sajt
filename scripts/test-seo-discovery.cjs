@@ -92,6 +92,28 @@ test('ordinary and lead-performer song links use canonical URLs; second performe
  const href=(artistId,performers)=>render(React.createElement(rows,{category:'strane',artist:'lead',artistId,songs:[{...song,performers}]}))('li > a').attr('href')
  assert.equal(href('lead',[]),'/pesme/strane/lead/song');assert.equal(href('lead',[{artist:first},{artist:second}]),'/pesme/strane/lead/song');assert.equal(href('guest',[{artist:first},{artist:second}]),'/pesme/strane/lead/song?artist=guest');assert.equal(href('unrelated',[{artist:first},{artist:second}]),'/pesme/strane/lead/song')
 })
+test('public artist lists link past exact redirects and preserve distinct charts and admin records', () => {
+ const base = '/pesme/strane/the-beatles/'
+ const artist = { slug: 'the-beatles', category: 'strane' }
+ const song = (slug, title) => ({ id: slug, slug, title, artist, assessment: { level: null, hasChords: true } })
+ const alias = song('yesterday', 'Yesterday (old record)')
+ const preferred = song('yesterday-1', 'Yesterday')
+ const alternate = song('yesterday-2', 'Yesterday (alternate chart)')
+ const links = (songs, statuses) => {
+  const $ = render(React.createElement(rows, { category: 'strane', artist: artist.slug, songs, statuses }))
+  return $('li > a').map((_, link) => $(link).attr('href')).get()
+ }
+ assert.deepEqual(links([alias, preferred, alternate]), [base + 'yesterday-1', base + 'yesterday-2'])
+ assert.deepEqual(links([alias, alternate]), [base + 'yesterday-1', base + 'yesterday-2'])
+ assert.deepEqual(links([alias, preferred, alternate], new Map()), [
+  base + 'yesterday', base + 'yesterday-1', base + 'yesterday-2',
+ ])
+
+ const originalArtist = { slug: 'rus-miroslav', category: 'domace' }
+ const oldSlug = 'rus-miroslav-drazesna-meri'
+ const earlierSong = { ...song(oldSlug, 'Dražesna Meri'), artist: originalArtist }
+ assert.deepEqual(links([earlierSong]), ['/pesme/domace/miroslav-rus/miroslav-rus-drazesna-meri'])
+})
 test('new app instructions have stable public URLs and enter the static sitemap exactly once',()=>{
  for(const slug of ['plejliste-za-gitaru-i-pdf-pesmarica','youtube-muzika-i-muzicke-plejliste']){const guide=guides.getGuitarGuide(slug);assert.ok(guide);assert.ok(guide.sections.flatMap(s=>s.paragraphs).every(p=>p.sr.length>100&&p.en.length>100));assert.equal(sitemaps.sitemapStaticPaths.filter(p=>p==='/vodici/'+slug).length,1)}
  assert.ok(!sitemaps.sitemapStaticPaths.includes('/profile/plejliste'));assert.ok(!sitemaps.sitemapStaticPaths.includes('/listening-playlist'))

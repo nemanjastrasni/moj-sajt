@@ -10,9 +10,31 @@ import UiText from "./UiText"
 import { difficultyExplanation } from "@/lib/music/difficultyModel"
 import SongPerformers from "./SongPerformers"
 import { listedPerformerArtists, performerArtists, type SongPerformerView } from "@/lib/artists/performers"
+import exactSongRedirects from "@/lib/seo/exact-song-redirects.json"
+import legacyRedirects from "@/lib/seo/legacy-redirects.json"
 
 type Song = { id: string; slug: string; title: string; lyrics?: string; chords?: string | null; difficulty?: string; assessment?: { level: Difficulty | null; hasChords: boolean }; artist?: { slug: string; category: string | null }; performers?: { artist: SongPerformerView; showOnArtistPage?: boolean }[] }
 type Props = { category: string; artist: string; songs: Song[]; artistId?: string }
+// Earlier rules in Next's configuration take precedence.
+const songRedirects = new Map([...exactSongRedirects, ...legacyRedirects].map(rule => [rule.source, rule.destination]))
+
+function songListRows({ category, artist, songs }: Props, isAdmin: boolean) {
+  const rows = songs.map(song => ({
+    song,
+    path: `/pesme/${encodeURIComponent(song.artist?.category ?? category)}/${encodeURIComponent(song.artist?.slug ?? artist)}/${encodeURIComponent(song.slug)}`,
+  }))
+  // Admin review badges correspond to the original database records.
+  if (isAdmin) return rows
+
+  const knownPaths = new Set(rows.map(row => row.path))
+  return rows.flatMap(row => {
+    const target = songRedirects.get(row.path)
+    if (!target) return [row]
+    if (knownPaths.has(target)) return []
+    knownPaths.add(target)
+    return [{ ...row, path: target }]
+  })
+}
 
 export default async function ArtistSongList({ category, artist, songs, artistId }: Props) {
   const admin = songs.length ? await contentAdmin() : null
@@ -28,8 +50,9 @@ export default async function ArtistSongList({ category, artist, songs, artistId
 }
 
 export function ArtistSongRows({ category, artist, songs, statuses, artistId }: Props & { statuses?: Map<string, ReviewStatus> }) {
+  const rows = songListRows({ category, artist, songs }, Boolean(statuses))
   return <><ul className={styles.list}>
-    {songs.map(song => {
+    {rows.map(({ song, path }) => {
       const artists = performerArtists(song.performers)
       const listed = listedPerformerArtists(song.performers)
       // The first listed performer is the default back target.
@@ -41,7 +64,7 @@ export function ArtistSongRows({ category, artist, songs, statuses, artistId }: 
         return { level: result.level, hasChords: result.chords.length > 0 }
       })()
       return <li key={song.id} className={styles.row}>
-      <Link href={`/pesme/${encodeURIComponent(song.artist?.category ?? category)}/${encodeURIComponent(song.artist?.slug ?? artist)}/${encodeURIComponent(song.slug)}${artistContext}`} prefetch={false} className={styles.link}>
+      <Link href={path + artistContext} prefetch={false} className={styles.link}>
         {assessment.hasChords ? "\uD83C\uDFB8 " : "\uD83C\uDFB5 "}
         {song.title}
         <span className={styles.difficulty}>{" \u2022 "}<SongDifficulty level={assessment.level} /></span>
@@ -49,5 +72,5 @@ export function ArtistSongRows({ category, artist, songs, statuses, artistId }: 
       {statuses && <span className={styles.status}><SongReviewBadge status={statuses.get(song.id) ?? "unreviewed"} /></span>}
       <SongPerformers artists={artists} compact />
     </li>})}
-  </ul>{songs.length > 0 && <p className={styles.note}><UiText text={difficultyExplanation} /></p>}</>
+  </ul>{rows.length > 0 && <p className={styles.note}><UiText text={difficultyExplanation} /></p>}</>
 }
