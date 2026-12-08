@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto"
 import { biographyText } from "./catalog"
-import { reviewedBiographyRoute } from "./routes"
+import { biographyRoutes, reviewedBiographyRoute } from "./routes"
 
 const reviewed = {
   "aco-regina": {
+    updatedOn: "2026-11-24",
     oldBiographyHash: "6e0191725cace484fe07ebde4ec62638b6dcce0e267df93968107c4c8342dcdf",
     paragraphs: {
       sr: [
@@ -24,6 +25,7 @@ const reviewed = {
     ],
   },
   "aleksa-jelic": {
+    updatedOn: "2026-11-24",
     oldBiographyHash: "c199069aaec2e1aa4c8f2ca1b2af29fa0ca40c69dd378f3e7fb2e5e5ea898cfd",
     paragraphs: {
       sr: [
@@ -44,6 +46,7 @@ const reviewed = {
     ],
   },
   "aleksandra-kovac": {
+    updatedOn: "2026-11-24",
     oldBiographyHash: "b9be63188ef2c87ba9ddf2bb02110380b0708c9d9422265938237bb2738b505a",
     paragraphs: {
       sr: [
@@ -65,6 +68,7 @@ const reviewed = {
     ],
   },
   "aleksandra-prijovic": {
+    updatedOn: "2026-11-24",
     oldBiographyHash: "e199bb61ab9a95601d69892661e9de5bef9ee318e543441008539e6ef296648d",
     paragraphs: {
       sr: [
@@ -86,6 +90,7 @@ const reviewed = {
     ],
   },
   "aleksandra-prijovic-lexington-band": {
+    updatedOn: "2026-11-24",
     oldBiographyHash: "e71f8234b75190d54f3946cd13f3bc8e869a5c3f03b9df202e7450dd0c7f42fd",
     collaborationSong: { title: "Dođi sebi", slug: "dodji-sebi" },
     paragraphs: {
@@ -107,6 +112,7 @@ const reviewed = {
     ],
   },
   "aleksandra-radovic": {
+    updatedOn: "2026-11-24",
     oldBiographyHash: "7a367c58be02cc778ca6ddb074d942cda985a9975401cc60a0c241d7fb344ccc",
     paragraphs: {
       sr: [
@@ -127,6 +133,7 @@ const reviewed = {
     ],
   },
   "alen-islamovic": {
+    updatedOn: "2026-11-24",
     oldBiographyHash: "d25110d44caa70131bbe20728fc6a23ffbfab8b36cba36be18eceed0acc64676",
     paragraphs: {
       sr: [
@@ -147,6 +154,7 @@ const reviewed = {
     ],
   },
   "ana-stanic-ft-wikluh-sky": {
+    updatedOn: "2026-11-24",
     oldBiographyHash: "9c9e86adcbbb6e3ac2f5fc9d21ba587a409916ae75917f48688bb371802c2623",
     collaborationSong: { title: "Više nisi moj", slug: "vise-nisi-moj" },
     paragraphs: {
@@ -166,6 +174,10 @@ const reviewed = {
     ],
   },
 } as const
+
+export const reviewedBiographyRevision = createHash("sha256")
+  .update(JSON.stringify([biographyRoutes, reviewed]))
+  .digest("hex")
 
 type ReviewedArtist = Parameters<typeof reviewedBiographyRoute>[0]
 type SourceArtist = ReviewedArtist & { bio?: string | null; bioShort?: string | null }

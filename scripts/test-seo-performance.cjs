@@ -258,15 +258,26 @@ test('artist maps omit empty profiles and include biographies only when content 
   assert.match(text, /\/pesme\/domace\/zeljko/); assert.match(text, /\/biografija\/domace\/zeljko/)
   assert.match(text, /\/biografija\/domace\/discography/); assert.doesNotMatch(text, /\/empty|\/pesme\/domace\/discography/)
 })
-test('artist sitemap lists a reviewed English biography only for its verified artist record', async () => {
-  const [first, second] = require('../lib/biographies/routes.ts').biographyRoutes
+test('artist sitemap dates reviewed English biographies and skips unknown Serbian edit dates', async () => {
+  const { biographyRoutes } = require('../lib/biographies/routes.ts')
+  const [first, ...rest] = biographyRoutes
+  const mismatchedRoute = rest.pop()
   data.artists = [
-    { ...data.artist, id: first.artistId, slug: first.slug, category: first.category },
-    { ...data.artist, slug: second.slug, category: second.category },
+    ...[first, ...rest].map(route => ({ ...data.artist, id: route.artistId, slug: route.slug, category: route.category })),
+    { ...data.artist, slug: mismatchedRoute.slug, category: mismatchedRoute.category },
   ]
-  const text = await (await mapRequest('artists-0.xml')).text()
-  assert.ok(text.includes(first.sr) && text.includes(first.en))
-  assert.ok(text.includes(second.sr) && !text.includes(second.en))
+  const result = await mapRequest('artists-0.xml')
+  const text = await result.text()
+  for (const route of [first, ...rest]) {
+    assert.ok(text.includes(`<loc>${site.SITE_URL}${route.en}</loc><lastmod>2026-11-24</lastmod>`))
+    assert.ok(text.includes(`<loc>${site.SITE_URL}${route.sr}</loc></url>`))
+  }
+  assert.ok(text.includes(mismatchedRoute.sr) && !text.includes(mismatchedRoute.en))
+  assert.equal((text.match(/<lastmod>/g) || []).length, biographyRoutes.length - 1)
+  const cached = await mapRequest('artists-0.xml', { 'If-None-Match': result.headers.get('etag') })
+  assert.equal(cached.status, 304)
+  assert.equal(await cached.text(), '')
+  assert.equal(calls.filter(([table, operation]) => table === 'artist' && operation === 'many').length, 1)
 })
 test('malformed legacy slugs are skipped without dropping a whole sitemap batch', async () => {
   data.sitemapSongs = ['', ' ', '.', '..', 'pesma'].map(slug => ({ slug, artist: data.artist }))

@@ -10,7 +10,7 @@ import { getSitemapSongExclusions } from "./song-search-review-server"
 import { songSearchReviewRevision } from "./song-search-review"
 import { PUBLIC_CATEGORIES, publicUrl, routePath, SITE_URL } from "./site"
 import { staticTranslatedRoutes } from "../i18n/routes"
-import { reviewedBiographyRoute } from "../biographies/routes"
+import { getReviewedBiography, reviewedBiographyRevision, reviewedSerbianBiography } from "../biographies/reviewed"
 import { unrestrictedArtistSong, visiblePerformer } from "../artists/performers"
 import exactSongRedirects from "./exact-song-redirects.json"
 import legacyRedirects from "./legacy-redirects.json"
@@ -69,25 +69,33 @@ export async function sitemapIndex() {
 const publicPage = unstable_cache(async (kind: "songs" | "artists", page: number) => {
   if (kind === "songs") {
     const songs = await prisma.song.findMany({ where: await songWhere(), select: { slug: true, artist: { select: { slug: true, category: true } } }, orderBy: { id: "asc" }, skip: page * SITEMAP_BATCH_SIZE, take: SITEMAP_BATCH_SIZE })
-    return songs.flatMap(song => {
+    const urls = songs.flatMap(song => {
       const url = song.artist.category ? catalogUrl("pesme", song.artist.category, song.artist.slug, song.slug) : null
       return url && !redirectedSongUrls.has(url) ? [url] : []
     })
+    return xmlUrlset(urls)
   }
   const artists = await prisma.artist.findMany({ where: { category: { in: [...PUBLIC_CATEGORIES] } }, select: { id: true, slug: true, category: true, bio: true, bioShort: true, discography: true, _count: { select: { songs: { where: unrestrictedArtistSong }, performances: { where: visiblePerformer } } } }, orderBy: { id: "asc" }, skip: page * SITEMAP_BATCH_SIZE, take: SITEMAP_BATCH_SIZE })
-  return artists.flatMap(artist => {
+  const lastModified = new Map<string, string>()
+  const urls = artists.flatMap(artist => {
     if (!artist.category) return []
     const urls: string[] = []
     const songs = catalogUrl("pesme", artist.category, artist.slug), bio = catalogUrl("biografija", artist.category, artist.slug)
     if ((artist._count.songs || artist._count.performances) && songs) urls.push(songs)
     if (hasBiographyContent(artist) && bio) {
       urls.push(bio)
-      const reviewedRoute = reviewedBiographyRoute(artist)
-      if (reviewedRoute) urls.push(publicUrl(reviewedRoute.en))
+      const edition = getReviewedBiography(artist)
+      if (edition) {
+        const english = publicUrl(edition.route.en)
+        urls.push(english)
+        lastModified.set(english, edition.updatedOn)
+        if (reviewedSerbianBiography(artist)) lastModified.set(bio, edition.updatedOn)
+      }
     }
     return urls
   })
-}, ["seo-sitemap-pages-v6", SITE_URL, songSearchReviewRevision], { revalidate: 300, tags: ["seo-sitemap"] })
+  return xmlUrlset(urls, lastModified)
+}, ["seo-sitemap-pages-v7", SITE_URL, songSearchReviewRevision, reviewedBiographyRevision], { revalidate: 300, tags: ["seo-sitemap"] })
 
 export async function sitemapPage(file: string): Promise<string | null> {
   if (file === "pages.xml") return xmlUrlset([...sitemapStaticPaths, ...staticTranslatedRoutes.map(pair => pair.en)].map(publicUrl), staticPageLastModified)
@@ -95,7 +103,7 @@ export async function sitemapPage(file: string): Promise<string | null> {
   if (!match) return null
   const kind = match[1] as "songs" | "artists", page = Number(match[2]), totals = await counts()
   if (page >= Math.ceil(totals[kind] / SITEMAP_BATCH_SIZE)) return null
-  return xmlUrlset(await publicPage(kind, page))
+  return publicPage(kind, page)
 }
 export function sitemapResponse(xml: string, ifNoneMatch: string | null) {
   const checksum = `"${createHash("sha256").update(xml).digest("hex")}"`
