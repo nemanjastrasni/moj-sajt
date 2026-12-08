@@ -3,7 +3,7 @@ import Link from "next/link"
 import { publicPageMetadata } from "@/lib/seo/metadata"
 import { routePath } from "@/lib/seo/site"
 import { CHORD_ROOTS, chordRoot, decodeCatalogSegment } from "@/lib/seo/catalog"
-import { flatBySharp } from "@/lib/chords/noteSpellings"
+import { alternateChordRoot, flatBySharp } from "@/lib/chords/noteSpellings"
 import Breadcrumbs from "@/app/components/Breadcrumbs"
 import styles from "@/app/components/CatalogGuide.module.css"
 import fs from "fs"
@@ -48,13 +48,19 @@ async function readRoot(params: Props["params"]) {
   return root
 }
 
+function displayRoot(root: string) {
+  const alternate = alternateChordRoot[root]
+  return alternate ? `${root} (${alternate})` : root
+}
+
 export async function generateMetadata({ params }: Props) {
   const root = await readRoot(params)
-  const flat = flatBySharp[root]
-  const titleRoot = flat ? `${root} (${flat})` : root
-  const names = flat ? `${flat}-dur (${root}), ${flat}-mol (${root}m) i ${flat}7` : `${root}-dur (${root}), ${root}-mol (${root}m) i ${root}7`
+  const titleRoot = displayRoot(root)
+  const equivalent = alternateChordRoot[root] ?? root
+  const namedRoot = root === "B" ? equivalent : root
+  const names = `${equivalent}-dur (${root}), ${equivalent}-mol (${root}m) i ${equivalent}7`
   return publicPageMetadata(
-    `${titleRoot} akordi za gitaru – ${root}-dur, ${root}-mol i ${root}7`,
+    `${titleRoot} akordi za gitaru – ${namedRoot}-dur, ${namedRoot}-mol i ${namedRoot}7`,
     `Pogledaj dijagrame za gitaru za ${names}. Pronađi i druge hvatove sa osnovnim tonom ${titleRoot}.`,
     routePath("akordi", root),
   )
@@ -63,7 +69,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function RootPage({ params }: Props) {
   const root = await readRoot(params)
   const flat = flatBySharp[root]
-  const titleRoot = flat ? `${root} (${flat})` : root
+  const titleRoot = displayRoot(root)
 
   const dir = path.join(process.cwd(), "public/chords_final")
   const files = fs.readdirSync(dir)
@@ -135,7 +141,9 @@ export default async function RootPage({ params }: Props) {
     <div className="p-6">
       <Breadcrumbs items={[{ name: "Početna", path: "/" }, { name: "Akordi za gitaru", path: "/akordi" }, { name: `${root} akordi`, path: routePath("akordi", root) }]} />
       <h1 className="text-3xl font-bold">{titleRoot} akordi za gitaru</h1>
+      {root === "B" && <p className="my-2">H-dur, H-mol (Hm) i H7 ovde su označeni kao B, Bm i B7. Za polustepen niži ton pogledaj <Link href="/akordi/A%23" prefetch={false}>B♭ (A#) akorde</Link>.</p>}
       {flat && <p className="my-2">{root} i {flat} su dve oznake za isti osnovni ton na gitari. Hvatovi za {flat}, {flat}m i {flat}7 prikazani su kao {root}, {root}m i {root}7.</p>}
+      {root === "A#" && <p className="my-2">Ako tražiš ton H, on je polustepen iznad B♭. Pogledaj <Link href="/akordi/B" prefetch={false}>B (H) akorde</Link>.</p>}
       <nav aria-label={`Hvatovi za ${root} akorde`} className={`${styles.links} mb-6`}>
         {commonShapes.map(({ asset, label }) => <a key={asset} href={`#hvat-${encodeURIComponent(asset)}`}>{label}</a>)}
         <Link href="/akordi#tabela-akorda" prefetch={false}>Tabela osnovnih akorda</Link>

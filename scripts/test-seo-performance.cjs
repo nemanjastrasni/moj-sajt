@@ -299,10 +299,10 @@ test('only verified static content changes receive dates in the sitemap', async 
   ].sort())
   for (const [, url, date] of dated) {
     const path = new URL(url).pathname
-    const hasFlatSpelling = /^\/akordi\/[ACDFG]%23$/.test(path)
-    assert.equal(date, hasFlatSpelling || ['/akordi', '/en/guitar-chords', ...datedCategories].includes(path) ? '2026-12-08' : '2026-12-06', path)
+    const hasAlternateSpelling = /^\/akordi\/[ACDFG]%23$/.test(path) || path === '/akordi/B'
+    assert.equal(date, hasAlternateSpelling || ['/akordi', '/en/guitar-chords', ...datedCategories].includes(path) ? '2026-12-08' : '2026-12-06', path)
   }
-  for (const alias of ['Bb', 'Db', 'Eb', 'Gb', 'Ab']) assert.doesNotMatch(xml, new RegExp(`/akordi/${alias}<\\/loc>`))
+  for (const alias of ['Bb', 'Db', 'Eb', 'Gb', 'Ab', 'H']) assert.doesNotMatch(xml, new RegExp(`/akordi/${alias}<\\/loc>`))
   assert.equal(calls.length, 0)
 })
 test('sitemaps return 304 only for existing content matching the request validator', async () => {

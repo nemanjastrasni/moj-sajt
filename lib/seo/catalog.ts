@@ -21,6 +21,7 @@ export function catalogLetter(value: string, kind: "songs" | "biographies" = "so
 
 export function chordRoot(value: string): string | null {
   const decoded = decodeCatalogSegment(value)
+  if (decoded?.toUpperCase() === "H") return "B"
   const match = decoded && /^([a-g])([#♯b♭]?)$/i.exec(decoded)
   if (!match) return null
   const [, letter, accidental] = match

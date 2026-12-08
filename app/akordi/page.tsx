@@ -1,6 +1,6 @@
 import { publicPageMetadata } from "@/lib/seo/metadata"
 import { CHORD_ROOTS } from "@/lib/seo/catalog"
-import { flatBySharp } from "@/lib/chords/noteSpellings"
+import { alternateChordRoot } from "@/lib/chords/noteSpellings"
 import UiText from "@/app/components/UiText"
 import Link from "@/app/components/LocalizedLink"
 import styles from "@/app/components/CatalogGuide.module.css"
@@ -9,7 +9,7 @@ import GuideText from "@/app/components/GuideText"
 import { basicGuitarChords } from "@/lib/guitarBasics"
 import { guitarPracticeSectionId, guitarPracticeSongs } from "@/lib/guitarPracticeSongs"
 
-export const metadata = publicPageMetadata("Akordi za gitaru – dijagrami i osnovni hvatovi", "Uporedi osam otvorenih gitarskih akorda u tabeli pragova i na dijagramima. Pronađi druge hvatove po osnovnom tonu i pesme sa akordima za vežbanje.", "/akordi")
+export const metadata = publicPageMetadata("Akordi za gitaru – dijagrami i osnovni hvatovi", "Pogledaj dijagrame, pragove i prstored za osam osnovnih akorda za gitaru. Pronađi hvatove po osnovnom tonu i isprobaj ih u pesmama za vežbanje.", "/akordi")
 
 const openStrings = ["E", "A", "D", "G", "B", "E"]
 
@@ -37,7 +37,7 @@ export default function AkordiPage() {
             className="flex min-h-[76px] flex-col items-center justify-center rounded-xl bg-gray-900 px-2 py-3 text-center text-xl hover:bg-gray-800"
           >
             <span>{r}</span>
-            {flatBySharp[r] && <span className="text-sm">{flatBySharp[r]}</span>}
+            {alternateChordRoot[r] && <span className="text-sm">{alternateChordRoot[r]}</span>}
           </a>
         ))}
       </div>
@@ -60,6 +60,10 @@ export default function AkordiPage() {
             </tr>)}
           </tbody>
         </table>
+        <p id="prstored"><GuideText text={{
+          sr: "Ispod svakog dijagrama je jedan predlog prstoreda, od šeste do prve žice. Brojevi 1–4 označavaju kažiprst, srednji, domali i mali prst. Crtica znači da žicu ne pritiskaš.",
+          en: "Below each diagram is one suggested fingering, from the sixth string to the first. Numbers 1–4 mean index, middle, ring and little finger. A dash means you do not fret that string.",
+        }} /></p>
         <BasicGuitarChords />
       </section>
       <section className={styles.guide} aria-labelledby={guitarPracticeSectionId}>
@@ -81,6 +85,15 @@ export default function AkordiPage() {
         <p><UiText text="Slovo označava osnovni ton: C je C-dur, a dodatak m označava mol, kao u Am ili Dm. Znak # povisuje ton za polustepen. Brojevi i druge oznake, poput 7, maj7 i sus4, označavaju drugačiji sastav akorda." /></p>
         <h2><UiText text="Šta znače oznake na dijagramu?" /></h2>
         <p><GuideText text={{ sr: "Na dijagramu je najdeblja žica levo. Tačke pokazuju gde pritiskaš žicu. Ako je označen početni prag, od njega čitaš mrežu. Isti oblik pomeren uz vrat gitare može dati drugi akord.", en: "On the diagram, the thickest string is on the left. Dots show where to fret a string. If the diagram labels a starting fret, read the grid from that fret. Moving the same shape along the neck can produce a different chord." }} /></p>
+        <h2 id="oznake-h-b" className={styles.chordAnchor}><GuideText text={{ sr: "Šta znače H, B i B♭?", en: "What do H, B and B♭ mean?" }} /></h2>
+        <p><GuideText text={{
+          sr: "U oznakama na ovom sajtu B odgovara tonu H iz nemačkog sistema. Zato su H-dur i B-dur isti hvat, a Hm je Bm. Ako tvoja pesmarica uz H koristi i slovo B, to B označava polustepen niži ton, koji ovde pišemo Bb ili A#.",
+          en: "This site uses B for the note called H in German notation. H major and B major use the same shape, and Hm is Bm. If your songbook uses both H and B, its B is one semitone lower and is written Bb or A# here.",
+        }} /></p>
+        <div className={styles.links}>
+          <Link href="/akordi/B" prefetch={false}><GuideText text={{ sr: "H-dur, H-mol i H7", en: "B major, B minor and B7 (H)" }} /></Link>
+          <Link href="/akordi/A%23" prefetch={false}><GuideText text={{ sr: "B♭-dur, B♭-mol i B♭7", en: "B♭ major, B♭ minor and B♭7" }} /></Link>
+        </div>
         <h2><UiText text="Akordi za početnike" /></h2>
         <p><UiText text="Za prve vežbe možeš krenuti od otvorenih hvatova Em, Am, C, G i D. Vežbaj polako prelazak između dva hvata i proveri da li se potrebne žice jasno čuju, pa tek onda povećaj tempo." /></p>
         <nav className={styles.links} aria-labelledby="reading-chords">

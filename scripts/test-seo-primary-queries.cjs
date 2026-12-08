@@ -30,8 +30,21 @@ test('guitar chord landing renders eight real shapes and crawlable root links wi
  for(const a of $('a[href^="#"]').toArray())assert.equal($(`[id="${$(a).attr('href').slice(1)}"]`).length,1)
  assert.equal($('[hidden],.sr-only').length,0)
 })
+test('finger positions align with the fretted strings and the local note names link to the correct roots',()=>{
+ const $=load(renderToStaticMarkup(React.createElement(chords.default)))
+ assert.match($('#prstored').text(),/kažiprst, srednji, domali i mali prst/)
+ for(const chord of basics.basicGuitarChords) {
+   assert.equal(chord.fingers.length,6)
+   assert.ok(chord.fingers.every((finger,index)=>chord.frets[index]>0?finger>=1&&finger<=4:finger===0))
+   const visible=$('#hvat-'+chord.name+' p[aria-describedby="prstored"] code').text()
+   assert.equal(visible,chord.fingers.map(finger=>finger||'–').join(' '))
+ }
+ const noteNames=$('#oznake-h-b')
+ assert.match(noteNames.next('p').text(),/Hm je Bm/)
+ assert.deepEqual(noteNames.next('p').next('div').find('a').map((_,link)=>$(link).attr('href')).get(),['/akordi/B','/akordi/A%23'])
+})
 test('new chord explanations remain available in English',()=>{
- locale='en';try{const $=load(renderToStaticMarkup(React.createElement(chords.default)));assert.match($('p').text(),/standard E–A–D–G–B–E tuning/);assert.match($('h2').text(),/Basic guitar chords/);assert.match($('#tabela-akorda caption').text(),/Chord shapes/)}finally{locale='sr'}
+ locale='en';try{const $=load(renderToStaticMarkup(React.createElement(chords.default)));assert.match($('p').text(),/standard E–A–D–G–B–E tuning/);assert.match($('h2').text(),/Basic guitar chords/);assert.match($('#tabela-akorda caption').text(),/Chord shapes/);assert.match($('#prstored').text(),/suggested fingering/);assert.match($('#oznake-h-b').text(),/What do H, B and B♭ mean/)}finally{locale='sr'}
 })
 test('both beginner guides link to the fret table',()=>{
  for(const slug of ['kako-se-citaju-akordi-za-gitaru','vezbanje-promene-akorda']){
@@ -42,6 +55,7 @@ test('all twelve chord root pages link to their own major, minor and seventh dia
  const roots=chordRootPage.generateStaticParams()
  const $landing=load(renderToStaticMarkup(React.createElement(chords.default)))
  const flats={'A#':'Bb','C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab'}
+ const alternateRoots={...flats,B:'H'}
  assert.equal(roots.length,12)
  for(const {root} of roots){
    const props={params:Promise.resolve({root})}
@@ -51,8 +65,8 @@ test('all twelve chord root pages link to their own major, minor and seventh dia
    assert.equal(new URL(metadata.alternates.canonical).pathname,`/akordi/${slug}`)
    const card=$landing(`section[aria-labelledby="svi-akordi"] a[href="/akordi/${slug}"]`)
    assert.equal(card.length,1)
-   assert.deepEqual(card.find('span').map((_,el)=>$landing(el).text()).get(),flats[root]?[root,flats[root]]:[root])
-   const label=flats[root]?`${root} (${flats[root]})`:root
+   assert.deepEqual(card.find('span').map((_,el)=>$landing(el).text()).get(),alternateRoots[root]?[root,alternateRoots[root]]:[root])
+   const label=alternateRoots[root]?`${root} (${alternateRoots[root]})`:root
    assert.equal($('h1').text(),`${label} akordi za gitaru`)
    assert.ok(metadata.title.startsWith(`${label} akordi za gitaru`))
    if(flats[root]) {
@@ -60,6 +74,12 @@ test('all twelve chord root pages link to their own major, minor and seventh dia
      assert.ok(metadata.description.includes(`${flats[root]}-mol`))
    }
    assert.match(metadata.title, /-dur, .+-mol i .+7$/)
+   if(root==='B') {
+     assert.match(metadata.description,/H-mol \(Bm\)/)
+     assert.match($('p').text(),/H-mol \(Hm\)/)
+     assert.equal($('p a[href="/akordi/A%23"]').length,1)
+   }
+   if(root==='A#') assert.equal($('p a[href="/akordi/B"]').length,1)
    const links=$('nav').find('a[href^="#hvat-"]').toArray()
    assert.deepEqual(links.map(link=>$(link).text()),[`${root}-dur (${root})`,`${root}-mol (${root}m)`,`${root}7`])
    for(const link of links){
@@ -74,7 +94,7 @@ test('chord aliases use a permanent redirect before static HTML or authenticatio
  const origin='https://www.gitarakordi.com'
  for(const [alias,canonical] of [
    ['c','C'],['c%23','C%23'],['%43','C'],['Bb','A%23'],['bB','A%23'],['Eb','D%23'],['Ab','G%23'],
-   ['Gb','F%23'],['Db','C%23'],['B%E2%99%AD','A%23'],['F%E2%99%AF','F%23'],['Cb','B'],['Fb','E'],['E%23','F'],['B%23','C'],
+   ['Gb','F%23'],['Db','C%23'],['B%E2%99%AD','A%23'],['F%E2%99%AF','F%23'],['Cb','B'],['Fb','E'],['E%23','F'],['B%23','C'],['H','B'],['h','B'],['%48','B'],
  ]){
    const response=middleware.default(new NextRequest(`${origin}/akordi/${alias}`))
    assert.equal(response.status,308)
