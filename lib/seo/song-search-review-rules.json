@@ -2208,5 +2208,26 @@
       "category": "strane",
       "fingerprint": "0be2e259e2cf7ab97ae4f4de5af0b11b1fa9fdd1e45541070ad5007c15606580"
     }
+  },
+  {
+    "kind": "transposed",
+    "source": {
+      "id": "cmmxt1sat05ctob3g2wac6p4e",
+      "title": "Licis na moga oca",
+      "slug": "licis-na-moga-oca-2",
+      "artistId": "cmmxt4q2j080iob3g1m7rciet",
+      "artistSlug": "svetlana-ceca-raznatovic",
+      "category": "narodne",
+      "fingerprint": "bcf9dfe54c65e351b2b2e95d9913425b408ff8e2c91dcf673869f21a2183aab4"
+    },
+    "target": {
+      "id": "cmmxt4ryf0828ob3g87qoru3y",
+      "title": "Licis na moga oca",
+      "slug": "licis-na-moga-oca",
+      "artistId": "cmmxt4q2j080iob3g1m7rciet",
+      "artistSlug": "svetlana-ceca-raznatovic",
+      "category": "narodne",
+      "fingerprint": "f3f0b98baf30d9a4b575531176dbebbf4d0db66be2a9c21b9d4057e890a4260e"
+    }
   }
 ]

@@ -4,10 +4,10 @@ const {test,beforeEach}=require('node:test'),assert=require('node:assert/strict'
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{load}=require('cheerio')
 const root=path.resolve(__dirname,'..'),original=Module._load,cacheStore=new Map()
 const make=(id,lyrics,slug=id)=>({id,title:'Probna pesma',slug,lyrics,chords:null,artist:{id:'artist',slug:'artist',category:'domace',name:'Probni izvodjac'},performers:[]})
-const initial=[make('fragment','Am\nKratak probni pocetak...'),make('complete','Am C G\nProbni ceo zapis za ovu sintetičku proveru.'),make('duplicate','C G\nProbni zajednicki zapis.'),make('preferred','C G\nProbni zajednicki zapis.'),make('ordinary','Am'),make('fragment-without-alternative','Am\nProbni red.')]
+const initial=[make('fragment','Am\nKratak probni pocetak...'),make('complete','Am C G\nProbni ceo zapis za ovu sintetičku proveru.'),make('duplicate','C G\nProbni zajednicki zapis.'),make('preferred','C G\nProbni zajednicki zapis.'),make('ordinary','Am'),make('fragment-without-alternative','Am\nProbni red.'),make('transposed','D A\nProbni raspored.'),make('first-key','C G\nProbni raspored.')]
 const hash=song=>createHash('sha256').update(JSON.stringify([song.lyrics,song.chords])).digest('hex')
 const snapshot=id=>{const s=initial.find(song=>song.id===id);return{id:s.id,title:s.title,slug:s.slug,artistId:s.artist.id,artistSlug:s.artist.slug,category:s.artist.category,fingerprint:hash(s)}}
-const rules=[{kind:'incomplete',source:snapshot('fragment'),target:snapshot('complete')},{kind:'duplicate',source:snapshot('duplicate'),target:snapshot('preferred')},{kind:'incomplete',source:snapshot('fragment-without-alternative'),target:null}]
+const rules=[{kind:'incomplete',source:snapshot('fragment'),target:snapshot('complete')},{kind:'duplicate',source:snapshot('duplicate'),target:snapshot('preferred')},{kind:'incomplete',source:snapshot('fragment-without-alternative'),target:null},{kind:'transposed',source:snapshot('transposed'),target:snapshot('first-key')}]
 let rows,calls,down
 const prisma={song:{
  findFirst:async query=>{calls.push(['first',query]);if(down)throw Error('private-db-secret');return rows.find(song=>song.id===query.where.id)||null},
@@ -30,6 +30,8 @@ Module._load=function(request,parent,main){
  if(request==='@/lib/playlists/omiljene')return{omiljeneId:async()=>null}
  if(request.endsWith('.css'))return{__esModule:true,default:{}}
  if(request==='@/app/components/UiText')return{__esModule:true,default:({text})=>text}
+ if(request==='@/app/components/GuideText')return{__esModule:true,default:({text})=>text.sr}
+ if(request==='@/app/components/LocalizedLink')return{__esModule:true,default:({children,prefetch,...props})=>React.createElement('a',props,children)}
  if(request.endsWith('/components/SongClient'))return{__esModule:true,default:props=>React.createElement('div',{'data-song-id':props.song.id,'data-playlist-id':props.playlistId},props.song.lyrics)}
  if(request.includes('/components/'))return{__esModule:true,default:()=>null,BackNavigationTarget:()=>null}
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
@@ -96,6 +98,26 @@ test('duplicate canonical chooses the identical preferred record without redirec
  assert.equal($('[data-song-id]').attr('data-song-id'),'duplicate')
  assert.equal($('[data-playlist-id]').attr('data-playlist-id'),'user-list')
 })
+test('a reviewed transposition points to the primary chart and keeps its own arrangement, diagrams and playlist context',async()=>{
+ const meta=await page.generateMetadata(props('transposed'))
+ assert.equal(new URL(meta.alternates.canonical).pathname,'/pesme/domace/artist/first-key')
+ assert.equal(meta.robots,undefined)
+ const $=load(renderToStaticMarkup(await page.default(props('transposed'))))
+ assert.equal($('a[href="/pesme/domace/artist/first-key"]').text(),'Otvori drugi tonalitet')
+ assert.equal($('[data-song-id]').attr('data-song-id'),'transposed')
+ assert.match($('[data-song-id]').text(),/D A/)
+ assert.equal($('[data-playlist-id]').attr('data-playlist-id'),'user-list')
+ assert.deepEqual($('[aria-labelledby="hvatovi-za-pesmu"] a').slice(0,2).map((_,link)=>$(link).attr('href')).get(),['/akordi#hvat-D','/akordi#hvat-A'])
+})
+test('editing either chart restores the transposed page as its own canonical and sitemap entry',async()=>{
+ for(const id of ['transposed','first-key']){
+  rows=structuredClone(initial);cacheStore.clear()
+  rows.find(song=>song.id===id).lyrics+='\nNovi red.'
+  const meta=await page.generateMetadata(props('transposed'))
+  assert.equal(new URL(meta.alternates.canonical).pathname,'/pesme/domace/artist/transposed')
+  assert.match(await maps.sitemapPage('songs-0.xml'),/\/transposed<\/loc>/)
+ }
+})
 test('changing either duplicate version, its identity or its artist restores the own canonical',async()=>{
  for(const mutate of [s=>{s.lyrics+='\nDruga verzija'},s=>{s.chords='Am'},s=>{s.title='Drugi naslov'},s=>{s.artist.id='different-artist'},s=>{s.slug='different-slug'}]){
   for(const id of ['duplicate','preferred']){
@@ -114,9 +136,10 @@ test('optional canonical-target failure falls back to the current readable page'
 test('sitemap counts and batches use the same version-checked exclusions without exposing private data',async()=>{
  const xml=await maps.sitemapPage('songs-0.xml')
  assert.match(xml,/\/complete<\/loc>/);assert.match(xml,/\/preferred<\/loc>/);assert.match(xml,/\/ordinary<\/loc>/)
- assert.doesNotMatch(xml,/\/fragment<\/loc>|\/fragment-without-alternative<\/loc>|\/duplicate<\/loc>|fingerprint|lyrics|user-list/)
+ assert.match(xml,/\/first-key<\/loc>/)
+ assert.doesNotMatch(xml,/\/fragment<\/loc>|\/fragment-without-alternative<\/loc>|\/duplicate<\/loc>|\/transposed<\/loc>|fingerprint|lyrics|user-list/)
  const filter=calls.find(([kind])=>kind==='count')[1].where.id.notIn
- assert.deepEqual([...filter].sort(),['duplicate','fragment','fragment-without-alternative'])
+ assert.deepEqual([...filter].sort(),['duplicate','fragment','fragment-without-alternative','transposed'])
  const pageQuery=calls.find(([kind,query])=>kind==='many'&&query.take===1000)[1]
  assert.deepEqual(pageQuery.where.id.notIn,filter)
  assert.equal(calls.filter(([kind,query])=>kind==='many'&&query.where.id?.in).length,1)

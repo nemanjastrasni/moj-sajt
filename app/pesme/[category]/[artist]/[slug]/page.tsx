@@ -73,8 +73,9 @@ export default async function SongPage({ params, searchParams }: Props) {
   const returnTo = playlist ?? (fromFavorites ? "/favorite" : returnArtist ? performerHref(returnArtist) : null)
   const contentVersion = songReviewVersion(song)
   const searchReview = await getSongSearchReview(song)
-  const practiceSong = searchReview ? undefined : guitarPracticeSongs.find(example => example.path === pathname)
-  const chordLinks = searchReview ? [] : songReferenceLinks(song.lyrics ?? "", practiceSong?.chords)
+  const showChordReferences = !searchReview || searchReview.kind === "transposed"
+  const practiceSong = showChordReferences ? guitarPracticeSongs.find(example => example.path === pathname) : undefined
+  const chordLinks = showChordReferences ? songReferenceLinks(song.lyrics ?? "", practiceSong?.chords) : []
   countSongViewAfterResponse(song.id, await headers())
 
   return (
@@ -85,6 +86,14 @@ export default async function SongPage({ params, searchParams }: Props) {
       <p><UiText text="Ovaj zapis pesme je nepotpun." /></p>
       {searchReview.alternativePath && <Link href={searchReview.alternativePath} prefetch={false} className="inline-block py-2 underline underline-offset-2"><UiText text="Otvori potpuniji zapis ove pesme" /></Link>}
     </aside>}
+    {searchReview?.kind === "transposed" && searchReview.alternativePath && (
+      <p className="my-4 leading-relaxed">
+        <GuideText text={{ sr: "Ovo je verzija u drugom tonalitetu.", en: "This version uses a different key." }} />{" "}
+        <Link href={searchReview.alternativePath} prefetch={false} className="underline underline-offset-2">
+          <GuideText text={{ sr: "Otvori drugi tonalitet", en: "Open the other key" }} />
+        </Link>
+      </p>
+    )}
     <SongClient
       key={song.id + (fromFavorites ? ":favorite" : ":original") + (query.play === "1" ? ":play" : "")}
       fromFavorites={fromFavorites}

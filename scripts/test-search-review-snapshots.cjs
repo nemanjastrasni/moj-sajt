@@ -8,10 +8,14 @@ test('reviewed source IDs are unique and canonical rules do not create chains, l
   assert.ok(!sources.has(rule.source.id));sources.add(rule.source.id)
   if(rule.target)assert.notEqual(rule.source.id,rule.target.id)
   else assert.equal(rule.kind,'incomplete')
-  if(rule.kind==='duplicate'){
+  if(rule.kind==='duplicate'||rule.kind==='transposed'){
    assert.ok(rule.target)
    assert.equal(rule.source.artistId,rule.target.artistId)
-   assert.equal(rule.source.fingerprint,rule.target.fingerprint)
+   if(rule.kind==='duplicate')assert.equal(rule.source.fingerprint,rule.target.fingerprint)
+   else {
+    assert.equal(rule.source.title,rule.target.title)
+    assert.notEqual(rule.source.fingerprint,rule.target.fingerprint)
+   }
    assert.ok(!rules.some(other=>other.source.id===rule.target.id))
   }
  }
