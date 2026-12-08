@@ -294,7 +294,10 @@ test('only verified static content changes receive dates in the sitemap', async 
     '/vodici/vezbanje-promene-akorda', '/en/guides/reading-guitar-chord-diagrams',
     '/en/guides/practising-chord-changes', ...roots.map(root => '/akordi/' + encodeURIComponent(root)),
   ].sort())
-  assert.ok(dated.every(([, , date]) => date === '2026-12-06'))
+  for (const [, url, date] of dated) {
+    const path = new URL(url).pathname
+    assert.equal(date, ['/akordi', '/en/guitar-chords'].includes(path) ? '2026-12-08' : '2026-12-06', path)
+  }
   assert.equal(calls.length, 0)
 })
 test('sitemaps return 304 only for existing content matching the request validator', async () => {

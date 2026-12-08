@@ -3,6 +3,7 @@ import UiText from "@/app/components/UiText"
 import { notFound } from "next/navigation"
 import { readArtistSongCards } from "@/lib/artists/publicCatalog"
 import Link from "next/link"
+import LocalizedLink from "@/app/components/LocalizedLink"
 import ArtistHeader from "@/app/components/ArtistHeader"
 import { getArtistImage } from "@/lib/artistPhotos"
 import styles from "@/app/components/ArtistMedia.module.css"
@@ -39,6 +40,8 @@ export default async function ArtistPage({ params }: ArtistProps) {
   if (!artistData) { await redirectMergedArtist(category, artist, "artist"); notFound() }
   const songs = await readArtistSongCards(artistData.id)
   const image = getArtistImage(artistData)
+  const hasBiography = hasBiographyContent(artistData)
+  const hasSongsWithChords = songs.some(song => song.assessment.hasChords)
 
   return (
     <div className={styles.page}>
@@ -47,15 +50,16 @@ export default async function ArtistPage({ params }: ArtistProps) {
       <ArtistHeader name={artistData.name} image={image} />
       <AdminPageActions kind="artist" id={artistData.id} name={artistData.name} editHref={`/admin/artists/${encodeURIComponent(artistData.id)}/edit?from=artist`} biography={Boolean(artistData.bio || artistData.bioShort)} version={artistContentVersion(artistData)} />
 
-      {/* LINK KA BIOGRAFIJI */}
-      {hasBiographyContent(artistData) && <div style={{ marginBottom: "25px" }}>
-        <Link
-          href={`/biografija/${category}/${artistData.slug}`}
-          style={{ color: "#2563eb", fontWeight: 600 }}
-        >
-          <UiText text="Pogledaj biografiju" />
-        </Link>
-      </div>}
+      {(hasBiography || hasSongsWithChords) && (
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          {hasBiography && <Link href={`/biografija/${category}/${artistData.slug}`} style={{ color: "#2563eb", fontWeight: 600 }}>
+            <UiText text="Pogledaj biografiju" />
+          </Link>}
+          {hasSongsWithChords && <LocalizedLink href="/akordi" prefetch={false} className="ui-button">
+            <UiText text="Dijagrami akorda za gitaru" />
+          </LocalizedLink>}
+        </div>
+      )}
 
       {songs.length === 0 && <p><UiText text="Nema pesama." /></p>}
 

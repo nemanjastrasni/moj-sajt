@@ -19,16 +19,18 @@ export const SITEMAP_BATCH_SIZE = 1000
 const redirectedSongUrls = new Set([...exactSongRedirects, ...legacyRedirects].map(rule => publicUrl(rule.source)))
 export const sitemapStaticPaths = ["/", "/aplikacija", "/pesme", "/biografija", "/akordi", "/stimer", "/vodici", ...guitarGuides.map(guide => guidePath(guide.slug)), "/plejliste", "/public-listening-playlists", "/o-nama", "/kontakt", "/foto-izvori", "/wiki-izvori", "/prijava-povrede", ...CHORD_ROOTS.map(root => routePath("akordi", root)), ...catalogEntries.map(entry => routePath("plejliste", entry.slug)), ...PUBLIC_CATEGORIES.map(category => routePath("top-50", category)), ...PUBLIC_CATEGORIES.flatMap(category => [routePath("pesme", category), routePath("biografija", category)])]
 
-// Record substantive content edits here. The chart and guide links changed in 807041d, and the root pages in a5e505f.
-const staticPageLastModified = new Map([
-  "/akordi",
-  "/en/guitar-chords",
-  "/vodici/kako-se-citaju-akordi-za-gitaru",
-  "/vodici/vezbanje-promene-akorda",
-  "/en/guides/reading-guitar-chord-diagrams",
-  "/en/guides/practising-chord-changes",
-  ...CHORD_ROOTS.map(root => routePath("akordi", root)),
-].map(path => [publicUrl(path), "2026-12-06"]))
+// Record substantive content edits here. Both chord landing pages share the practice examples.
+const staticPageLastModified = new Map<string, string>([
+  [publicUrl("/akordi"), "2026-12-08"],
+  [publicUrl("/en/guitar-chords"), "2026-12-08"],
+  ...[
+    "/vodici/kako-se-citaju-akordi-za-gitaru",
+    "/vodici/vezbanje-promene-akorda",
+    "/en/guides/reading-guitar-chord-diagrams",
+    "/en/guides/practising-chord-changes",
+    ...CHORD_ROOTS.map(root => routePath("akordi", root)),
+  ].map(path => [publicUrl(path), "2026-12-06"] as const),
+])
 
 const where = { artist: { category: { in: [...PUBLIC_CATEGORIES] } }, lyrics: { not: "" } }
 async function songWhere() {

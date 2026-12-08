@@ -85,8 +85,10 @@ test('practice songs have crawlable links and translated practice instructions',
        '/pesme/strane/the-beatles/let-it-be-2',
        '/pesme/domace/bajaga/moji-su-drugovi',
        '/pesme/domace/s-a-r-s/lutka',
+       '/pesme/narodne/svetlana-ceca-raznatovic/necu-dugo',
      ])
      assert.match(section.find('li').first().text(),language==='sr'?/Počni od prelaza C–G/:/Start with the C–G/)
+     assert.match(section.find('li').last().text(),language==='sr'?/A · E · D.*prelaz A–E/s:/A · E · D.*switching from A to E/s)
    } finally { locale='sr' }
  }
 })

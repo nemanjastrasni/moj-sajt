@@ -31,4 +31,14 @@ export const guitarPracticeSongs = [
       en: "Play D followed by Dmaj7 and listen to how the sound changes. Then practise the Bm and F#m shapes separately.",
     },
   },
+  {
+    title: "Neću dugo",
+    artist: "Svetlana Ceca Ražnatović",
+    path: "/pesme/narodne/svetlana-ceca-raznatovic/necu-dugo",
+    chords: ["A", "E", "D"],
+    exercise: {
+      sr: "Vežbaj prelaz A–E i povratak na A. Zatim dodaj prelaz D–A i probaj uz zapis pesme.",
+      en: "Practise switching from A to E and back. Then practise changing from D to A and try it with the song chart.",
+    },
+  },
 ] as const
