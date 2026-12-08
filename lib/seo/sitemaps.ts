@@ -4,7 +4,6 @@ import { encodeXML } from "entities"
 import { prisma } from "@/lib/prisma"
 import { hasBiographyContent } from "@/lib/biographies/catalog"
 import { CHORD_ROOTS } from "./catalog"
-import { alternateChordRoot } from "../chords/noteSpellings"
 import { catalogEntries } from "@/lib/playlists/catalog-model"
 import { guitarGuides, guidePath } from "@/lib/guitarGuides"
 import { getSitemapSongExclusions } from "./song-search-review-server"
@@ -33,7 +32,7 @@ const staticPageLastModified = new Map<string, string>([
     "/en/guides/reading-guitar-chord-diagrams",
     "/en/guides/practising-chord-changes",
   ].map(path => [publicUrl(path), "2026-12-06"] as const),
-  ...CHORD_ROOTS.map(root => [publicUrl(routePath("akordi", root)), alternateChordRoot[root] ? "2026-12-08" : "2026-12-06"] as const),
+  ...CHORD_ROOTS.map(root => [publicUrl(routePath("akordi", root)), "2026-12-08"] as const),
 ])
 
 const where = { artist: { category: { in: [...PUBLIC_CATEGORIES] } }, lyrics: { not: "" } }

@@ -1,3 +1,5 @@
+export const standardGuitarStrings = ["E", "A", "D", "G", "B", "E"] as const
+
 // Standard tuning; frets run from string 6 (low E) to string 1 (high E).
 // -1 means omit the string. These are examples, not the only possible shapes.
 // Fingers run from 1 (index) to 4 (little finger). Zero means the string is not fretted.

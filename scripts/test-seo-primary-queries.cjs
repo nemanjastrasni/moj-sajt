@@ -90,6 +90,34 @@ test('all twelve chord root pages link to their own major, minor and seventh dia
    assert.equal($('a[href="/akordi#tabela-akorda"]').length,1)
  }
 })
+test('all 36 displayed fret examples produce the named chord in standard tuning',async()=>{
+ const chromatic=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
+ const openMidi=[40,45,50,55,59,64]
+ const intervals=[[0,4,7],[0,3,7],[0,4,7,10]]
+ for(const {root} of chordRootPage.generateStaticParams()){
+  const props={params:Promise.resolve({root})}
+  const $=load(renderToStaticMarkup(await chordRootPage.default(props)))
+  const table=$('section[aria-labelledby="pragovi-hvatova"] table')
+  assert.equal(table.attr('aria-describedby'),'citanje-pragova')
+  assert.deepEqual(table.find('thead th span:last-child').map((_,el)=>$(el).text()).get(),['E','A','D','G','B','E'])
+  const rows=table.find('tbody tr').toArray()
+  assert.deepEqual(rows.map(row=>$(row).find('th').text()),[root,root+'m',root+'7'])
+  for(const [index,row] of rows.entries()){
+   const frets=$(row).find('td').map((_,cell)=>$(cell).text()).get()
+   assert.equal(frets.length,6)
+   assert.ok(frets.every(fret=>/^(?:X|[0-9]+)$/.test(fret)))
+   const notes=frets.flatMap((fret,string)=>fret==='X'?[]:[openMidi[string]+Number(fret)])
+   const rootPitch=chromatic.indexOf(root)
+   assert.equal(Math.min(...notes)%12,rootPitch,root)
+   const actual=[...new Set(notes.map(note=>(note-rootPitch+12)%12))].sort((a,b)=>a-b)
+   // The standard open C7 shape omits the fifth.
+   const expected = root === 'C' && index === 2 ? [0,4,10] : intervals[index]
+   assert.deepEqual(actual,expected,$(row).find('th').text())
+   const target=decodeURIComponent($(row).find('th a').attr('href').slice(1))
+   assert.equal($('[id="'+target+'"] img').length,1)
+  }
+ }
+})
 test('chord aliases use a permanent redirect before static HTML or authentication',()=>{
  const origin='https://www.gitarakordi.com'
  for(const [alias,canonical] of [

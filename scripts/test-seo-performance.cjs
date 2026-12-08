@@ -299,8 +299,8 @@ test('only verified static content changes receive dates in the sitemap', async 
   ].sort())
   for (const [, url, date] of dated) {
     const path = new URL(url).pathname
-    const hasAlternateSpelling = /^\/akordi\/[ACDFG]%23$/.test(path) || path === '/akordi/B'
-    assert.equal(date, hasAlternateSpelling || ['/akordi', '/en/guitar-chords', ...datedCategories].includes(path) ? '2026-12-08' : '2026-12-06', path)
+    const hasNewChordTable = roots.some(root => path === '/akordi/' + encodeURIComponent(root))
+    assert.equal(date, hasNewChordTable || ['/akordi', '/en/guitar-chords', ...datedCategories].includes(path) ? '2026-12-08' : '2026-12-06', path)
   }
   for (const alias of ['Bb', 'Db', 'Eb', 'Gb', 'Ab', 'H']) assert.doesNotMatch(xml, new RegExp(`/akordi/${alias}<\\/loc>`))
   assert.equal(calls.length, 0)

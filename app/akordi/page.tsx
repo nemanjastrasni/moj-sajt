@@ -6,12 +6,10 @@ import Link from "@/app/components/LocalizedLink"
 import styles from "@/app/components/CatalogGuide.module.css"
 import BasicGuitarChords from "@/app/components/BasicGuitarChords"
 import GuideText from "@/app/components/GuideText"
-import { basicGuitarChords } from "@/lib/guitarBasics"
+import { basicGuitarChords, standardGuitarStrings } from "@/lib/guitarBasics"
 import { guitarPracticeSectionId, guitarPracticeSongs } from "@/lib/guitarPracticeSongs"
 
 export const metadata = publicPageMetadata("Akordi za gitaru – dijagrami i osnovni hvatovi", "Pogledaj dijagrame, pragove i prstored za osam osnovnih akorda za gitaru. Pronađi hvatove po osnovnom tonu i isprobaj ih u pesmama za vežbanje.", "/akordi")
-
-const openStrings = ["E", "A", "D", "G", "B", "E"]
 
 export default function AkordiPage() {
   const roots = CHORD_ROOTS
@@ -50,7 +48,7 @@ export default function AkordiPage() {
           <thead>
             <tr>
               <th scope="col"><GuideText text={{ sr: "Akord", en: "Chord" }} /></th>
-              {openStrings.map((note, i) => <th key={i} scope="col"><span>{6 - i}</span><span>{note}</span></th>)}
+              {standardGuitarStrings.map((note, i) => <th key={i} scope="col"><span>{6 - i}</span><span>{note}</span></th>)}
             </tr>
           </thead>
           <tbody>

@@ -4,10 +4,22 @@ import { publicPageMetadata } from "@/lib/seo/metadata"
 import { routePath } from "@/lib/seo/site"
 import { CHORD_ROOTS, chordRoot, decodeCatalogSegment } from "@/lib/seo/catalog"
 import { alternateChordRoot, flatBySharp } from "@/lib/chords/noteSpellings"
+import { chordPositions } from "@/lib/chords/chordPositions"
+import { standardGuitarStrings } from "@/lib/guitarBasics"
 import Breadcrumbs from "@/app/components/Breadcrumbs"
+import GuideText from "@/app/components/GuideText"
 import styles from "@/app/components/CatalogGuide.module.css"
 import fs from "fs"
 import path from "path"
+
+// Movable shapes supplement the natural-root positions already used in song charts.
+const movableShapes: Readonly<Record<string, string>> = {
+  "A#": "x13331", "A#m": "x13321", "A#7": "x13131",
+  "C#": "x46664", "C#m": "x46654", "C#7": "x46464",
+  "D#": "x68886", "D#m": "x68876", "D#7": "x68686",
+  "F#": "244322", "F#m": "244222", "F#7": "242322",
+  "G#": "466544", "G#m": "466444", "G#7": "464544",
+}
 
 function formatChordName(ch: string) {
   return ch
@@ -61,7 +73,7 @@ export async function generateMetadata({ params }: Props) {
   const names = `${equivalent}-dur (${root}), ${equivalent}-mol (${root}m) i ${equivalent}7`
   return publicPageMetadata(
     `${titleRoot} akordi za gitaru – ${namedRoot}-dur, ${namedRoot}-mol i ${namedRoot}7`,
-    `Pogledaj dijagrame za gitaru za ${names}. Pronađi i druge hvatove sa osnovnim tonom ${titleRoot}.`,
+    `Pogledaj pragove po žicama i dijagrame za ${names}. Pronađi više hvatova sa osnovnim tonom ${titleRoot}.`,
     routePath("akordi", root),
   )
 }
@@ -132,9 +144,9 @@ export default async function RootPage({ params }: Props) {
   })
 
   const commonShapes = [
-    { asset: `${root}maj`, label: `${root}-dur (${root})` },
-    { asset: `${root}m`, label: `${root}-mol (${root}m)` },
-    { asset: `${root}7`, label: `${root}7` },
+    { asset: `${root}maj`, symbol: root, label: `${root}-dur (${root})` },
+    { asset: `${root}m`, symbol: `${root}m`, label: `${root}-mol (${root}m)` },
+    { asset: `${root}7`, symbol: `${root}7`, label: `${root}7` },
   ].filter(({ asset }) => chords.includes(asset))
 
   return (
@@ -148,6 +160,29 @@ export default async function RootPage({ params }: Props) {
         {commonShapes.map(({ asset, label }) => <a key={asset} href={`#hvat-${encodeURIComponent(asset)}`}>{label}</a>)}
         <Link href="/akordi#tabela-akorda" prefetch={false}>Tabela osnovnih akorda</Link>
       </nav>
+
+      <section className={styles.guide} aria-labelledby="pragovi-hvatova">
+        <h2 id="pragovi-hvatova" className={styles.chordAnchor}>
+          <GuideText text={{ sr: `Pragovi za ${titleRoot} akorde`, en: `Frets for ${titleRoot} guitar chords` }} />
+        </h2>
+        <p id="citanje-pragova"><GuideText text={{
+          sr: "Tabela pokazuje po jedan hvat za dur, mol i dominantni septakord (7). Čitaj od najdeblje do najtanje žice. Broj je prag, 0 znači prazna žica, a X znači da žicu preskačeš.",
+          en: "The table gives one shape each for major, minor and dominant seventh (7). Read from the thickest string to the thinnest. A number is a fret, 0 is an open string and X means skip the string.",
+        }} /></p>
+        <table className={styles.fretTable} aria-describedby="citanje-pragova">
+          <caption><GuideText text={{ sr: "Standardno štimovanje, od šeste do prve žice", en: "Standard tuning, from string six to string one" }} /></caption>
+          <thead><tr>
+            <th scope="col"><GuideText text={{ sr: "Akord", en: "Chord" }} /></th>
+            {standardGuitarStrings.map((note, index) => <th key={index} scope="col"><span>{6 - index}</span><span>{note}</span></th>)}
+          </tr></thead>
+          <tbody>
+            {commonShapes.map(({ asset, symbol }) => <tr key={asset}>
+              <th scope="row"><a href={`#hvat-${encodeURIComponent(asset)}`}>{symbol}</a></th>
+              {[...(chordPositions[symbol] ?? movableShapes[symbol])].map((fret, index) => <td key={index}>{fret.toUpperCase()}</td>)}
+            </tr>)}
+          </tbody>
+        </table>
+      </section>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
         {chords.map(ch => (
