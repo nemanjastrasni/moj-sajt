@@ -65,6 +65,7 @@ export default async function CategoryPage(
 
       <div className={guide.guide}>
         <nav className={guide.links} aria-label="Pesme i vežbanje">
+          <Link href={routePath("biografija", category)} prefetch={false}><GuideText text={{ sr: "Biografije i diskografije izvođača", en: "Artist biographies and discographies" }} /></Link>
           <Link href={`/plejliste/${category}`} prefetch={false}><GuideText text={{ sr: "Izbor pesama za vežbanje", en: "Songs for practice" }} /></Link>
           <Link href="/akordi" prefetch={false}><GuideText text={{ sr: "Dijagrami i oznake akorda", en: "Chord diagrams and symbols" }} /></Link>
           <Link href="/vodici" prefetch={false}><GuideText text={{ sr: "Uputstva za gitaru i plejliste", en: "Guitar and playlist guides" }} /></Link>

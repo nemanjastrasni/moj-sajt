@@ -24,6 +24,9 @@ export const sitemapStaticPaths = ["/", "/aplikacija", "/pesme", "/biografija", 
 const staticPageLastModified = new Map<string, string>([
   [publicUrl("/akordi"), "2026-12-08"],
   [publicUrl("/en/guitar-chords"), "2026-12-08"],
+  ...PUBLIC_CATEGORIES.flatMap(category => ["pesme", "biografija"].map(section =>
+    [publicUrl(routePath(section, category)), "2026-12-08"] as const
+  )),
   ...[
     "/vodici/kako-se-citaju-akordi-za-gitaru",
     "/vodici/vezbanje-promene-akorda",

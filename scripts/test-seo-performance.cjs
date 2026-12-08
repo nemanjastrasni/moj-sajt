@@ -289,15 +289,18 @@ test('only verified static content changes receive dates in the sitemap', async 
   const dated = [...xml.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)]
   const paths = dated.map(([, url]) => new URL(url).pathname)
   const roots = require('../lib/seo/catalog.ts').CHORD_ROOTS
+  const datedCategories = ['domace', 'narodne', 'strane'].flatMap(category => [
+    '/pesme/' + category, '/biografija/' + category,
+  ])
   assert.deepEqual(paths.sort(), [
-    '/akordi', '/en/guitar-chords', '/vodici/kako-se-citaju-akordi-za-gitaru',
+    ...datedCategories, '/akordi', '/en/guitar-chords', '/vodici/kako-se-citaju-akordi-za-gitaru',
     '/vodici/vezbanje-promene-akorda', '/en/guides/reading-guitar-chord-diagrams',
     '/en/guides/practising-chord-changes', ...roots.map(root => '/akordi/' + encodeURIComponent(root)),
   ].sort())
   for (const [, url, date] of dated) {
     const path = new URL(url).pathname
     const hasFlatSpelling = /^\/akordi\/[ACDFG]%23$/.test(path)
-    assert.equal(date, hasFlatSpelling || ['/akordi', '/en/guitar-chords'].includes(path) ? '2026-12-08' : '2026-12-06', path)
+    assert.equal(date, hasFlatSpelling || ['/akordi', '/en/guitar-chords', ...datedCategories].includes(path) ? '2026-12-08' : '2026-12-06', path)
   }
   for (const alias of ['Bb', 'Db', 'Eb', 'Gb', 'Ab']) assert.doesNotMatch(xml, new RegExp(`/akordi/${alias}<\\/loc>`))
   assert.equal(calls.length, 0)

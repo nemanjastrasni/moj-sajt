@@ -2,7 +2,7 @@
 require('ts-node').register({transpileOnly:true,compilerOptions:{module:'CommonJS',moduleResolution:'Node',jsx:'react-jsx'}})
 const {test}=require('node:test'),assert=require('node:assert/strict'),Module=require('node:module'),path=require('node:path'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{load}=require('cheerio')
 const root=path.resolve(__dirname,'..'),original=Module._load
-let locale='sr',reads=0
+let locale='sr',reads=0,biographyReads=0
 Module._load=function(request,parent,main){
  if(request==='next/link')return{__esModule:true,default:props=>{const clean={...props};delete clean.prefetch;return React.createElement('a',clean,clean.children)}}
  if(request==='next/navigation')return{useRouter:()=>({}),notFound:()=>{throw Object.assign(Error('Not found'),{status:404})}}
@@ -11,16 +11,17 @@ Module._load=function(request,parent,main){
  if(request==='@/lib/adminContent/server')return{contentAdmin:async()=>null}
  if(request==='@/lib/homeSongsServer')return{getHomeSongs:async()=>{reads++;return[]}}
  if(request==='@/lib/artists/publicCatalog')return{readArtistCards:async()=>{reads++;return[]}}
+ if(request==='@/lib/biographies/server')return{readBiographyArtists:async()=>{biographyReads++;return[{name:'Azra'},{name:'123 Band'}]}}
  if(request==='./MusicContext')return{useMusic:()=>({loading:false})}
  if(request==='next/cache')return{unstable_cache:fn=>fn}
- if(/\/(Hero|HomeRepertoire|PopularSongs|LatestSongs|SiteImage|ArtistMosaic|MusicButton)$/.test(request))return{__esModule:true,default:()=>null}
+ if(/\/(Hero|HomeRepertoire|PopularSongs|LatestSongs|SiteImage|ArtistImage|ArtistMosaic|MusicButton)$/.test(request))return{__esModule:true,default:()=>null}
  if(request.endsWith('.css'))return{__esModule:true,default:{}}
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
  return original.call(this,request,parent,main)
 }
-let home,category,bio,playlists,rows,music,guides,sitemaps
+let home,category,bio,bioCategory,playlists,rows,music,guides,sitemaps
 try{
- home=require('../app/page.tsx');category=require('../app/pesme/[category]/page.tsx');bio=require('../app/biografija/page.tsx');playlists=require('../app/plejliste/page.tsx');rows=require('../app/components/ArtistSongList.tsx').ArtistSongRows;music=require('../app/components/MusicCatalog.tsx').default;guides=require('../lib/guitarGuides.ts');sitemaps=require('../lib/seo/sitemaps.ts')
+ home=require('../app/page.tsx');category=require('../app/pesme/[category]/page.tsx');bio=require('../app/biografija/page.tsx');bioCategory=require('../app/biografija/[category]/page.tsx');playlists=require('../app/plejliste/page.tsx');rows=require('../app/components/ArtistSongList.tsx').ArtistSongRows;music=require('../app/components/MusicCatalog.tsx').default;guides=require('../lib/guitarGuides.ts');sitemaps=require('../lib/seo/sitemaps.ts')
 }finally{Module._load=original}
 const render=element=>load(renderToStaticMarkup(element))
 test('homepage exposes one visible H1 and crawlable routes to each public feature without new database queries',async()=>{
@@ -41,6 +42,43 @@ test('category pages regenerate public HTML without loading the catalog during t
 test('categories have distinct descriptive titles, single visible H1 and relevant practice links',async()=>{
  const seen=new Set();for(const kind of ['domace','narodne','strane']){reads=0;const props={params:Promise.resolve({category:kind})},meta=await category.generateMetadata(props),$=render(await category.default(props));assert.ok(!seen.has(meta.title));seen.add(meta.title);assert.equal(new URL(meta.alternates.canonical).pathname,'/pesme/'+kind);assert.equal($('h1').length,1);assert.ok($('p').text().length>150);assert.ok($(`a[href="/plejliste/${kind}"]`).length);assert.equal(reads,1)}
  await assert.rejects(category.generateMetadata({params:Promise.resolve({category:'unknown'})}),e=>e.status===404)
+})
+test('biography categories render bilingual content, alphabet links and reciprocal song links without extra data reads', async () => {
+ biographyReads = 0
+ assert.deepEqual(bioCategory.generateStaticParams(), [])
+ assert.equal(bioCategory.revalidate, 300)
+ const headings = [
+  ['domace', 'Domaći i ex-Yu izvođači', 'Domestic and ex-Yu artists'],
+  ['narodne', 'Izvođači narodne muzike', 'Folk music artists'],
+  ['strane', 'Strani izvođači', 'International artists'],
+ ]
+ for (const [kind, sr, en] of headings) {
+  biographyReads = 0
+  const props = { params: Promise.resolve({ category: kind }) }
+  const meta = await bioCategory.generateMetadata(props)
+  assert.equal(biographyReads, 0)
+  assert.ok(meta.title.startsWith(sr))
+  assert.ok(meta.description.length > 100)
+  assert.equal(new URL(meta.alternates.canonical).pathname, '/biografija/' + kind)
+  const page = await bioCategory.default(props)
+  assert.equal(biographyReads, 1)
+  const $ = render(page)
+  assert.equal($('h1').length, 1)
+  assert.ok($('h1').text().startsWith(sr))
+  assert.equal($('p').text(), meta.description)
+  assert.equal($('nav[aria-label="A-Z"] a[href="/biografija/' + kind + '/slovo/a"]').length, 1)
+  assert.equal($('nav[aria-label="A-Z"] a[href="/biografija/' + kind + '/slovo/num"]').length, 1)
+  assert.equal($('a[href="/pesme/' + kind + '"]').text(), 'Pesme i akordi iz ove kategorije')
+  assert.equal(render(await category.default(props))('a[href="/biografija/' + kind + '"]').text(), 'Biografije i diskografije izvođača')
+  try {
+   locale = 'en'
+   assert.ok(render(page)('h1').text().startsWith(en))
+   assert.equal(render(page)('a[href="/pesme/' + kind + '"]').text(), 'Songs and chords in this category')
+  } finally {
+   locale = 'sr'
+  }
+ }
+ await assert.rejects(bioCategory.default({ params: Promise.resolve({ category: 'unknown' }) }), error => error.status === 404)
 })
 test('biography and playlist hubs explain their actual features and connect to sources and instructions',()=>{
  const b=render(bio.default()),p=render(playlists.default());assert.match(b('h1').text(),/Biografije i diskografije/);assert.ok(b('a[href="/wiki-izvori"]').length);assert.ok(b('p').text().length>300);assert.ok(p('a[href="/vodici/plejliste-za-gitaru-i-pdf-pesmarica"]').length);assert.match(p('p').text(),/PDF pesmaricu/)
