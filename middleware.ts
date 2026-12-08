@@ -27,7 +27,11 @@ export default function middleware(request: NextRequest, event: NextFetchEvent) 
     const root = chordRoot(chord[1])
     if (root) {
       const canonical = `/akordi/${encodeURIComponent(root)}`
-      if (pathname !== canonical) return NextResponse.redirect(new URL(canonical, request.url), 308)
+      if (pathname !== canonical) {
+        const destination = request.nextUrl.clone()
+        destination.pathname = canonical
+        return NextResponse.redirect(destination, 308)
+      }
     }
     return NextResponse.next()
   }

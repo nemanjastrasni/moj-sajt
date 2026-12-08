@@ -41,6 +41,7 @@ test('both beginner guides link to the fret table',()=>{
 test('all twelve chord root pages link to their own major, minor and seventh diagrams',async()=>{
  const roots=chordRootPage.generateStaticParams()
  const $landing=load(renderToStaticMarkup(React.createElement(chords.default)))
+ const flats={'A#':'Bb','C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab'}
  assert.equal(roots.length,12)
  for(const {root} of roots){
    const props={params:Promise.resolve({root})}
@@ -48,8 +49,16 @@ test('all twelve chord root pages link to their own major, minor and seventh dia
    const metadata=await chordRootPage.generateMetadata(props)
    const $=load(renderToStaticMarkup(await chordRootPage.default(props)))
    assert.equal(new URL(metadata.alternates.canonical).pathname,`/akordi/${slug}`)
-   assert.equal($landing(`section[aria-labelledby="svi-akordi"] a[href="/akordi/${slug}"]`).length,1)
-   assert.equal($('h1').text(),`${root} akordi za gitaru`)
+   const card=$landing(`section[aria-labelledby="svi-akordi"] a[href="/akordi/${slug}"]`)
+   assert.equal(card.length,1)
+   assert.deepEqual(card.find('span').map((_,el)=>$landing(el).text()).get(),flats[root]?[root,flats[root]]:[root])
+   const label=flats[root]?`${root} (${flats[root]})`:root
+   assert.equal($('h1').text(),`${label} akordi za gitaru`)
+   assert.ok(metadata.title.startsWith(`${label} akordi za gitaru`))
+   if(flats[root]) {
+     assert.ok($('p').text().includes(`${flats[root]}m i ${flats[root]}7`))
+     assert.ok(metadata.description.includes(`${flats[root]}-mol`))
+   }
    assert.match(metadata.title, /-dur, .+-mol i .+7$/)
    const links=$('nav').find('a[href^="#hvat-"]').toArray()
    assert.deepEqual(links.map(link=>$(link).text()),[`${root}-dur (${root})`,`${root}-mol (${root}m)`,`${root}7`])
@@ -63,11 +72,16 @@ test('all twelve chord root pages link to their own major, minor and seventh dia
 })
 test('chord aliases use a permanent redirect before static HTML or authentication',()=>{
  const origin='https://www.gitarakordi.com'
- for(const [alias,canonical] of [['c','C'],['c%23','C%23'],['%43','C']]){
+ for(const [alias,canonical] of [
+   ['c','C'],['c%23','C%23'],['%43','C'],['Bb','A%23'],['bB','A%23'],['Eb','D%23'],['Ab','G%23'],
+   ['Gb','F%23'],['Db','C%23'],['B%E2%99%AD','A%23'],['F%E2%99%AF','F%23'],['Cb','B'],['Fb','E'],['E%23','F'],['B%23','C'],
+ ]){
    const response=middleware.default(new NextRequest(`${origin}/akordi/${alias}`))
    assert.equal(response.status,308)
    assert.equal(response.headers.get('location'),`${origin}/akordi/${canonical}`)
  }
+ const tracked=middleware.default(new NextRequest(`${origin}/akordi/Bb?utm_source=guide&view=chart`))
+ assert.equal(tracked.headers.get('location'),`${origin}/akordi/A%23?utm_source=guide&view=chart`)
  for(const slug of ['C','C%23','unknown']){
    const response=middleware.default(new NextRequest(`${origin}/akordi/${slug}`))
    assert.equal(response.headers.get('x-middleware-next'),'1')

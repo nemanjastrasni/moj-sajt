@@ -94,9 +94,10 @@ test("letter pages describe their actual category and suppress empty search resu
 test("chord routes support encoded sharps and reject unknown roots instead of empty 200 pages", async () => {
   const meta = await chord.generateMetadata(props({ root: "C%23" }))
   assert.equal(meta.alternates.canonical, site.SITE_URL + "/akordi/C%23")
-  assert.match(meta.title, /^C# akordi/)
+  assert.match(meta.title, /^C# \(Db\) akordi/)
   await assert.rejects(chord.default(props({ root: "c#" })), error => error.status === 308 && error.url === "/akordi/C%23")
-  for (const value of ["Z", "%", "../", "C%2523"]) await assert.rejects(chord.generateMetadata(props({ root: value })), notFound)
+  await assert.rejects(chord.default(props({ root: "Db" })), error => error.status === 308 && error.url === "/akordi/C%23")
+  for (const value of ["Z", "%", "../", "C%2523", "Bbb", "Am"]) await assert.rejects(chord.generateMetadata(props({ root: value })), notFound)
 })
 
 test("public playlist pagination has distinct canonical URLs without personal query context", async () => {

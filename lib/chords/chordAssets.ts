@@ -1,30 +1,29 @@
 import { chordImages } from "./chordImages"
 import { parseChordSymbol } from "./chordSymbols"
 import { chordRendererFactory } from "chord-symbol/lib/chord-symbol.js"
+import { flatBySharp, sharpByFlat } from "./noteSpellings"
 
-const sharpNotes: Record<string, string> = { Db: "C#", Eb: "D#", Gb: "F#", Ab: "G#", Bb: "A#" }
-const flatNotes: Record<string, string> = { "C#": "Db", "D#": "Eb", "F#": "Gb", "G#": "Ab", "A#": "Bb" }
 const imageNames = new Map(Object.keys(chordImages).map((name) => [name.toLowerCase(), name]))
 
 function directAssetName(symbol: string) {
   const chord = parseChordSymbol(symbol)
   if (!chord) return null
-  const root = sharpNotes[chord.normalized.rootNote] ?? chord.normalized.rootNote
+  const root = sharpByFlat[chord.normalized.rootNote] ?? chord.normalized.rootNote
   const suffix = (chord.input.descriptor ?? "")
     .replace(/^M(?=\d)/, "maj")
     .replace(/^min/i, "m")
     .replace(/^\+/, "aug")
     .replace(/\(([^()]*)\)/g, "$1")
-  const bassNote = sharpNotes[chord.normalized.bassNote] ?? chord.normalized.bassNote
+  const bassNote = sharpByFlat[chord.normalized.bassNote] ?? chord.normalized.bassNote
   const bass = chord.input.bassNote ? "_" + bassNote.toLowerCase() : ""
   const name = root + (suffix || (!bass ? "maj" : "")) + bass
-  const alternateBass = flatNotes[bassNote]
+  const alternateBass = flatBySharp[bassNote]
   const assetName = imageNames.get(name.toLowerCase()) ??
     (alternateBass ? imageNames.get((root + suffix + "_" + alternateBass).toLowerCase()) : undefined)
   if (!assetName) return null
   const assetChord = parseChordSymbol(assetName.replace("_", "/"))
   if (!assetChord) return null
-  const pitch = (note: string) => sharpNotes[note] ?? note
+  const pitch = (note: string) => sharpByFlat[note] ?? note
   // F(#9) is not F#9. A filename must describe the same chord, not just similar text.
   if (pitch(assetChord.normalized.rootNote) !== pitch(chord.normalized.rootNote) ||
     pitch(assetChord.normalized.bassNote ?? "") !== pitch(chord.normalized.bassNote ?? "") ||
@@ -49,7 +48,7 @@ export function getChordAssetName(symbol: string) {
     const asset = directAssetName(candidate)
     if (!asset) continue
     const actual = parseChordSymbol(asset.replace("_", "/"))
-    const pitch = (note: string) => sharpNotes[note] ?? note
+    const pitch = (note: string) => sharpByFlat[note] ?? note
     if (actual && pitch(actual.normalized.rootNote) === pitch(chord.normalized.rootNote) &&
       pitch(actual.normalized.bassNote ?? "") === pitch(chord.normalized.bassNote ?? "") &&
       actual.normalized.semitones.join(",") === chord.normalized.semitones.join(",")) return asset

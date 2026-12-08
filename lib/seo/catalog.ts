@@ -1,4 +1,7 @@
+import { sharpByFlat } from "../chords/noteSpellings"
+
 export const CHORD_ROOTS = ["A", "A#", "B", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#"] as const
+const naturalByAccidental: Readonly<Record<string, string>> = { "B#": "C", "E#": "F", Cb: "B", Fb: "E" }
 
 // Page parameters can retain encoded characters in this Next.js version.
 // Decode once, accepting decoded inputs too, and reject malformed escapes.
@@ -17,7 +20,10 @@ export function catalogLetter(value: string, kind: "songs" | "biographies" = "so
 }
 
 export function chordRoot(value: string): string | null {
-  const normalized = decodeCatalogSegment(value)?.toUpperCase()
-  if (!normalized) return null
-  return (CHORD_ROOTS as readonly string[]).includes(normalized) ? normalized : null
+  const decoded = decodeCatalogSegment(value)
+  const match = decoded && /^([a-g])([#♯b♭]?)$/i.exec(decoded)
+  if (!match) return null
+  const [, letter, accidental] = match
+  const normalized = letter.toUpperCase() + accidental.toLowerCase().replace("♯", "#").replace("♭", "b")
+  return sharpByFlat[normalized] ?? naturalByAccidental[normalized] ?? normalized
 }

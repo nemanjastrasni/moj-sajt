@@ -1,5 +1,6 @@
 import { publicPageMetadata } from "@/lib/seo/metadata"
 import { CHORD_ROOTS } from "@/lib/seo/catalog"
+import { flatBySharp } from "@/lib/chords/noteSpellings"
 import UiText from "@/app/components/UiText"
 import Link from "@/app/components/LocalizedLink"
 import styles from "@/app/components/CatalogGuide.module.css"
@@ -33,9 +34,10 @@ export default function AkordiPage() {
           <a
             key={r}
             href={`/akordi/${encodeURIComponent(r)}`}
-            className="p-6 bg-gray-900 rounded-xl text-center text-xl hover:bg-gray-800"
+            className="flex min-h-[76px] flex-col items-center justify-center rounded-xl bg-gray-900 px-2 py-3 text-center text-xl hover:bg-gray-800"
           >
-            {r}
+            <span>{r}</span>
+            {flatBySharp[r] && <span className="text-sm">{flatBySharp[r]}</span>}
           </a>
         ))}
       </div>

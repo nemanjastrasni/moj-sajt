@@ -3,6 +3,7 @@ import Link from "next/link"
 import { publicPageMetadata } from "@/lib/seo/metadata"
 import { routePath } from "@/lib/seo/site"
 import { CHORD_ROOTS, chordRoot, decodeCatalogSegment } from "@/lib/seo/catalog"
+import { flatBySharp } from "@/lib/chords/noteSpellings"
 import Breadcrumbs from "@/app/components/Breadcrumbs"
 import styles from "@/app/components/CatalogGuide.module.css"
 import fs from "fs"
@@ -49,15 +50,20 @@ async function readRoot(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props) {
   const root = await readRoot(params)
+  const flat = flatBySharp[root]
+  const titleRoot = flat ? `${root} (${flat})` : root
+  const names = flat ? `${flat}-dur (${root}), ${flat}-mol (${root}m) i ${flat}7` : `${root}-dur (${root}), ${root}-mol (${root}m) i ${root}7`
   return publicPageMetadata(
-    `${root} akordi za gitaru – ${root}-dur, ${root}-mol i ${root}7`,
-    `Pogledaj dijagrame za gitaru za ${root}-dur (${root}), ${root}-mol (${root}m) i ${root}7. Pronađi i druge hvatove sa osnovnim tonom ${root}.`,
+    `${titleRoot} akordi za gitaru – ${root}-dur, ${root}-mol i ${root}7`,
+    `Pogledaj dijagrame za gitaru za ${names}. Pronađi i druge hvatove sa osnovnim tonom ${titleRoot}.`,
     routePath("akordi", root),
   )
 }
 
 export default async function RootPage({ params }: Props) {
   const root = await readRoot(params)
+  const flat = flatBySharp[root]
+  const titleRoot = flat ? `${root} (${flat})` : root
 
   const dir = path.join(process.cwd(), "public/chords_final")
   const files = fs.readdirSync(dir)
@@ -128,7 +134,8 @@ export default async function RootPage({ params }: Props) {
   return (
     <div className="p-6">
       <Breadcrumbs items={[{ name: "Početna", path: "/" }, { name: "Akordi za gitaru", path: "/akordi" }, { name: `${root} akordi`, path: routePath("akordi", root) }]} />
-      <h1 className="text-3xl font-bold">{root} akordi za gitaru</h1>
+      <h1 className="text-3xl font-bold">{titleRoot} akordi za gitaru</h1>
+      {flat && <p className="my-2">{root} i {flat} su dve oznake za isti osnovni ton na gitari. Hvatovi za {flat}, {flat}m i {flat}7 prikazani su kao {root}, {root}m i {root}7.</p>}
       <nav aria-label={`Hvatovi za ${root} akorde`} className={`${styles.links} mb-6`}>
         {commonShapes.map(({ asset, label }) => <a key={asset} href={`#hvat-${encodeURIComponent(asset)}`}>{label}</a>)}
         <Link href="/akordi#tabela-akorda" prefetch={false}>Tabela osnovnih akorda</Link>
