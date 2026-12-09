@@ -31,3 +31,20 @@ test('every reviewed snapshot has identity and full content guards, without expo
 test('sitemap cache revision depends on all editorial rule values, including fingerprints',()=>{
  assert.equal(songSearchReviewRevision,createHash('sha256').update(JSON.stringify(rules)).digest('hex'));const edited=structuredClone(rules);edited.at(-1).source.fingerprint='0'.repeat(64);assert.notEqual(songSearchReviewRevision,createHash('sha256').update(JSON.stringify(edited)).digest('hex'))
 })
+test('distinct chart pairs have unique identities, different content and bilingual labels',()=>{
+ const versions=require('../lib/seo/song-version-pairs.json')
+ const seen=new Set(reviewedSongIds)
+ for(const {first,second} of versions){
+  assert.equal(first.snapshot.artistId,second.snapshot.artistId)
+  assert.equal(first.snapshot.category,second.snapshot.category)
+  assert.notEqual(first.snapshot.fingerprint,second.snapshot.fingerprint)
+  assert.notEqual(first.snapshot.slug,second.snapshot.slug)
+  assert.notEqual(first.label.sr,second.label.sr)
+  for(const {snapshot,label} of [first,second]){
+   assert.ok(!seen.has(snapshot.id))
+   seen.add(snapshot.id)
+   assert.match(snapshot.fingerprint,/^[a-f0-9]{64}$/)
+   assert.ok(label.sr&&label.en)
+  }
+ }
+})

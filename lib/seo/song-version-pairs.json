@@ -1,0 +1,98 @@
+[
+  {
+    "first": {
+      "snapshot": {
+        "id": "cmmxsw6m00067ob3gfczxqyb3",
+        "title": "220 u Voltima",
+        "slug": "220-u-voltima",
+        "artistId": "cmmxst10c006xobh8z5eamgxf",
+        "artistSlug": "bajaga",
+        "category": "domace",
+        "fingerprint": "b0f130c94b8710a18ac8d1d30da7a2b8dd5817b67679d2a1a075e1575bc9eb26"
+      },
+      "label": {
+        "sr": "Kraći zapis",
+        "en": "Shorter chart"
+      }
+    },
+    "second": {
+      "snapshot": {
+        "id": "cmn7vjrjf00a9ob8gs80la11c",
+        "title": "220 U Voltima",
+        "slug": "bajaga-220-u-voltima",
+        "artistId": "cmmxst10c006xobh8z5eamgxf",
+        "artistSlug": "bajaga",
+        "category": "domace",
+        "fingerprint": "a9899fc6c636e7316480738c992e94d7f947817cde2889296c86e2245e1b5bd4"
+      },
+      "label": {
+        "sr": "Duži zapis",
+        "en": "Longer chart"
+      }
+    }
+  },
+  {
+    "first": {
+      "snapshot": {
+        "id": "cmmxt5n9k08tpob3gknsxu6xx",
+        "title": "A Hard Day's Night",
+        "slug": "a-hard-day-s-night",
+        "artistId": "cmnab84on0004obz4tcakegcy",
+        "artistSlug": "the-beatles",
+        "category": "strane",
+        "fingerprint": "aa9d0ac24820ed935cca8123e0abb2ade7f630b7310b99c2f677a489c4fcc1db"
+      },
+      "label": {
+        "sr": "Zapis sa 6 različitih akorda",
+        "en": "Chart with 6 distinct chords"
+      }
+    },
+    "second": {
+      "snapshot": {
+        "id": "cmqifmoxd000zjm04ln78p1nd",
+        "title": "A Hard Days Night",
+        "slug": "a-hard-days-night",
+        "artistId": "cmnab84on0004obz4tcakegcy",
+        "artistSlug": "the-beatles",
+        "category": "strane",
+        "fingerprint": "5bbf6050909e3fd156117dea7141bf6cbf649722fd26b4ee78b2928e0507d7da"
+      },
+      "label": {
+        "sr": "Zapis sa 10 različitih akorda",
+        "en": "Chart with 10 distinct chords"
+      }
+    }
+  },
+  {
+    "first": {
+      "snapshot": {
+        "id": "cmoajl4hx0005kz045svd0afj",
+        "title": "Yesterday",
+        "slug": "yesterday-1",
+        "artistId": "cmnab84on0004obz4tcakegcy",
+        "artistSlug": "the-beatles",
+        "category": "strane",
+        "fingerprint": "d2813e0b2cf81ddc292fd1d8ec94965eb1a929c290d7f555026072be58c77375"
+      },
+      "label": {
+        "sr": "Detaljniji raspored akorda",
+        "en": "Detailed chord chart"
+      }
+    },
+    "second": {
+      "snapshot": {
+        "id": "cmmxt5np008u2ob3gc3hlr25u",
+        "title": "Yesterday",
+        "slug": "yesterday-2",
+        "artistId": "cmnab84on0004obz4tcakegcy",
+        "artistSlug": "the-beatles",
+        "category": "strane",
+        "fingerprint": "2a5849686438b7b679a3c5337d82e234600b2fb1dccb86477d2b0dd87cfd7019"
+      },
+      "label": {
+        "sr": "Akordi i tabulatura",
+        "en": "Chords and tablature"
+      }
+    }
+  }
+]

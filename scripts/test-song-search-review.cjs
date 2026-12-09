@@ -8,6 +8,11 @@ const initial=[make('fragment','Am\nKratak probni pocetak...'),make('complete','
 const hash=song=>createHash('sha256').update(JSON.stringify([song.lyrics,song.chords])).digest('hex')
 const snapshot=id=>{const s=initial.find(song=>song.id===id);return{id:s.id,title:s.title,slug:s.slug,artistId:s.artist.id,artistSlug:s.artist.slug,category:s.artist.category,fingerprint:hash(s)}}
 const rules=[{kind:'incomplete',source:snapshot('fragment'),target:snapshot('complete')},{kind:'duplicate',source:snapshot('duplicate'),target:snapshot('preferred')},{kind:'incomplete',source:snapshot('fragment-without-alternative'),target:null},{kind:'transposed',source:snapshot('transposed'),target:snapshot('first-key')}]
+initial.push(make('version-a','Am C\nPrvi zapis.'),make('version-b','D G\nDrugi zapis sa više detalja.'))
+const versionPairs=[{
+ first:{snapshot:snapshot('version-a'),label:{sr:'Kraći zapis',en:'Shorter chart'}},
+ second:{snapshot:snapshot('version-b'),label:{sr:'Duži zapis',en:'Longer chart'}},
+}]
 let rows,calls,down
 const prisma={song:{
  findFirst:async query=>{calls.push(['first',query]);if(down)throw Error('private-db-secret');return rows.find(song=>song.id===query.where.id)||null},
@@ -17,6 +22,7 @@ const prisma={song:{
 },artist:{count:async()=>0,findMany:async()=>[]}}
 Module._load=function(request,parent,main){
  if(request==='./song-search-review-rules.json')return rules
+ if(request==='./song-version-pairs.json')return versionPairs
  if(request==='@/lib/prisma')return{prisma}
  if(request==='react')return{...React,cache:fn=>fn}
  if(request==='next/cache')return{unstable_cache:(fn,keys)=>async(...args)=>{const key=JSON.stringify([keys,args]);if(!cacheStore.has(key))cacheStore.set(key,fn(...args).catch(error=>{cacheStore.delete(key);throw error}));return cacheStore.get(key)}}
@@ -116,6 +122,36 @@ test('editing either chart restores the transposed page as its own canonical and
   const meta=await page.generateMetadata(props('transposed'))
   assert.equal(new URL(meta.alternates.canonical).pathname,'/pesme/domace/artist/transposed')
   assert.match(await maps.sitemapPage('songs-0.xml'),/\/transposed<\/loc>/)
+ }
+})
+test('distinct reviewed charts link both ways and retain separate canonicals, song IDs and sitemap entries',async()=>{
+ for(const [current,other,label] of [['version-a','version-b','kraći zapis'],['version-b','version-a','duži zapis']]){
+  const metadata=await page.generateMetadata(props(current))
+  assert.ok(metadata.title.endsWith(label))
+  assert.ok(metadata.description.toLowerCase().startsWith(label))
+  assert.equal(new URL(metadata.alternates.canonical).pathname,'/pesme/domace/artist/'+current)
+  assert.equal(metadata.robots,undefined)
+  const $=load(renderToStaticMarkup(await page.default(props(current))))
+  assert.equal($('aside a').attr('href'),'/pesme/domace/artist/'+other)
+  assert.equal($('[data-song-id]').attr('data-song-id'),current)
+  assert.equal($('[data-playlist-id]').attr('data-playlist-id'),'user-list')
+  assert.ok($('[aria-labelledby="hvatovi-za-pesmu"] a').length)
+ }
+ const xml=await maps.sitemapPage('songs-0.xml')
+ for(const slug of ['version-a','version-b']) assert.ok(xml.includes('/pesme/domace/artist/'+slug+'</loc>'))
+ const reviewedBatch=calls.find(([kind,query])=>kind==='many'&&query.where?.id?.in)[1]
+ assert.ok(!reviewedBatch.where.id.in.includes('version-a')&&!reviewedBatch.where.id.in.includes('version-b'))
+})
+test('editing either reviewed chart removes the editorial label and reciprocal link',async()=>{
+ for(const changed of ['version-a','version-b']){
+  rows=structuredClone(initial)
+  rows.find(song=>song.id===changed).lyrics+='\nDodata nova strofa.'
+  const metadata=await page.generateMetadata(props('version-a'))
+  assert.doesNotMatch(metadata.title,/kraći zapis/)
+  assert.equal(new URL(metadata.alternates.canonical).pathname,'/pesme/domace/artist/version-a')
+  const $=load(renderToStaticMarkup(await page.default(props('version-a'))))
+  assert.equal($('aside').length,0)
+  assert.equal($('[data-song-id]').attr('data-song-id'),'version-a')
  }
 })
 test('changing either duplicate version, its identity or its artist restores the own canonical',async()=>{

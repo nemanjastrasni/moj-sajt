@@ -47,7 +47,9 @@ export async function generateMetadata(
   if (!song) { await redirectMergedArtist(category, artist, "song", slug, await searchParams); notFound() }
   const review = await getSongSearchReview(song)
   const text = songMetadataText(song, review?.kind === "incomplete")
-  return { ...publicPageMetadata(text.title, text.description, review?.canonicalPath ?? routePath("pesme", category, song.artist.slug, song.slug)), ...(!text.index ? { robots: { index: false, follow: true } } : {}) }
+  const title = review?.kind === "version" ? `${song.title} – ${song.artist.name}: ${review.label.sr.toLowerCase()}` : text.title
+  const description = review?.kind === "version" ? `${review.label.sr}. ${text.description}` : text.description
+  return { ...publicPageMetadata(title, description, review?.canonicalPath ?? routePath("pesme", category, song.artist.slug, song.slug)), ...(!text.index ? { robots: { index: false, follow: true } } : {}) }
 }
 
 export default async function SongPage({ params, searchParams }: Props) {
@@ -73,7 +75,7 @@ export default async function SongPage({ params, searchParams }: Props) {
   const returnTo = playlist ?? (fromFavorites ? "/favorite" : returnArtist ? performerHref(returnArtist) : null)
   const contentVersion = songReviewVersion(song)
   const searchReview = await getSongSearchReview(song)
-  const showChordReferences = !searchReview || searchReview.kind === "transposed"
+  const showChordReferences = searchReview?.kind !== "incomplete" && searchReview?.kind !== "duplicate"
   const practiceSong = showChordReferences ? guitarPracticeSongs.find(example => example.path === pathname) : undefined
   const chordLinks = showChordReferences ? songReferenceLinks(song.lyrics ?? "", practiceSong?.chords) : []
   countSongViewAfterResponse(song.id, await headers())
@@ -93,6 +95,17 @@ export default async function SongPage({ params, searchParams }: Props) {
           <GuideText text={{ sr: "Otvori drugi tonalitet", en: "Open the other key" }} />
         </Link>
       </p>
+    )}
+    {searchReview?.kind === "version" && (
+      <aside aria-label="Varijante zapisa pesme" className="my-4 leading-relaxed">
+        <p><GuideText text={searchReview.label} /></p>
+        <Link href={searchReview.alternativePath} prefetch={false} className="underline underline-offset-2">
+          <GuideText text={{
+            sr: `Druga verzija – ${searchReview.alternativeLabel.sr.toLowerCase()}`,
+            en: `Other version – ${searchReview.alternativeLabel.en.toLowerCase()}`,
+          }} />
+        </Link>
+      </aside>
     )}
     <SongClient
       key={song.id + (fromFavorites ? ":favorite" : ":original") + (query.play === "1" ? ":play" : "")}
