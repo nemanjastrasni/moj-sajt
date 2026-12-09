@@ -13,13 +13,15 @@ export function safeCallbackUrl(value: string | null | undefined, origin: string
 export function authErrorMessage(code?: string | null): string {
   switch (code) {
     case "CredentialsSignin": return "Email ili lozinka nisu ispravni."
-    case "OAuthAccountNotLinked": return "Za ovaj email vec postoji nalog. Prijavi se emailom i lozinkom."
-    case "AccessDenied": return "Prijava nije dozvoljena. Proveri da li je Google email potvrdjen ili se obrati administratoru."
+    case "OAuthAccountNotLinked": return "Prijavi se načinom koji već koristiš za taj GitarAkordi nalog."
+    case "FacebookLinkRequired": return "Prijavi se postojećim načinom, pa poveži Facebook na svom profilu."
+    case "FacebookAlreadyLinked": return "Sa ovim GitarAkordi nalogom već je povezan drugi Facebook nalog."
+    case "AccessDenied": return "Prijava nije dozvoljena. Ako se greška ponavlja, obrati se administratoru."
     case "Configuration": return "Prijava trenutno nije dostupna. Obrati se administratoru."
     case "ServiceUnavailable": return "Prijava trenutno nije dostupna. Pokusaj malo kasnije."
     case "OAuthSignin":
     case "OAuthCallback":
-    case "OAuthCreateAccount": return "Google prijava nije uspela. Pokusaj ponovo ili se prijavi emailom."
+    case "OAuthCreateAccount": return "Prijava preko spoljnog naloga nije uspela. Pokušaj ponovo ili se prijavi emailom."
     case "SessionRequired": return "Prijavi se da nastavis."
     default: return "Prijava nije uspela. Pokusaj ponovo."
   }

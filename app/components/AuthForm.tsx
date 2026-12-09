@@ -10,11 +10,11 @@ import { authErrorMessage, safeCallbackUrl, withAuthTimeout } from "@/lib/auth/n
 import { AVATARS, isValidEmail, MAX_AVATAR_BYTES, normalizeEmail, validateSignup } from "@/lib/auth/validation"
 import GuideText from "@/app/components/GuideText"
 
-type Props = { mode: "login" | "signup"; googleEnabled: boolean }
+type Props = { mode: "login" | "signup"; googleEnabled: boolean; facebookEnabled?: boolean }
 const inputClass = "w-full min-w-0 min-h-11 rounded border border-gray-300 bg-white px-3 py-2 text-base text-black focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
 const buttonClass = "min-h-11 w-full rounded px-3 py-2 text-sm font-medium disabled:cursor-wait disabled:opacity-50"
 
-export default function AuthForm({ mode, googleEnabled }: Props) {
+export default function AuthForm({ mode, googleEnabled, facebookEnabled = false }: Props) {
   const { t } = useI18n()
 
   const signup = mode === "signup"
@@ -32,7 +32,7 @@ export default function AuthForm({ mode, googleEnabled }: Props) {
   const [error, setError] = useState("")
   const [registered, setRegistered] = useState(false)
   const [callbackUrl, setCallbackUrl] = useState("/")
-  const [pending, setPending] = useState<"credentials" | "google" | null>(null)
+  const [pending, setPending] = useState<"credentials" | "google" | "facebook" | null>(null)
   const submitting = useRef(false)
   const imageRead = useRef(0)
 
@@ -46,15 +46,17 @@ export default function AuthForm({ mode, googleEnabled }: Props) {
     if (status === "authenticated" && !code) router.replace(callback)
   }, [router, signup, status])
 
-  async function handleGoogle() {
-    if (submitting.current || !googleEnabled) return
+  async function handleSocial(provider: "google" | "facebook") {
+    if (submitting.current || !(provider === "google" ? googleEnabled : facebookEnabled)) return
     submitting.current = true
-    setPending("google")
+    setPending(provider)
     setError("")
     try {
-      await withAuthTimeout(signIn("google", { callbackUrl }))
+      await withAuthTimeout(signIn(provider, { callbackUrl }))
     } catch {
-      setError("Google prijava nije uspela ili traje predugo. Pokusaj ponovo.")
+      setError(provider === "google"
+        ? "Google prijava nije uspela ili traje predugo. Pokusaj ponovo."
+        : "Facebook prijava nije uspela ili traje predugo. Pokušaj ponovo.")
     } finally {
       submitting.current = false
       setPending(null)
@@ -149,14 +151,21 @@ export default function AuthForm({ mode, googleEnabled }: Props) {
         {registered && !error && <p role="status" className="mb-4 rounded bg-green-50 p-3 text-sm text-green-800">{t("Nalog je napravljen. Sada se prijavi.")}</p>}
         {error && <p role="alert" className="mb-4 break-words rounded bg-red-50 p-3 text-sm text-red-700">{t(error)}</p>}
         <fieldset disabled={pending !== null} className="flex min-w-0 flex-col gap-4">
-          {googleEnabled && <>
-            <button type="button" onClick={handleGoogle} className={`${buttonClass} border border-gray-300 bg-white text-black hover:bg-gray-50`}>
+          {googleEnabled && (
+            <button type="button" onClick={() => handleSocial("google")} className={`${buttonClass} border border-gray-300 bg-white text-black hover:bg-gray-50`}>
               {pending === "google" ? t("Povezujem sa Google nalogom...") : t("Nastavi preko Google naloga")}
             </button>
+          )}
+          {facebookEnabled && (
+            <button type="button" onClick={() => handleSocial("facebook")} className={`${buttonClass} border border-gray-300 bg-white text-black hover:bg-gray-50`}>
+              {pending === "facebook" ? t("Povezujem...") : t("Nastavi preko Facebook naloga")}
+            </button>
+          )}
+          {(googleEnabled || facebookEnabled) && (
             <div className="flex items-center gap-3 text-xs text-gray-500" aria-hidden="true">
               <div className="h-px flex-1 bg-gray-200" /><span>{t("ili")}</span><div className="h-px flex-1 bg-gray-200" />
             </div>
-          </>}
+          )}
           {signup && <label className="flex flex-col gap-1 text-sm font-medium" htmlFor="auth-name">
             {t("Ime")}
             <input id="auth-name" name="name" autoComplete="name" required maxLength={80} value={name} onChange={e => setName(e.target.value)} className={inputClass} />

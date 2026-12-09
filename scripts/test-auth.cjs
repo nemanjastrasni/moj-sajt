@@ -15,6 +15,7 @@ const { validateSignup, normalizeEmail, getPasswordError, MAX_AVATAR_BYTES } = r
 const { safeCallbackUrl, authErrorMessage, withAuthTimeout } = require("../lib/auth/navigation.ts")
 const { readLimitedJson } = require("../lib/auth/request.ts")
 const { getGoogleCredentials, verifiedGoogleEmail } = require("../lib/auth/google.ts")
+const { getFacebookCredentials } = require("../lib/auth/facebook.ts")
 
 let state
 const calls = []
@@ -29,7 +30,10 @@ const prisma = {
     async findFirst() { return state.otherAccount },
     async create(args) { calls.push(["createAccount", args]); return { id: "account", ...args.data } },
   },
-  async $transaction(callback) { return callback(prisma) },
+  async $transaction(callback, options) {
+    state.isolationLevel = options?.isolationLevel
+    return callback(prisma)
+  },
 }
 const originalLoad = Module._load
 Module._load = function(request, parent, isMain) {
@@ -39,12 +43,20 @@ Module._load = function(request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain)
 }
 let authOptions, signup, debugUsers, ban
+const facebookEnvKeys = ["FACEBOOK_CLIENT_ID", "FACEBOOK_CLIENT_SECRET"]
+const originalFacebookEnv = facebookEnvKeys.map(key => process.env[key])
 try {
+  process.env.FACEBOOK_CLIENT_ID = "123456789012345"
+  process.env.FACEBOOK_CLIENT_SECRET = "test-facebook-secret"
   authOptions = require("../lib/auth.ts").authOptions
   signup = require("../app/api/signup/route.ts").POST
   debugUsers = require("../app/api/debug/users/route.ts").GET
   ban = require("../app/api/admin/users/ban/route.ts").POST
 } finally {
+  facebookEnvKeys.forEach((key, index) => {
+    if (originalFacebookEnv[index] === undefined) delete process.env[key]
+    else process.env[key] = originalFacebookEnv[index]
+  })
   Module._load = originalLoad
 }
 const authorize = authOptions.providers.find(provider => provider.id === "credentials").options.authorize
@@ -52,6 +64,13 @@ const baseUser = { id: "user-1", email: "test@example.com", name: "Test", image:
 const baseSignup = { name: " Test ", email: " TEST@EXAMPLE.COM ", password: "valid-password" }
 const passwordHash = bcrypt.hashSync(baseSignup.password, 4)
 const googleAccount = { provider: "google", providerAccountId: "google-sub", type: "oauth" }
+const facebookAccount = { provider: "facebook", providerAccountId: "987654321012345", type: "oauth" }
+function facebookSignIn(profile = {}) {
+  return authOptions.callbacks.signIn({
+    account: facebookAccount,
+    profile: { id: facebookAccount.providerAccountId, ...profile },
+  })
+}
 function googleSignIn(profile = {}, account = googleAccount) {
   return authOptions.callbacks.signIn({
     user: { id: "google-sub", email: "test@gmail.com", name: "Test" }, account,
@@ -208,6 +227,54 @@ test("legacy migration does not silently trust non-Google mailbox authority", as
   state.user = { ...baseUser, password: null }
   assert.equal(await googleSignIn({ email: "test@example.com" }), false)
   assert.ok(!calls.some(([name]) => name === "createAccount"))
+})
+
+test("Facebook requires both credentials and requests only the app-scoped ID", () => {
+  assert.equal(getFacebookCredentials({
+    FACEBOOK_CLIENT_ID: "123456789012345",
+    FACEBOOK_CLIENT_SECRET: " ",
+  }), null)
+  const provider = authOptions.providers.find(provider => provider.id === "facebook")
+  assert.deepEqual(provider.options.authorization.params, { scope: "public_profile" })
+  assert.deepEqual(provider.options.userinfo.params, { fields: "id" })
+  assert.deepEqual(provider.options.checks, ["state"])
+  assert.deepEqual(provider.options.profile({ id: "123", email: baseUser.email }), {
+    id: "123", email: null, name: null, image: null,
+  })
+})
+
+test("Facebook refuses mismatched IDs and requires a local session for new links", async () => {
+  assert.equal(await facebookSignIn({ id: "987654321012346" }), false)
+  assert.equal(calls.length, 0)
+  assert.equal(await facebookSignIn({ email: baseUser.email }), "/login?error=FacebookLinkRequired")
+  assert.deepEqual(calls.map(([name]) => name), ["findAccount"])
+  assert.throws(() => authOptions.adapter.createUser({ email: null }), /FacebookLinkRequired/)
+  assert.throws(() => authOptions.adapter.linkAccount({
+    ...facebookAccount, userId: baseUser.id, access_token: "test-token",
+  }), /FacebookLinkRequired/)
+  assert.deepEqual(calls.map(([name]) => name), ["findAccount"])
+})
+
+test("Facebook signs in linked users by ID and rejects banned users", async () => {
+  state.linked = { user: baseUser }
+  assert.equal(await facebookSignIn(), true)
+  state.linked = { user: { ...baseUser, banned: true } }
+  assert.equal(await facebookSignIn(), false)
+  assert.deepEqual(calls.map(([name]) => name), ["findAccount", "findAccount"])
+})
+
+test("Facebook links only to the signed-in user without storing tokens", async () => {
+  state.session = { user: { id: baseUser.id } }
+  state.user = baseUser
+  state.otherAccount = { id: "other-facebook-identity" }
+  assert.equal(await facebookSignIn(), "/login?error=FacebookAlreadyLinked")
+  assert.ok(!calls.some(([name]) => name === "createAccount"))
+  state.otherAccount = null
+  assert.equal(await facebookSignIn({ email: "other@example.com", access_token: "test-token" }), true)
+  assert.equal(state.isolationLevel, "Serializable")
+  assert.deepEqual(calls.find(([name]) => name === "createAccount")[1], {
+    data: { ...facebookAccount, userId: baseUser.id },
+  })
 })
 
 test("JWT refreshes role and profile from DB and rejects bans and deleted users", async () => {

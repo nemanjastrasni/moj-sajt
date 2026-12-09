@@ -10,6 +10,7 @@ const sections = [
     paragraphs: [
       "Za nalog čuvamo identifikator, ime, email adresu, datum registracije i podatke potrebne za prijavu i bezbednost naloga. Lozinka se čuva kao heš, a ne kao čitljiv tekst. Ako izabereš Google prijavu, obrađujemo ime, email, profilnu sliku i podatke povezivanja koje Google prosledi za tu prijavu. Tvoju Google lozinku ne dobijamo.",
       "Profil može sadržati fotografiju ili avatar, biografiju, grad, državu, podatke o rođenju i nivo sviranja koje uneseš. Opcione podatke ne moraš unositi. Podaci naloga koriste se za prijavu, rad tvojih funkcija, podršku i zaštitu sajta.",
+      "Ako na profilu povežeš Facebook, identifikator koji Meta dodeljuje tvom nalogu za ovu aplikaciju čuvamo uz postojeći GitarAkordi nalog kako bi ga mogao koristiti za prijavu. Od Mete ne tražimo adresu e-pošte i ne čuvamo Facebook pristupne tokene.",
     ],
   },
   {

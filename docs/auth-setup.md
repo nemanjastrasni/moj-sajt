@@ -60,6 +60,15 @@ NextAuth tada povezuje nalog kroz vec potvrdjenu sesiju. Stari passwordless
 Google korisnici bez Account zapisa povezuju se pri uspesnoj Google prijavi
 samo za Gmail/Google Workspace adrese. Nije ukljucen allowDangerousEmailAccountLinking.
 
+## Facebook prijava
+
+1. U Meta for Developers otvoriti aplikaciju sa Facebook Login opcijom i dodati adresu povratka `https://www.gitarakordi.com/api/auth/callback/facebook` u **Valid OAuth Redirect URIs**.
+2. U Meta aplikaciji uneti javne stranice [Privatnost](https://www.gitarakordi.com/privatnost) i [Brisanje naloga](https://www.gitarakordi.com/brisanje-naloga). Proveriti dostupnost prijave za testni nalog pre ukljucivanja prijave za javnost.
+3. Na serveru postaviti `FACEBOOK_CLIENT_ID` i `FACEBOOK_CLIENT_SECRET`. Proveriti da je `NEXTAUTH_URL` na istom hostu kao adresa povratka. Prijava se prikazuje kada su oba Facebook podatka podesena.
+4. Prijaviti se na postojeci GitarAkordi nalog i u Profilu izabrati **Poveži Facebook nalog**. Odjaviti se i potvrditi da dugme **Nastavi preko Facebook naloga** vraca isti nalog i plejliste. Proveriti i da nepovezani Facebook nalog dobija poruku sa uputstvom za povezivanje.
+
+Povezivanje koristi postojecu tabelu `Account` i cuva identifikator Facebook naloga u okviru Meta aplikacije. Za proveru produkcione prijave potreban je pravi Meta testni nalog.
+
 ## Jos nije ukljuceno
 
 - Registracija lozinkom jos NE salje email i NE dokazuje vlasnistvo email adrese.
@@ -68,8 +77,6 @@ samo za Gmail/Google Workspace adrese. Nije ukljucen allowDangerousEmailAccountL
   vremenski ogranicene tokene. Tabela VerificationToken vec postoji.
 - Pre javnog rasta dodati deljeno ogranicavanje zahteva za prijavu/registraciju
   (ne lokalni Map, koji ne vazi kroz sve Vercel instance), uz metrike bez lozinki.
-- Facebook nije dodat: prvo dovrsiti Google i email potvrdu; zatim odvojeno
-  podesiti Meta aplikaciju, potrebne dozvole i provereno povezivanje identiteta.
 
 ## Bezbednosna napomena
 

@@ -4,8 +4,9 @@ import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { EngagementPreference } from "@/app/components/Engagement"
 import ProfileClient from "./ProfileClient"
-import GoogleAccountLink from "@/app/components/GoogleAccountLink"
+import SocialAccountLink from "@/app/components/SocialAccountLink"
 import { getGoogleCredentials } from "@/lib/auth/google"
+import { getFacebookCredentials } from "@/lib/auth/facebook"
 import Link from "next/link"
 import GuideText from "@/app/components/GuideText"
 
@@ -31,20 +32,25 @@ export default async function ProfilePage() {
     birthMonth: true,
     birthYear: true,
     skillLevel: true,
-    accounts: { where: { provider: "google" }, select: { id: true } },
+    accounts: { where: { provider: { in: ["google", "facebook"] } }, select: { provider: true } },
   },
 })
 if (!user) {
   return <div><UiText text="Korisnik nije pronađen" /></div>
 }
   const { accounts, ...profile } = user
+  const googleEnabled = getGoogleCredentials() !== null
+  const facebookEnabled = getFacebookCredentials() !== null
   const reportReplies = await prisma.songReport.findMany({
     where: { userId: user.id, reporterReply: { not: null } },
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
     select: { id: true, songTitle: true, artistName: true, description: true, reporterReply: true },
   })
   return <>
-    {getGoogleCredentials() && <div className="mx-auto max-w-xl px-10 pt-6"><GoogleAccountLink linked={accounts.length > 0} /></div>}
+    {(googleEnabled || facebookEnabled) && <div className="mx-auto max-w-xl px-10 pt-6">
+      {googleEnabled && <SocialAccountLink provider="google" linked={accounts.some(account => account.provider === "google")} />}
+      {facebookEnabled && <SocialAccountLink provider="facebook" linked={accounts.some(account => account.provider === "facebook")} />}
+    </div>}
     <ProfileClient user={profile} />
     {reportReplies.length > 0 && <section className="mx-auto max-w-xl px-6 pb-10" aria-labelledby="report-replies-title">
       <h2 id="report-replies-title" className="mb-3 text-xl font-bold"><GuideText text={{ sr: "Odgovori na prijave grešaka", en: "Replies to error reports" }} /></h2>

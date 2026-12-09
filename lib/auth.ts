@@ -1,22 +1,75 @@
 import CredentialsProvider from "next-auth/providers/credentials"
 import GoogleProvider, { type GoogleProfile } from "next-auth/providers/google"
-import type { NextAuthOptions } from "next-auth"
+import { getServerSession, type NextAuthOptions } from "next-auth"
+import type { AdapterAccount, AdapterUser } from "next-auth/adapters"
+import { Prisma } from "@prisma/client"
 import { PrismaAdapter } from "@next-auth/prisma-adapter"
 import bcrypt from "bcrypt"
 import { prisma } from "@/lib/prisma"
 import { getGoogleCredentials, verifiedGoogleEmail } from "@/lib/auth/google"
+import { facebookProfileId, facebookProvider, getFacebookCredentials } from "@/lib/auth/facebook"
 import { isValidEmail, normalizeEmail } from "@/lib/auth/validation"
 
 const googleCredentials = getGoogleCredentials()
+const facebookCredentials = getFacebookCredentials()
+const adapter = PrismaAdapter(prisma)
 const sessionUserSelect = {
   id: true, email: true, name: true, image: true, role: true, banned: true,
 } as const
 
+async function signInWithFacebook(providerAccountId: string, profile: unknown) {
+  if (!facebookProfileId(profile, providerAccountId)) return false
+
+  const provider = "facebook"
+  const where = { provider_providerAccountId: { provider, providerAccountId } }
+  const include = { user: { select: { id: true, banned: true } } } as const
+  try {
+    const linked = await prisma.account.findUnique({ where, include })
+    if (linked) return !linked.user.banned
+
+    const userId = (await getServerSession(authOptions))?.user?.id
+    if (!userId) return "/login?error=FacebookLinkRequired"
+
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await prisma.$transaction(async tx => {
+          const user = await tx.user.findUnique({ where: { id: userId }, select: { banned: true } })
+          if (!user || user.banned) return false
+
+          const existing = await tx.account.findUnique({ where, include })
+          if (existing) return existing.user.id === userId && !existing.user.banned
+          const another = await tx.account.findFirst({ where: { userId, provider }, select: { id: true } })
+          if (another) return "/login?error=FacebookAlreadyLinked"
+
+          // Link the authenticated account before NextAuth can attempt account creation.
+          await tx.account.create({ data: { userId, provider, providerAccountId, type: "oauth" } })
+          return true
+        }, { isolationLevel: "Serializable" })
+      } catch (error) {
+        if (attempt >= 2 || !(error instanceof Prisma.PrismaClientKnownRequestError) || !["P2002", "P2034"].includes(error.code)) throw error
+      }
+    }
+  } catch {
+    throw new Error("ServiceUnavailable")
+  }
+}
+
 export const authOptions: NextAuthOptions = {
   debug: false,
-  adapter: PrismaAdapter(prisma),
+  adapter: {
+    ...adapter,
+    createUser(user: Omit<AdapterUser, "id">) {
+      if (!user.email) throw new Error("FacebookLinkRequired")
+      return adapter.createUser!(user)
+    },
+    linkAccount(account: AdapterAccount) {
+      if (account.provider === "facebook") throw new Error("FacebookLinkRequired")
+      return adapter.linkAccount!(account)
+    },
+  },
   session: { strategy: "jwt" },
   providers: [
+    ...(facebookCredentials ? [facebookProvider(facebookCredentials)] : []),
     ...(googleCredentials ? [GoogleProvider({
       ...googleCredentials,
       profile(profile) {
@@ -46,6 +99,9 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async signIn({ account, profile }) {
       if (account?.provider === "credentials") return true
+      if (account?.provider === "facebook") {
+        return facebookCredentials ? signInWithFacebook(account.providerAccountId, profile) : false
+      }
       if (account?.provider !== "google" || !profile) return false
       const google = profile as GoogleProfile
       const email = verifiedGoogleEmail(profile, account.providerAccountId)
