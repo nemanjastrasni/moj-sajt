@@ -9,12 +9,12 @@ Nadzor radi na GitHub serveru i ne zahteva uključen vlasnikov računar. Ova faz
 3. Dnevni raspored je **04:23 UTC** (05:23 zimi / 06:23 leti po vremenu Beograda). GitHub može odložiti ili preskočiti zakazane poslove; raspored nije garancija neprekidnog nadzora. U javnim repozitorijumima raspored se automatski isključuje posle 60 dana bez aktivnosti. Admin → Nadzor označava kašnjenje duže od 36 sati kada je dostupan prethodni dnevni posao. Taj prikaz sam po sebi nije nezavisan alarm za prestanak rada GitHub Actions.
 4. Pregledati podešavanja obaveštenja za neuspele GitHub Actions poslove na svom GitHub nalogu. Ovaj workflow ne šalje mejlove, poruke niti automatski otvara issue. Upozorenja su u izveštaju i mogu postojati uz zeleno pokretanje; kritični nalazi obaraju posao.
 
-Podrazumevani sajt: `https://moj-sajt-rho.vercel.app`. Posle promene domena dodati repozitorijumsku Actions **variable** `MONITOR_SITE_URL` sa javnim HTTPS originom bez putanje i uskladiti canonical/robots/sitemap domen same aplikacije. Nadzor ne menja aplikacijski `SITE_URL`. Kod prenosa repozitorijuma uskladiti i `MONITOR_REPOSITORY` u `lib/monitoring/server.ts`.
+Podrazumevani sajt je `https://www.gitarakordi.com`. Posle promene domena uskladiti repozitorijumsku Actions promenljivu `MONITOR_SITE_URL` sa adresom sajta u canonical, robots.txt i sitemap podešavanjima. Kod prenosa repozitorijuma uskladiti i `MONITOR_REPOSITORY` u `lib/monitoring/server.ts`.
 
 ## Obuhvat
 
-- Dostupnost robots.txt, sitemap indeksa i svih očekivanih delova sitemapa; jedinstvene javne adrese i zabrana privatnih/stranih adresa u sitemapu.
-- Sedam osnovnih stranica, do 12 pesama i dve biografije po danu, sa rotirajućim uzorkom: HTTP status, canonical, naslov, opis, H1, noindex, JSON-LD i očekivane osnovne šeme.
+- Dostupnost robots.txt, sitemap indeksa i svih očekivanih delova sitemapa. Za sve prijavljene adrese proveravaju se duplikati, javna putanja, domen i pravila za Googlebot iz učitanog robots.txt. Provera pravila radi bez otvaranja svake stranice.
+- Osnovne javne stranice, do 12 pesama i dve biografije u dnevnom uzorku. Proveravaju se HTTP status, canonical, naslov, opis, H1, noindex i JSON-LD. Kada URL iz uzorka postoji u sitemapu, preusmeravanje ili noindex prijavljuju se kao neusaglašenost sa sitemapom.
 - Dva anonimna GET zahteva admin API-ju moraju dobiti 401 ili 403. Ne proverava se ceo sistem dozvola niti se koristi admin sesija.
 - Ne proverava Google Search Console, stvarno Google indeksiranje, sve pesme, prikaz u mobilnom pregledaču, vraćanje backup-a niti stanje privatne baze.
 

@@ -56,6 +56,14 @@ test('the public listening catalog belongs in the sitemap without authorizing pr
   assert.ok(fixture.calls.includes('/public-listening-playlists'))
   assert.equal(fixture.calls.some(path => path.startsWith('/listening-playlist')), false)
 })
+test('advertising is a public sitemap page and approval does not extend to nested routes', async () => {
+  assert.equal(publicPath(origin + '/oglasavanje', origin), '/oglasavanje')
+  for (const path of ['/oglasavanje/private', '/oglasavanje?ref=private', '/admin/ads']) assert.equal(publicPath(origin + path, origin), null)
+  const fixture = siteFixture({ '/sitemaps/pages.xml': map(['/', '/oglasavanje', '/en', '/en/guitar-chords']) })
+  const result = await inspectSite({ origin, fetcher: fixture.fetcher, now })
+  assert.equal(result.status, 'healthy')
+  for (const path of ['/oglasavanje', '/en', '/en/guitar-chords']) assert.ok(fixture.calls.includes(path))
+})
 test('public guides and install instructions are allowed and checked without allowing private paths or query context', async () => {
   const paths = ['/vodici', '/vodici/kako-se-citaju-akordi-za-gitaru', '/vodici/plejliste-za-gitaru-i-pdf-pesmarica', '/aplikacija']
   for (const path of paths) assert.equal(publicPath(origin + path, origin), path)
@@ -79,6 +87,42 @@ test('robots allow/disallow rules use specificity rather than treating Allow sla
   assert.equal(robotsAllows(source, '/pesme/domace/bend'), true)
   assert.equal(robotsAllows('User-agent: *\nDisallow: /', '/'), false)
   assert.equal(robotsAllows('User-agent: *\nDisallow: /*?*', '/pesme?q=x'), false)
+  const google = 'User-agent: *\nDisallow: /\nUser-agent: Googlebot\nDisallow: /pesme/strane/\nUser-agent: googlebot\nAllow: /pesme/strane/bend$'
+  assert.equal(robotsAllows(google, '/'), true)
+  assert.equal(robotsAllows(google, '/pesme/strane/bend'), true)
+  assert.equal(robotsAllows(google, '/pesme/strane/bend/pesma'), false)
+})
+test('every sitemap URL is checked against Googlebot rules without opening blocked pages', async () => {
+  const blocked = Array.from({ length: 12 }, (_, i) => '/pesme/strane/bend/blokirano-' + i)
+  const fixture = siteFixture({
+    '/robots.txt': `User-agent: *\nAllow: /\nUser-agent: Googlebot\nDisallow: /pesme/strane/bend/\nSitemap: ${origin}/sitemap.xml`,
+    '/sitemaps/songs-0.xml': map([song, ...blocked]),
+  })
+  const result = await inspectSite({ origin, fetcher: fixture.fetcher, now, sampleSize: 0 })
+  const findings = result.checks.filter(check => check.code === 'robots_blocks_sitemap')
+  assert.equal(result.status, 'critical')
+  assert.deepEqual(findings.slice(0, 10).map(check => check.path), blocked.slice(0, 10))
+  assert.equal(findings.find(check => check.path === '/sitemap.xml').observedCount, 12)
+  assert.ok(blocked.every(path => !fixture.calls.includes(path)))
+  const { createPublishedReport } = require('./lib/site-monitor-report.cjs')
+  const published = createPublishedReport(result, { runId: '43', attempt: 1 })
+  assert.equal(published.checks.find(check => check.path === '/sitemap.xml').observedCount, 12)
+})
+test('submitted redirects and Google noindex rules have distinct findings with no redirected or external requests', async () => {
+  const fixture = siteFixture({
+    [song]: new Response(null, { status: 308, headers: { Location: 'https://other.example/pesma' } }),
+    [bio]: new Response(html(bio), { headers: { 'X-Robots-Tag': 'bingbot: index, googlebot: NOINDEX' } }),
+    '/kontakt': new Response(html('/kontakt'), { headers: { 'X-Robots-Tag': 'bingbot: nofollow, noindex' } }),
+    '/aplikacija': html('/aplikacija') + '<meta name="ROBOTS" content="none">',
+  })
+  const result = await inspectSite({ origin, fetcher: fixture.fetcher, now })
+  assert.equal(result.status, 'warning')
+  assert.deepEqual(result.checks.map(({ code, path }) => [code, path]).sort(), [
+    ['public_noindex', '/aplikacija'], ['sitemap_noindex', bio], ['sitemap_redirect', song],
+  ])
+  assert.equal(result.checks.find(check => check.code === 'sitemap_redirect').httpStatus, 308)
+  const { createPublishedReport } = require('./lib/site-monitor-report.cjs')
+  assert.doesNotMatch(JSON.stringify(createPublishedReport(result, { runId: '44', attempt: 1 })), /other\.example/)
 })
 test('public checks scan every sitemap partition and render a bounded sample without any write method', async () => {
   const fixture = siteFixture(), result = await inspectSite({ origin, fetcher: fixture.fetcher, now })

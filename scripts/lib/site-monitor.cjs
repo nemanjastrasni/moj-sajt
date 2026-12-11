@@ -7,8 +7,9 @@ const MAX_BODY = 4 * 1024 * 1024
 const PRIVATE_PATH = /^\/(?:admin|api|profile|favorite|login|signin|signup|predlozi-pesmu|moji-predlozi|listening-playlist)(?:\/|$)/
 const PUBLIC_PATH = /^\/(?:pesme|biografija|akordi|plejliste|top-50|vodici|o-nama|kontakt|foto-izvori|wiki-izvori|prijava-povrede)(?:\/|$)/
 const ENGLISH_PATH = /^\/en(?:\/(?:about|guitar-chords|guitar-tuner|guides(?:\/[a-z0-9-]+)?|biography\/[a-z0-9-]+))?$/
-const STANDALONE_PATHS = new Set(['/', '/aplikacija', '/public-listening-playlists', '/stimer'])
+const STANDALONE_PATHS = new Set(['/', '/aplikacija', '/public-listening-playlists', '/stimer', '/oglasavanje'])
 const CATALOG_SLUGS = new Set(['veoma-lako', 'lako', 'srednje', 'tesko', 'veoma-tesko', '4-akorda', 'beginner', 'acoustic', 'domace', 'strane', 'narodne'])
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 
 function originUrl(value) {
   const url = new URL(value)
@@ -26,28 +27,44 @@ function publicPath(value, origin) {
     return url.pathname
   } catch { return null }
 }
-function robotsAllows(source, path) {
+function compileRobots(source) {
   let agents = [], rules = [], hasRules = false
-  const selected = []
+  const groups = []
   for (const raw of source.split(/\r?\n/)) {
     const line = raw.replace(/#.*$/, '').trim(), match = /^(user-agent|allow|disallow):\s*(.*)$/i.exec(line)
     if (!match) continue
     const key = match[1].toLowerCase(), value = match[2].trim()
     if (key === 'user-agent') {
-      if (hasRules) { if (agents.includes('*')) selected.push(...rules); agents = []; rules = []; hasRules = false }
+      if (hasRules) { groups.push({ agents, rules }); agents = []; rules = []; hasRules = false }
       agents.push(value.toLowerCase())
     } else { hasRules = true; if (value) rules.push({ allow: key === 'allow', value }) }
   }
-  if (agents.includes('*')) selected.push(...rules)
-  let best = { score: -1, allow: true }
-  for (const rule of selected) {
+  groups.push({ agents, rules })
+  const agent = groups.some(group => group.agents.includes('googlebot')) ? 'googlebot' : '*'
+  const selected = groups.filter(group => group.agents.includes(agent)).flatMap(group => group.rules)
+  const compiled = selected.map(rule => {
     const end = rule.value.endsWith('$'), pattern = rule.value.replace(/\$$/, '').split('*').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')
-    if (new RegExp('^' + pattern + (end ? '$' : '')).test(path)) {
-      const score = rule.value.replace(/[*$]/g, '').length
-      if (score > best.score || score === best.score && rule.allow) best = { score, allow: rule.allow }
-    }
+    return { pattern: new RegExp('^' + pattern + (end ? '$' : '')), score: rule.value.replace(/[*$]/g, '').length, allow: rule.allow }
+  }).sort((a, b) => b.score - a.score || Number(b.allow) - Number(a.allow))
+  return path => compiled.find(rule => rule.pattern.test(path))?.allow ?? true
+}
+function robotsAllows(source, path) {
+  return compileRobots(source)(path)
+}
+
+const noIndexDirective = /(?:^|[\s,])(?:noindex|none)(?:[\s,]|$)/i
+const robotsOptions = new Set(['max-snippet', 'max-image-preview', 'max-video-preview', 'unavailable_after'])
+function hasGoogleNoindex($, header) {
+  const directives = $('meta[name="robots" i], meta[name="googlebot" i]').map((_, node) => $(node).attr('content') ?? '').get()
+  if (directives.some(content => noIndexDirective.test(content))) return true
+  let agent = ''
+  for (const value of (header ?? '').toLowerCase().split(',')) {
+    const scoped = /^\s*([a-z][a-z\d_-]*):\s*(.*)$/.exec(value)
+    if (scoped && robotsOptions.has(scoped[1])) continue
+    if (scoped) agent = scoped[1]
+    if ((!agent || agent === 'googlebot') && noIndexDirective.test(scoped ? scoped[2] : value)) return true
   }
-  return best.allow
+  return false
 }
 async function fetchText(url, { fetcher = fetch, timeoutMs = 12000, maxBytes = MAX_BODY, retries = 1 } = {}) {
   for (let attempt = 0; ; attempt++) {
@@ -123,17 +140,28 @@ async function inspectSite({ origin: input, now = new Date(), fetcher = fetch, s
       }
     }
     report.coverage.sitemapUrls = paths.size
+    const googlebotAllows = robots.status === 200 ? compileRobots(robots.text) : () => true
+    const blockedSitemap = new Set([...paths].filter(path => !googlebotAllows(path)))
+    for (const path of [...blockedSitemap].slice(0, 10)) {
+      add('critical', 'robots_blocks_sitemap', path, 'Googlebot je blokiran za adresu navedenu u sitemapu.')
+    }
+    if (blockedSitemap.size > 10) add('critical', 'robots_blocks_sitemap', '/sitemap.xml', 'Googlebot je blokiran za više od deset adresa iz sitemapa.', { observedCount: blockedSitemap.size })
     const songs = [...paths].filter(path => /^\/pesme\/[^/]+\/[^/]+\/[^/]+$/.test(path) && !/\/(?:slovo|info)(?:\/|$)/.test(path))
     const bios = [...paths].filter(path => /^\/biografija\/[^/]+\/[^/]+$/.test(path))
     report.coverage.songUrls = songs.length
     if (!songs.length) add('critical', 'song_sitemap_empty', '/sitemap.xml', 'Sitemap ne sadrži nijednu adresu pesme.')
     const day = now.toISOString().slice(0, 10)
     const guides = [...paths].filter(path => /^\/vodici\/[^/]+$/.test(path))
-    const tuners = ['/stimer', '/en/guitar-tuner'].filter(path => paths.has(path))
-    const selected = [...new Set(['/', '/pesme', '/biografija', '/akordi', '/akordi/C%23', '/plejliste', '/plejliste/beginner', '/plejliste/4-akorda', '/plejliste/acoustic', '/vodici', '/aplikacija', '/public-listening-playlists', '/kontakt', ...tuners, ...samples(songs, Math.min(20, sampleSize), day), ...samples(bios, 2, day), ...samples(guides, 1, day)])]
+    const extraPages = ['/stimer', '/en/guitar-tuner', '/oglasavanje', '/en', '/en/guitar-chords'].filter(path => paths.has(path))
+    const selected = [...new Set(['/', '/pesme', '/biografija', '/akordi', '/akordi/C%23', '/plejliste', '/plejliste/beginner', '/plejliste/4-akorda', '/plejliste/acoustic', '/vodici', '/aplikacija', '/public-listening-playlists', '/kontakt', ...extraPages, ...samples(songs, Math.min(20, sampleSize), day), ...samples(bios, 2, day), ...samples(guides, 1, day)])]
     for (const path of selected) {
-      if (robots.status === 200 && !robotsAllows(robots.text, path)) { add('critical', 'robots_blocks_public', path, 'Robots blokira javnu stranicu.'); continue }
+      if (blockedSitemap.has(path)) continue
+      if (!googlebotAllows(path)) { add('critical', 'robots_blocks_public', path, 'Robots pravila blokiraju pristup Googlebotu.'); continue }
       const result = await request(path); report.coverage.pagesChecked++
+      if (paths.has(path) && REDIRECT_STATUSES.has(result.status)) {
+        add('warning', 'sitemap_redirect', path, 'Adresa iz sitemapa vraća preusmeravanje.', { httpStatus: result.status })
+        continue
+      }
       if (result.status !== 200) { add('critical', 'page_http', path, 'Javna stranica ne vraća HTTP 200.', {httpStatus:result.status}); continue }
       const $ = load(result.text), canonicals = $('link[rel="canonical"]'), raw = canonicals.attr('href')
       let canonical; try { canonical = new URL(raw).href } catch { /* no canonical */ }
@@ -142,8 +170,10 @@ async function inspectSite({ origin: input, now = new Date(), fetcher = fetch, s
       if (!$('meta[name="description"]').attr('content')?.trim()) add('warning', 'description', path, 'Nedostaje opis stranice.')
       if ($('h1').length !== 1) add('warning', 'heading', path, 'Stranica nema tačno jedan glavni naslov.', {observedCount:$('h1').length})
       if (path === '/' && $('.responsive-header[data-home="false"]').length) add('warning', 'home_navigation', path, 'Serversko zaglavlje početne označeno je kao unutrašnja stranica. Proveriti hidrataciju posle obnavljanja keša.')
-      const robotsMeta = [$('meta[name="robots"]').attr('content'), $('meta[name="googlebot"]').attr('content'), result.headers.get('x-robots-tag')].join(',')
-      if (/(?:^|[\s,])(?:noindex|none)(?:[\s,]|$)/i.test(robotsMeta) && !/\/slovo\//.test(path)) add('warning', 'public_noindex', path, 'Javna stranica je označena da se ne indeksira; proveriti da li je to namerno.')
+      if (hasGoogleNoindex($, result.headers.get('x-robots-tag'))) {
+        if (paths.has(path)) add('warning', 'sitemap_noindex', path, 'Adresa iz sitemapa ima noindex oznaku za Google.')
+        else if (!/\/slovo\//.test(path)) add('warning', 'public_noindex', path, 'Javna stranica izvan sitemapa ima noindex oznaku. Proveriti namenu stranice.')
+      }
       const types = []
       $('script[type="application/ld+json"]').each((_, node) => { try { types.push(...schemaTypes(JSON.parse($(node).text()))) } catch { add('warning', 'structured_json', path, 'Strukturirani podaci nisu ispravan JSON.') } })
       if (path === '/' && !types.includes('WebSite')) add('warning', 'website_schema', path, 'Početna nema WebSite podatke.')
