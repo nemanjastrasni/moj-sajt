@@ -12,6 +12,7 @@ import { notFound } from "next/navigation"
 import { artistCatalogLetters } from "@/lib/artists/catalogLetters"
 import Breadcrumbs from "@/app/components/Breadcrumbs"
 import { getCategoryLabel } from "@/lib/categories"
+import { guitarPracticeSongs } from "@/lib/guitarPracticeSongs"
 
 export const revalidate = 300
 
@@ -40,6 +41,7 @@ export default async function CategoryPage(
   const artists = await readArtistCards(category)
 
   const letters = artistCatalogLetters(artists)
+  const practice = guitarPracticeSongs.filter(song => song.path.startsWith(routePath("pesme", category) + "/"))
 
   return (
     <div className={styles.page}>
@@ -62,6 +64,16 @@ export default async function CategoryPage(
         ))}
       </nav>
       <ArtistMosaic artists={artists} category={category} />
+
+      {practice.length > 0 && <section className={guide.guide} aria-labelledby="katalog-vezbanje">
+        <h2 id="katalog-vezbanje"><GuideText text={{ sr: "Predlozi za vežbanje po pesmama", en: "Songs to practise with" }} /></h2>
+        <ul className={guide.practiceSongs}>
+          {practice.map(song => <li key={song.path}>
+            <h3><Link href={song.path} prefetch={false} translate="no">{song.title} – {song.artist}</Link></h3>
+            <p><GuideText text={song.exercise} /></p>
+          </li>)}
+        </ul>
+      </section>}
 
       <div className={guide.guide}>
         <nav className={guide.links} aria-label="Pesme i vežbanje">

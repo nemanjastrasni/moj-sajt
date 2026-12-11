@@ -22,11 +22,14 @@ export const sitemapStaticPaths = ["/", "/aplikacija", "/pesme", "/biografija", 
 // Record substantive content edits here. Both chord landing pages share the practice examples.
 const staticPageLastModified = new Map<string, string>([
   [publicUrl("/oglasavanje"), "2026-12-11"],
+  [publicUrl("/kontakt"), "2026-12-11"],
+  [publicUrl("/plejliste/beginner"), "2026-12-11"],
   [publicUrl("/akordi"), "2026-12-08"],
   [publicUrl("/en/guitar-chords"), "2026-12-08"],
-  ...PUBLIC_CATEGORIES.flatMap(category => ["pesme", "biografija"].map(section =>
-    [publicUrl(routePath(section, category)), "2026-12-08"] as const
-  )),
+  ...PUBLIC_CATEGORIES.flatMap(category => [
+    [publicUrl(routePath("pesme", category)), "2026-12-11"] as const,
+    [publicUrl(routePath("biografija", category)), "2026-12-08"] as const,
+  ]),
   ...[
     "/vodici/kako-se-citaju-akordi-za-gitaru",
     "/vodici/vezbanje-promene-akorda",

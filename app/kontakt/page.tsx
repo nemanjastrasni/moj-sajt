@@ -2,9 +2,14 @@ import { publicPageMetadata } from "@/lib/seo/metadata"
 import Link from "next/link"
 import { ArrowRight, Mail } from "lucide-react"
 import UiText from "@/app/components/UiText"
+import GuideText from "@/app/components/GuideText"
 import { CONTACT_MAILTO, PUBLIC_CONTACT_EMAIL, PUBLIC_OPERATOR_NAME } from "@/lib/site-contact"
 
-export const metadata = publicPageMetadata("Kontakt", "Kontakt sa urednikom sajta GitarAkordi: pitanja, ispravke sadržaja i zahtevi u vezi sa nalogom.", "/kontakt")
+export const metadata = publicPageMetadata(
+  "Kontakt, podrška i ispravke",
+  "Kontakt sa urednikom sajta GitarAkordi za pitanja, ispravke sadržaja, zahteve u vezi sa nalogom i poslovnu saradnju.",
+  "/kontakt",
+)
 
 export default function KontaktPage() {
   return (
@@ -23,6 +28,11 @@ export default function KontaktPage() {
         <Link href="/privatnost" className="underline">Politika privatnosti</Link>
         <Link href="/brisanje-naloga" className="underline">Zahtev za brisanje naloga i podataka</Link>
       </p>
+      <div className="mt-8 border-t border-gray-700 pt-6">
+        <h2 className="mb-3 text-lg font-semibold"><GuideText text={{ sr: "Poslovna saradnja", en: "Business partnerships" }} /></h2>
+        <p><GuideText text={{ sr: "Prodavnice muzičke opreme, škole gitare i drugi partneri mogu nam poslati predlog saradnje.", en: "Music equipment shops, guitar schools and other partners can send us a partnership proposal." }} /></p>
+        <Link href="/oglasavanje" prefetch={false} className="mt-3 inline-block text-blue-500 underline"><UiText text="Oglašavanje i saradnja" /></Link>
+      </div>
       <div className="mt-8 border-t border-gray-700 pt-6">
         <h2 className="mb-3 text-lg font-semibold"><UiText text="Sporan sadržaj" /></h2>
         <p><UiText text="Za prijavu povrede autorskih prava ili privatnosti navedi tačan link i opis problema." /></p>

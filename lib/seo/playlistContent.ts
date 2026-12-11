@@ -3,7 +3,7 @@ type PlaylistContent = { title: string; description: string; heading: Text; intr
 
 const content: Record<string, PlaylistContent> = {
   beginner: {
-    title: "Lake pesme za gitaru za početnike – Akordi i tekstovi",
+    title: "Lake pesme za gitaru – Akordi za početnike",
     description: "Izbor lakih pesama za gitaru sa akordima i tekstovima. Pregledaj zapise ocenjene kao veoma laki ili laki i izaberi pesmu za vežbanje.",
     heading: { sr: "Lake pesme za gitaru za početnike", en: "Easy guitar songs for beginners" },
     intro: { sr: "Izbor zapisa ocenjenih kao veoma laki ili laki prema akordima. Otvori pesmu, proveri hvatove i vežbaj promene polako; ritam i tempo mogu biti zahtevniji od samih akorda.", en: "Charts rated very easy or easy based on their chords. Open a song, check its shapes and practise changes slowly; rhythm and tempo may be harder than the chords themselves." },

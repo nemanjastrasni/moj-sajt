@@ -26,6 +26,15 @@ export default function PlaylistCatalog({ slug, listing, category }: { slug: str
         {cat ? <CategoryLabel value={cat} /> : <UiText text="Sve kategorije" />}
       </Link>)}
     </nav>
+    {slug === "beginner" && current === 1 && !selectedCategory && (
+      <p className={styles.notice}>
+        <GuideText text={{
+          sr: "Za prvu vežbu izaberi pesmu čije hvatove možeš odsvirati pojedinačno. Izdvoji dva akorda iz strofe i menjaj ih polako, pa ih odsviraj u pesmi.",
+          en: "Choose a song whose chord shapes you can play individually. Pick two chords from a verse, practise switching slowly, then play them in the song.",
+        }} />{" "}
+        <Link href="/akordi#tabela-akorda" prefetch={false} className="underline underline-offset-2"><GuideText text={{ sr: "Proveri osnovne hvatove", en: "Check the basic chord shapes" }} /></Link>.
+      </p>
+    )}
     <p className={styles.notice}><UiText text="Pronadjeno {count} pesama." values={{ count: total }} /></p>
     {!songs.length && <p><UiText text="Nema pesama u ovom izboru." /></p>}
     {songs.map(song => <div key={song.id} className={styles.row}>

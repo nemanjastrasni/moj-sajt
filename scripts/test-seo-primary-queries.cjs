@@ -185,3 +185,12 @@ test('song descriptions advertise guitar chords only when present in the visible
  assert.doesNotMatch(content.songMetadataText({...song,lyrics:'Samo običan tekst.'}).description,/akordi za gitaru/i)
  assert.equal(content.songMetadataText(song,true).index,false)
 })
+test('an explicitly marked tab is described as tablature only when the visible chart contains tab rows',()=>{
+ const song={title:'Probna pesma (Tab)',artist:{name:'Probni bend'},lyrics:'Am\nProbni stih\ne|---0---2---3---|\nB|---1---3---0---|'}
+ const tab=content.songMetadataText(song)
+ assert.equal(tab.title,'Probna pesma – Probni bend: tabulatura')
+ assert.match(tab.description,/Gitarska tabulatura.*sa akordima/)
+ assert.equal(tab.index,true)
+ assert.doesNotMatch(content.songMetadataText({...song,lyrics:'Am Dm\nOvo je zapis bez tabova.'}).title,/tabulatura/)
+ assert.equal(content.songMetadataText(song,true).index,false)
+})

@@ -1,6 +1,7 @@
 import { songContentKind } from "../adminStats/model"
 import { biographyText } from "../biographies/catalog"
 import { normalizeDiscography } from "../discography"
+import { isTabLine } from "../chords/songSheet"
 
 export function songMetadataText(song: { title: string; lyrics: string | null; artist: { name: string } }, incomplete = false) {
   // SongClient renders lyrics. A legacy chords field that is not displayed must
@@ -8,6 +9,15 @@ export function songMetadataText(song: { title: string; lyrics: string | null; a
   const kind = songContentKind({ lyrics: song.lyrics, chords: null })
   const name = `${song.title} – ${song.artist.name}`
   if (incomplete) return { title: `${name}: nepotpun zapis`, description: `Dostupan je nepotpun zapis pesme ${name}.`, index: false }
+  const tabSuffix = song.title.match(/\s+\((?:tab|tabulatura)\)$/iu)
+  if (tabSuffix && song.lyrics?.split(/\r\n?|\n/).some(isTabLine)) {
+    const tabName = `${song.title.slice(0, tabSuffix.index)} – ${song.artist.name}`
+    return {
+      title: `${tabName}: tabulatura`,
+      description: `Gitarska tabulatura pesme ${tabName}${kind === "withChords" ? " sa akordima" : ""}. Prilagodi prikaz tabulature ekranu ili pogledaj izvorne redove.`,
+      index: true,
+    }
+  }
   if (kind === "withChords") return { title: `${name}: akordi i tekst`, description: `Akordi za gitaru i tekst pesme ${name}. Pogledaj hvatove i prilagodi tonalitet za sviranje.`, index: true }
   if (kind === "notationOnly") return { title: `${name}: zapis za sviranje`, description: `Zapis pesme ${name}. Pregledaj dostupnu tabulaturu ili instrumentalne oznake i koristi prikaz za sviranje.`, index: true }
   if (kind === "textOnly") return { title: `${name}: tekst pesme`, description: `Tekst pesme ${name}. Pročitaj tekst i dodaj pesmu u svoj repertoar.`, index: true }

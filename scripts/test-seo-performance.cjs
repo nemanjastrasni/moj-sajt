@@ -300,18 +300,20 @@ test('only verified static content changes receive dates in the sitemap', async 
   const dated = [...xml.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)]
   const paths = dated.map(([, url]) => new URL(url).pathname)
   const roots = require('../lib/seo/catalog.ts').CHORD_ROOTS
-  const datedCategories = ['domace', 'narodne', 'strane'].flatMap(category => [
-    '/pesme/' + category, '/biografija/' + category,
-  ])
+  const categories = ['domace', 'narodne', 'strane']
+  const updated = ['/oglasavanje', '/kontakt', '/plejliste/beginner', ...categories.map(category => '/pesme/' + category)]
+  const datedBiographies = categories.map(category => '/biografija/' + category)
   assert.deepEqual(paths.sort(), [
-    ...datedCategories, '/akordi', '/en/guitar-chords', '/vodici/kako-se-citaju-akordi-za-gitaru',
+    ...updated, ...datedBiographies, '/akordi', '/en/guitar-chords', '/vodici/kako-se-citaju-akordi-za-gitaru',
     '/vodici/vezbanje-promene-akorda', '/en/guides/reading-guitar-chord-diagrams',
     '/en/guides/practising-chord-changes', ...roots.map(root => '/akordi/' + encodeURIComponent(root)),
   ].sort())
   for (const [, url, date] of dated) {
     const path = new URL(url).pathname
     const hasNewChordTable = roots.some(root => path === '/akordi/' + encodeURIComponent(root))
-    assert.equal(date, hasNewChordTable || ['/akordi', '/en/guitar-chords', ...datedCategories].includes(path) ? '2026-12-08' : '2026-12-06', path)
+    const expected = updated.includes(path) ? '2026-12-11'
+      : hasNewChordTable || ['/akordi', '/en/guitar-chords', ...datedBiographies].includes(path) ? '2026-12-08' : '2026-12-06'
+    assert.equal(date, expected, path)
   }
   for (const alias of ['Bb', 'Db', 'Eb', 'Gb', 'Ab', 'H']) assert.doesNotMatch(xml, new RegExp(`/akordi/${alias}<\\/loc>`))
   assert.equal(calls.length, 0)
