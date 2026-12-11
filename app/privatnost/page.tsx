@@ -30,6 +30,12 @@ const sections = [
     ],
   },
   {
+    title: "Statistika pretrage",
+    paragraphs: [
+      "Kada je statistika pretrage uključena, zbirno brojimo potvrđene pretrage i koliko ih je bilo bez rezultata, po danima. U ovaj izveštaj ne upisujemo ukucani tekst, podatke naloga, kolačiće ni IP adresu. Za sprečavanje dvostrukog brojanja koristimo nasumičnu oznaku pojedinačne potvrde. Te se oznake brišu nakon najmanje 24 sata pri sledećem čišćenju, a zbirni pregled zadržava do 90 kalendarskih dana.",
+    ],
+  },
+  {
     title: "Promocije partnera",
     paragraphs: [
       "Kada su prikazane promocije partnera, merimo zbir prikaza i klikova po reklami, poziciji i danu. Reklamna statistika ne koristi kolačiće i ne sadrži korisnički ID, IP adresu ili istoriju pregledanja. Slike se učitavaju sa skladišta sajta, a spoljni sajt partnera se otvara kada klikneš na ponudu.",
@@ -62,7 +68,7 @@ const sections = [
 export default function PrivacyPage() {
   return <article className="mx-auto max-w-3xl py-8 leading-relaxed" lang="sr-Latn">
     <h1 className="mb-3 text-2xl font-bold">Politika privatnosti — GitarAkordi</h1>
-    <p className="text-sm text-gray-400">Poslednja izmena: 19. novembar 2026.</p>
+    <p className="text-sm text-gray-400">Poslednja izmena: 11. decembar 2026.</p>
     <p className="mt-4">Ovo obaveštenje važi za sajt GitarAkordi i njegovu aplikaciju za telefon, uključujući offline funkcije. Sajt vodi {PUBLIC_OPERATOR_NAME}, fizičko lice iz Srbije.</p>
     <p className="mt-3">Kontakt za privatnost: <a href={CONTACT_MAILTO} className="break-all underline">{PUBLIC_CONTACT_EMAIL}</a>.</p>
     <Link href="/brisanje-naloga" className="ui-button mt-5">Zatraži brisanje naloga i podataka</Link>

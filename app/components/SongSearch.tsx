@@ -7,11 +7,11 @@ import { useRouter } from "next/navigation"
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import { getCategoryLabel } from "@/lib/categories"
 import { cleanSearchQuery, prepareSongQuery, SEARCH_MAX_LENGTH, songSearchHref, type SongSearchResult } from "@/lib/songSearch"
-import { loadSongSearch, type SongSearchLoader } from "@/lib/songSearchClient"
+import { confirmSongSearch, loadSongSearch, type SongSearchLoader } from "@/lib/songSearchClient"
 import { requestTitle, songRequestHref } from "@/lib/submissions/searchRequest"
 import { useI18n } from "./UiText"
 
-type Snapshot = { query: string; status: "idle" | "ready" | "error"; results: SongSearchResult[]; error?: string }
+type Snapshot = { query: string; status: "idle" | "ready" | "error"; results: SongSearchResult[]; receipt?: string | null; error?: string }
 
 export default function SongSearch({ loadResults = loadSongSearch, inlinePopup = false, onNavigate, compact = false, mobileCollapsible = false, onActiveChange }: { loadResults?: SongSearchLoader; inlinePopup?: boolean; onNavigate?: () => void; compact?: boolean; mobileCollapsible?: boolean; onActiveChange?: (active: boolean) => void }) {
   const { t, locale } = useI18n()
@@ -22,6 +22,7 @@ export default function SongSearch({ loadResults = loadSongSearch, inlinePopup =
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLUListElement>(null)
   const requestLink = useRef<HTMLAnchorElement>(null)
+  const submittedSearch = useRef<string | null>(null)
   const [query, setQuery] = useState("")
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
@@ -48,15 +49,26 @@ export default function SongSearch({ loadResults = loadSongSearch, inlinePopup =
     const controller = new AbortController()
     const timer = window.setTimeout(async () => {
       try {
-        const found = await loadResults(search.query, controller.signal)
-        if (!controller.signal.aborted) setSnapshot({ query: requestKey, status: "ready", results: found })
+        let receipt: string | null = null
+        const found = await loadResults(search.query, controller.signal, value => { receipt = value })
+        if (!controller.signal.aborted) {
+          setSnapshot({ query: requestKey, status: "ready", results: found, receipt })
+          if (submittedSearch.current === requestKey) {
+            submittedSearch.current = null
+            confirmSongSearch(receipt)
+          }
+        }
       } catch (error) {
         if (!controller.signal.aborted) {
           setSnapshot({ query: requestKey, status: "error", results: [], error: error instanceof Error ? error.message : "Pretraga nije uspela. Pokusaj ponovo." })
         }
       }
     }, 250)
-    return () => { window.clearTimeout(timer); controller.abort() }
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+      if (submittedSearch.current === requestKey) submittedSearch.current = null
+    }
   }, [open, prepared.search, requestKey, loadResults])
 
   useEffect(() => {
@@ -137,6 +149,8 @@ export default function SongSearch({ loadResults = loadSongSearch, inlinePopup =
     }
     if (event.key === "Enter") {
       event.preventDefault()
+      if (current && snapshot.status === "ready") confirmSongSearch(snapshot.receipt)
+      else if (prepared.search && !current) submittedSearch.current = requestKey
       if (expanded && results.length) {
         setOpen(false)
         onActiveChange?.(false); if (mobileCollapsible) input.current?.blur(); onNavigate?.()
@@ -178,6 +192,7 @@ export default function SongSearch({ loadResults = loadSongSearch, inlinePopup =
               input.current?.focus()
             }
           }}
+          onClick={() => confirmSongSearch(snapshot.receipt)}
           onNavigate={() => { setOpen(false); onActiveChange?.(false); onNavigate?.() }}>
           {t("Predloži ovu pesmu")}
         </Link>}
@@ -185,7 +200,7 @@ export default function SongSearch({ loadResults = loadSongSearch, inlinePopup =
       <ul ref={list} id={`${id}-results`} role="listbox" aria-label={t("Pronadjene pesme")} aria-busy={loading} style={{ maxHeight: popup.maxHeight }} className="overflow-y-auto overscroll-contain">
         {results.map((song, index) => <li key={song.id} role="presentation">
           <Link href={songSearchHref(song)} prefetch={false} id={`${id}-result-${index}`} role="option" aria-selected={active === index} tabIndex={-1}
-            onMouseEnter={() => setActive(index)} onPointerDown={event => { if (event.pointerType === "mouse") event.preventDefault() }} onClick={() => { setOpen(false); onActiveChange?.(false); if (mobileCollapsible) input.current?.blur(); onNavigate?.() }}
+            onMouseEnter={() => setActive(index)} onPointerDown={event => { if (event.pointerType === "mouse") event.preventDefault() }} onClick={() => { confirmSongSearch(snapshot.receipt); setOpen(false); onActiveChange?.(false); if (mobileCollapsible) input.current?.blur(); onNavigate?.() }}
             className={`block min-h-14 min-w-0 border-b border-white/5 px-4 py-3 last:border-b-0 ${active === index ? "bg-sky-900/50" : "hover:bg-white/10"}`}>
             <span className="block break-words text-sm font-semibold">{song.title}</span>
             <span className="mt-1 block break-words text-xs text-gray-400">{song.artist.name}{song.category ? ` / ${getCategoryLabel(song.category, locale)}` : ""}</span>
