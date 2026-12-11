@@ -2,6 +2,7 @@ import Link from "next/link"
 import Breadcrumbs from "./Breadcrumbs"
 import styles from "./GuitarGuides.module.css"
 import TunerButton from "./TunerButton"
+import PublicPartnerAds from "./PublicPartnerAds"
 import { GUITAR_STRINGS, midiFrequency, noteName } from "@/lib/tuner/model"
 import { publicPageMetadata } from "@/lib/seo/metadata"
 
@@ -100,5 +101,6 @@ export default function GuitarTunerPage({ locale }: { locale: TunerLocale }) {
       <Link href={page.guides.path} prefetch={false}>{page.guides.text}</Link>
       <Link href={page.alternate.path} hrefLang={page.alternate.lang} lang={page.alternate.lang} prefetch={false}>{page.alternate.text}</Link>
     </nav>
+    <PublicPartnerAds position="TUNER" />
   </article>
 }

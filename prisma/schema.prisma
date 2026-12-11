@@ -8,6 +8,82 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum PartnerAdCooperation {
+  LINK_EXCHANGE
+  FREE_PROMOTION
+  PAID_AD
+}
+
+enum PartnerAdFormat {
+  TEXT
+  LOGO
+  BANNER
+}
+
+enum PartnerAdPosition {
+  HOME_TOP
+  HOME_PARTNERS
+  SONG_BOTTOM
+  CHORD_CATALOG
+  TUNER
+  DESKTOP_SIDE
+  FOOTER
+}
+
+model PartnerAd {
+  id             String               @id @default(uuid()) @db.Uuid
+  advertiser     String               @db.VarChar(100)
+  title          String               @db.VarChar(120)
+  description    String               @db.VarChar(280)
+  destinationUrl String               @db.VarChar(1000)
+  buttonText     String               @db.VarChar(50)
+  cooperation    PartnerAdCooperation
+  format         PartnerAdFormat
+  media          Json?
+  imageAlt       String               @default("") @db.VarChar(150)
+  startsAt       DateTime?            @db.Timestamptz(3)
+  endsAt         DateTime?            @db.Timestamptz(3)
+  active         Boolean              @default(false)
+  notes          String               @default("") @db.VarChar(2000)
+  version        Int                  @default(1)
+  archivedAt     DateTime?            @db.Timestamptz(3)
+  createdAt      DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime             @default(now()) @updatedAt @db.Timestamptz(3)
+  placements     PartnerAdPlacement[]
+  stats          PartnerAdDailyStat[]
+
+  @@index([active, archivedAt, endsAt])
+}
+
+model PartnerAdPlacement {
+  adId     String            @db.Uuid
+  position PartnerAdPosition
+  priority Int               @default(0)
+  sortOrder Int              @default(0)
+  ad       PartnerAd         @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@id([adId, position])
+}
+
+model PartnerAdDailyStat {
+  adId        String            @db.Uuid
+  position    PartnerAdPosition
+  day         DateTime          @db.Date
+  impressions BigInt           @default(0)
+  clicks      BigInt            @default(0)
+  ad          PartnerAd         @relation(fields: [adId], references: [id], onDelete: Restrict)
+
+  @@id([adId, position, day])
+  @@index([day])
+}
+
+model PartnerAdStatBatch {
+  id        String   @id @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
 model SiteBranding {
   id          String @id @default("home")
   config      Json

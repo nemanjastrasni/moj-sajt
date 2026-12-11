@@ -30,6 +30,12 @@ const sections = [
     ],
   },
   {
+    title: "Promocije partnera",
+    paragraphs: [
+      "Kada su prikazane promocije partnera, merimo zbir prikaza i klikova po reklami, poziciji i danu. Reklamna statistika ne koristi kolačiće i ne sadrži korisnički ID, IP adresu ili istoriju pregledanja. Slike se učitavaju sa skladišta sajta, a spoljni sajt partnera se otvara kada klikneš na ponudu.",
+    ],
+  },
+  {
     title: "Podaci na uređaju i rad bez interneta",
     paragraphs: [
       "Kolačići prijave održavaju sesiju i štite tok prijavljivanja. Pregledač lokalno pamti i podešavanja kao što su tema, jezik i prikaz pesama. Ako izabereš čuvanje za offline, pesme iz odabrane liste i njena preuzeta podešavanja čuvaju se u memoriji pregledača na tom uređaju, a service worker čuva javne fajlove potrebne za otvaranje offline prikaza.",

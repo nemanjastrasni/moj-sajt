@@ -1,0 +1,23 @@
+.slot { margin-block: 1.25rem; min-width: 0; color: var(--control-ink); }
+.label { margin-block-end: .35rem; color: var(--control-muted); font-size: .75rem; font-weight: 600; }
+.grid { display: grid; gap: .625rem; }
+.card { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; padding: .75rem; border: 1px solid var(--control-line); border-radius: var(--control-radius); background: var(--control-bg); }
+.card img { object-fit: contain; width: auto; height: auto; max-width: 100%; }
+.card[data-ad-format="LOGO"] img { width: 96px; max-width: 35%; max-height: 80px; }
+.card[data-ad-format="BANNER"] img { width: min(100%, 440px); max-height: 190px; }
+.copy { flex: 1 1 11rem; min-width: 0; display: grid; justify-items: start; gap: .35rem; overflow-wrap: anywhere; }
+.advertiser { font-size: .75rem; color: var(--control-muted); }
+.title { font-size: .95rem; font-weight: 700; }
+.description { font-size: .825rem; line-height: 1.5; }
+.description, .advertiser, .title { margin: 0; }
+.slot[data-partner-ad-slot="DESKTOP_SIDE"] { display: none; }
+:global(body:has(dialog[data-performance-dialog][open])) .slot { display: none; }
+@media (min-width: 46rem) {
+  .slot[data-partner-ad-slot="HOME_PARTNERS"] .grid, .slot[data-partner-ad-slot="FOOTER"] .grid { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+}
+@media (min-width: 1536px) {
+  .homeAnchor { position: relative; }
+  .slot[data-partner-ad-slot="DESKTOP_SIDE"] { display: block; position: absolute; left: calc(100% + 12px); top: 0; width: 150px; margin-block: 0; }
+  .slot[data-partner-ad-slot="DESKTOP_SIDE"] .card { display: grid; justify-items: start; }
+  .slot[data-partner-ad-slot="DESKTOP_SIDE"] .card img { max-width: 100%; }
+}

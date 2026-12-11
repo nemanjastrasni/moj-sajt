@@ -28,6 +28,7 @@ import GuideText from "@/app/components/GuideText"
 import LocalizedLink from "@/app/components/LocalizedLink"
 import guideStyles from "@/app/components/CatalogGuide.module.css"
 import UiText from "@/app/components/UiText"
+import PublicPartnerAds from "@/app/components/PublicPartnerAds"
 import Link from "next/link"
 
 type Props = {
@@ -148,6 +149,7 @@ export default async function SongPage({ params, searchParams }: Props) {
         </div>
       </section>
     )}
+    {!playlist && !fromFavorites && query.play !== "1" && <PublicPartnerAds position="SONG_BOTTOM" />}
     </>
   )
 }

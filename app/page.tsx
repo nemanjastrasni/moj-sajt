@@ -14,6 +14,8 @@ import { SITE_NAME } from "@/lib/brand"
 import guide from "./components/CatalogGuide.module.css"
 import GuideText from "./components/GuideText"
 import intro from "./components/HomeIntroduction.module.css"
+import PartnerAdSlot from "./components/PartnerAdSlot"
+import promo from "./components/PartnerAds.module.css"
 
 const homeTitle = `Akordi za gitaru i tekstovi pesama | ${SITE_NAME}`
 const homeMetadata = publicPageMetadata(homeTitle, "Akordi za gitaru i tekstovi zabavnih, narodnih i stranih pesama. Pronađi pesmu, promeni tonalitet i sačuvaj svoj repertoar u plejlisti.", "/")
@@ -22,10 +24,16 @@ export const metadata = { ...homeMetadata, title: { absolute: homeTitle } }
 export const revalidate=60
 
 export default async function HomePage() {
-  const [popular,latest]=await Promise.all([getHomeSongs("popular").catch(()=>undefined),getHomeSongs("latest").catch(()=>undefined)])
+  const [popular, latest, ads] = await Promise.all([
+    getHomeSongs("popular").catch(() => undefined),
+    getHomeSongs("latest").catch(() => undefined),
+    process.env.PARTNER_ADS_ENABLED === "1"
+      ? import("@/lib/partnerAds/server").then(({ safePublicAds }) => safePublicAds(["HOME_TOP", "HOME_PARTNERS", "DESKTOP_SIDE"]))
+      : Promise.resolve(null),
+  ])
 
   return (
-    <div className="w-full home-page">
+    <div className={ads?.DESKTOP_SIDE?.length ? `w-full home-page ${promo.homeAnchor}` : "w-full home-page"}>
       <StructuredData data={websiteData()} />
       <HomeRepertoire />
 
@@ -41,6 +49,8 @@ export default async function HomePage() {
           <Link className="ui-button" href="/vodici" prefetch={false}><UiText text="Vodiči za gitaru" /></Link>
         </nav>
       </section>
+      {!!ads?.HOME_TOP?.length && <PartnerAdSlot ads={ads.HOME_TOP} position="HOME_TOP" />}
+      {!!ads?.DESKTOP_SIDE?.length && <PartnerAdSlot ads={ads.DESKTOP_SIDE} position="DESKTOP_SIDE" />}
 
       {/* HERO (NOVI) */}
       <Hero />
@@ -108,6 +118,7 @@ export default async function HomePage() {
         </div>
 
       </section>
+      {!!ads?.HOME_PARTNERS?.length && <PartnerAdSlot ads={ads.HOME_PARTNERS} position="HOME_PARTNERS" />}
       <PopularSongs initialSongs={popular}/>
       <LatestSongs initialSongs={latest}/>
       <section className="mx-auto max-w-6xl px-6 py-6" aria-labelledby="home-repertoire">

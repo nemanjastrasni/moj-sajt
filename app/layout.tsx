@@ -15,6 +15,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo/site"
 import GuideText from "@/app/components/GuideText"
 import { Suspense } from "react"
 import NavigationFeedback from "@/app/components/PageLoading"
+import FooterPartnerAds from "@/app/components/FooterPartnerAds"
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -69,6 +70,8 @@ export default function RootLayout({
             {" · "}
             <Link prefetch={false} href="/foto-izvori" className="underline underline-offset-2">Fotografije / Photo Credits</Link>
             {" · "}<Link prefetch={false} href="/wiki-izvori" className="underline underline-offset-2">Wikipedia / Sources</Link>
+            {" · "}<Link href="/oglasavanje" prefetch={false} className="underline underline-offset-2"><UiText text="Oglašavanje i saradnja" /></Link>
+            {process.env.PARTNER_ADS_ENABLED === "1" && <Suspense fallback={null}><FooterPartnerAds /></Suspense>}
           </footer>
 
         </Providers>

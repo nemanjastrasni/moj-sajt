@@ -8,6 +8,7 @@ import BasicGuitarChords from "@/app/components/BasicGuitarChords"
 import GuideText from "@/app/components/GuideText"
 import { basicGuitarChords, standardGuitarStrings } from "@/lib/guitarBasics"
 import { guitarPracticeSectionId, guitarPracticeSongs } from "@/lib/guitarPracticeSongs"
+import PublicPartnerAds from "@/app/components/PublicPartnerAds"
 
 export const metadata = publicPageMetadata("Akordi za gitaru – dijagrami i osnovni hvatovi", "Pogledaj dijagrame, pragove i prstored za osam osnovnih akorda za gitaru. Pronađi hvatove po osnovnom tonu i isprobaj ih u pesmama za vežbanje.", "/akordi")
 
@@ -102,6 +103,7 @@ export default function AkordiPage() {
           <Link href="/pesme" prefetch={false}><UiText text="Pronađi pesme sa akordima" /></Link>
         </nav>
       </section>
+      <PublicPartnerAds position="CHORD_CATALOG" />
     </div>
   )
 }

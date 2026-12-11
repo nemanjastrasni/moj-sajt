@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Flag, LayoutDashboard, ListMusic, Mic2, Music2, Palette, ShieldCheck, Users } from "lucide-react"
+import { Flag, LayoutDashboard, ListMusic, Megaphone, Mic2, Music2, Palette, ShieldCheck, Users } from "lucide-react"
 import { useI18n } from "@/app/components/UiText"
 
 const items = [
@@ -15,6 +15,7 @@ const items = [
   { href: "/admin/korisnici", label: "Korisnici", icon: Users },
   { href: "/admin/nadzor", label: "Nadzor sajta", icon: ShieldCheck },
   { href: "/admin/izgled", label: "Izgled i slogani", icon: Palette },
+  { href: "/admin/ads", label: "Reklame i partneri", icon: Megaphone },
 ]
 export default function AdminNavigation() {
   const pathname = usePathname()

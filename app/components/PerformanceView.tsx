@@ -159,7 +159,7 @@ export default function PerformanceView({ song, controls, capoControl, initialCa
       else setNotice("Pregledac ne podrzava fullscreen. Rezim sviranja ostaje otvoren.")
     } catch { setNotice("Pregledac ne podrzava fullscreen. Rezim sviranja ostaje otvoren.") }
   }
-  return <dialog ref={dialog} className={styles.dialog} aria-label={t("Rezim za sviranje")} onKeyDown={event => {
+  return <dialog ref={dialog} className={styles.dialog} data-performance-dialog aria-label={t("Rezim za sviranje")} onKeyDown={event => {
     if (event.key === "Escape" && !event.defaultPrevented && controlsOpen && controlsButton.current?.getClientRects().length && event.target instanceof Element && event.target.closest("dialog") === event.currentTarget) {
       event.preventDefault(); event.stopPropagation(); hideControls()
     }
