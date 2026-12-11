@@ -13,7 +13,8 @@ Module._load=function(request,parent,main){
  if(request==='@/lib/adminContent/server')return{contentAdmin:async()=>null}
  if(request==='react')return{...original.call(this,request,parent,main),cache:fn=>fn}
  if(request==='next/cache')return{unstable_cache:fn=>fn}
- if(request==='next/link')return{__esModule:true,default:({children,...props})=>{delete props.prefetch;return require('react').createElement('a',props,children)}}
+ if(request==='next/navigation')return{...original.call(this,request,parent,main),useRouter:()=>({push(){}})}
+ if(request==='next/link')return{__esModule:true,default:({children,...props})=>{delete props.prefetch;delete props.onNavigate;return require('react').createElement('a',props,children)}}
  if(request.endsWith('.module.css'))return{__esModule:true,default:new Proxy({},{get:(_,key)=>key})}
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
  return original.call(this,request,parent,main)

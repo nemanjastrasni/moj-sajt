@@ -3,6 +3,7 @@ import { isPublicCategory } from "@/lib/seo/site"
 import Link from "next/link"
 import { readTopSongs } from "@/lib/topSongsServer"
 import { playlistSongHref } from "@/lib/navigation/parent"
+import PublicCatalogSongLink from "@/app/components/PublicCatalogSongLink"
 
 export default async function Top50Page({
   params,
@@ -35,14 +36,13 @@ export default async function Top50Page({
 
       <div className="space-y-4">
         {songs.map((song) => (
-          <Link
-            prefetch={false}
+          <PublicCatalogSongLink
             key={song.id}
-            href={playlistSongHref(song, "/top-50/" + encodeURIComponent(category))}
+            hrefWithContext={playlistSongHref(song, "/top-50/" + encodeURIComponent(category))}
             className="block border-b border-gray-800 pb-3 hover:text-yellow-400 transition"
           >
             {song.artist.name} — {song.title}
-          </Link>
+          </PublicCatalogSongLink>
         ))}
       </div>
     </div>

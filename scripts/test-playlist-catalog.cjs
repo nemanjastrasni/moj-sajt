@@ -6,30 +6,65 @@ const Module = require("node:module"), path = require("node:path")
 const { renderToStaticMarkup } = require("react-dom/server")
 const React = require("react")
 let rows = [], selection, sessionId = "owner", skillLevel = "beginner"
+const catalogLinks = [], navigated = []
 const original = Module._load
 Module._load = function(request, parent, main) {
   if(request==='@/lib/prisma'){const tx={$queryRaw:async()=>rows.map(({lyrics,chords,...row})=>({...row,sourceHash:'changed-fixture'})),song:{findMany:async args=>{selection=args;return rows.filter(row=>args.where.id.in.includes(row.id))}}};return{prisma:{...tx,$transaction:async work=>work(tx),user:{findUnique:async()=>({skillLevel})}}}}
   if (request === "@/lib/playlists/server") return { playlistViewerId: async () => sessionId }
   if (request === "next/cache") return { unstable_cache: fn => fn }
-  if (request === "next/link") return { __esModule: true, default: ({ children, ...props }) => React.createElement("a", props, children) }
+  if (request === "next/navigation") return { useRouter: () => ({ push: target => navigated.push(target) }) }
+  if (request === "next/link") return { __esModule: true, default: ({ children, onNavigate, prefetch, ...props }) => {
+    if (onNavigate) catalogLinks.push({ href: props.href, navigate: onNavigate, prefetch })
+    return React.createElement("a", props, children)
+  } }
+  if (request === "@/lib/topSongsServer") return { readTopSongs: async category => [fixture("top-song", "C G", category)] }
   if (request.endsWith("UiText")) return { __esModule: true, default: ({ text, values = {} }) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]), CategoryLabel: ({ value }) => value, useI18n: () => ({ t: value => value, locale: "sr" }) }
   if (request.endsWith(".module.css")) return { __esModule: true, default: new Proxy({}, { get: (_, key) => key }) }
   if (request.startsWith("@/")) request = path.join(__dirname, "..", request.slice(2))
   return original.call(this, request, parent, main)
 }
-let Catalog, ForSkill, publicCatalogPage
-try { Catalog = require("../app/components/PlaylistCatalog.tsx").default; ForSkill = require("../app/plejliste/pesme-koje-znam/page.tsx").default; ({ publicCatalogPage } = require("../lib/playlists/catalog-server.ts")) }
+let Catalog, ForSkill, publicCatalogPage, topPages
+try {
+  Catalog = require("../app/components/PlaylistCatalog.tsx").default
+  ForSkill = require("../app/plejliste/pesme-koje-znam/page.tsx").default
+  publicCatalogPage = require("../lib/playlists/catalog-server.ts").publicCatalogPage
+  topPages = ["domace", "narodne", "strane"].map(category => [category, require("../app/top-50/" + category + "/page.tsx").default])
+}
 finally { Module._load = original }
 const fixture = (id, lyrics = "C G Am", category = "domace") => ({ id, title: id, slug: id, category, lyrics, chords: null, difficulty: "beginner", artist: { name: "Band", slug: "band" } })
 async function catalogHtml(slug, page, category) {
   return renderToStaticMarkup(Catalog({ slug, listing: await publicCatalogPage(slug, category ?? null, page), category }))
 }
-test("real catalog paginates filtered songs, retains back context and never includes lyrics in its HTML", async () => {
+test("filtered catalog HTML links to canonical songs and normal navigation retains the source page and category", async () => {
   rows = Array.from({ length: 61 }, (_, index) => fixture("song-" + index)); rows.push(fixture("hard", "E(#9) A7"))
-  const html = await catalogHtml("veoma-lako", "2")
+  catalogLinks.length = 0
+  const html = await catalogHtml("veoma-lako", "2", "domace")
   assert.ok(html.includes("song-50")); assert.ok(!html.includes("song-49")); assert.ok(!html.includes("E(#9)"))
-  assert.ok(html.includes("page%3D2")); assert.ok(html.includes("61"))
+  assert.match(html, /href="\/pesme\/domace\/band\/song-50"/)
+  assert.doesNotMatch(html, /href="[^"]*\?playlist=/)
+  assert.ok(html.includes("61"))
+  const link = catalogLinks.find(item => item.href.endsWith("/song-50"))
+  assert.equal(link.prefetch, false)
+  let prevented = false
+  link.navigate({ preventDefault: () => { prevented = true } })
+  assert.equal(prevented, true)
+  const destination = new URL(navigated.pop(), "https://site.test")
+  assert.equal(destination.pathname, link.href)
+  assert.equal(destination.searchParams.get("playlist"), "/plejliste/veoma-lako?page=2&category=domace")
   assert.equal(selection.select.lyrics, true)
+})
+test("all public Top 50 lists expose canonical song anchors and retain their own return destinations", async () => {
+  for (const [category, Page] of topPages) {
+    catalogLinks.length = 0
+    const html = renderToStaticMarkup(await Page())
+    const href = "/pesme/" + category + "/band/top-song"
+    assert.ok(html.includes(`href="${href}"`))
+    assert.doesNotMatch(html, /href="[^"]*\?playlist=/)
+    const link = catalogLinks.find(item => item.href === href)
+    assert.equal(link.prefetch, false)
+    link.navigate({ preventDefault() {} })
+    assert.equal(new URL(navigated.pop(), "https://site.test").searchParams.get("playlist"), "/top-50/" + category)
+  }
 })
 test("an empty valid filter stays empty and category filtering does not leak another category", async () => {
   rows = [fixture("folk", "C G", "narodne"), fixture("foreign", "E(#9)", "strane")]

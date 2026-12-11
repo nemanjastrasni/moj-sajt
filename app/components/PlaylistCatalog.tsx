@@ -10,6 +10,7 @@ import difficultyStyles from "./SongDifficulty.module.css"
 import { playlistCatalogContent } from "@/lib/seo/playlistContent"
 import { catalogBrowseHref } from "@/lib/playlists/catalog-url"
 import GuideText from "./GuideText"
+import PublicCatalogSongLink from "./PublicCatalogSongLink"
 
 export default function PlaylistCatalog({ slug, listing, category }: { slug: string; listing: Awaited<ReturnType<typeof catalogPage>>; category?: string }) {
   const entry = catalogEntry(slug)!
@@ -38,7 +39,9 @@ export default function PlaylistCatalog({ slug, listing, category }: { slug: str
     <p className={styles.notice}><UiText text="Pronadjeno {count} pesama." values={{ count: total }} /></p>
     {!songs.length && <p><UiText text="Nema pesama u ovom izboru." /></p>}
     {songs.map(song => <div key={song.id} className={styles.row}>
-      <Link href={playlistSongHref(song, href(current, selectedCategory))} prefetch={false} translate="no"><span className={styles.muted}>{song.artist.name}</span>{" - "}{song.title}</Link>
+      <PublicCatalogSongLink hrefWithContext={playlistSongHref(song, href(current, selectedCategory))} translate="no">
+        <span className={styles.muted}>{song.artist.name}</span>{" - "}{song.title}
+      </PublicCatalogSongLink>
       <span className={styles.level}><SongDifficulty level={song.level} /></span>
     </div>)}
     {pages > 1 && <nav className={styles.pagination} aria-label="Stranice">

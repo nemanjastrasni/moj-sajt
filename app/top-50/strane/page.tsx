@@ -1,6 +1,6 @@
 import { publicPageMetadata } from "@/lib/seo/metadata"
 import { readTopSongs } from "@/lib/topSongsServer"
-import Link from "next/link"
+import PublicCatalogSongLink from "@/app/components/PublicCatalogSongLink"
 import UiText from "@/app/components/UiText"
 import { playlistSongHref } from "@/lib/navigation/parent"
 
@@ -18,10 +18,9 @@ export default async function Page() {
       </h1>
 
       {songs.map((song) => (
-        <Link
-          prefetch={false}
+        <PublicCatalogSongLink
           key={song.id}
-          href={playlistSongHref(song, "/top-50/strane")}
+          hrefWithContext={playlistSongHref(song, "/top-50/strane")}
           className="block py-2 border-b border-gray-800"
         >
           <span className="text-gray-400">
@@ -30,7 +29,7 @@ export default async function Page() {
           <span className="text-white">
             - {song.title}
           </span>
-        </Link>
+        </PublicCatalogSongLink>
       ))}
     </div>
   )
