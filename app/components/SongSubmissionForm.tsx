@@ -8,18 +8,19 @@ import { Check, Eye, Send, X } from "lucide-react"
 import SongSheet from "./SongSheet"
 import TabComposerButton from "./TabComposerButton"
 import { parseSongSheet } from "@/lib/chords/songSheet"
-import { submissionCategories, submissionExample, validateSubmission, type SubmissionInput } from "@/lib/submissions/validation"
+import { submissionCategories, submissionExample, validateSongRequest, validateSubmission, type SubmissionInput } from "@/lib/submissions/validation"
 
-type Props = { reviewId?: string; initial?: SubmissionInput }
+type Props = { reviewId?: string; initial?: SubmissionInput; requestTitle?: string }
 const empty: SubmissionInput = { category: "", artistName: "", title: "", lyrics: "" }
 const field = "ui-input block"
 
-export default function SongSubmissionForm({ reviewId, initial }: Props) {
+export default function SongSubmissionForm({ reviewId, initial, requestTitle }: Props) {
   const { t, locale } = useI18n()
 
   const router = useRouter()
   const lyricsId = useId()
-  const [values, setValues] = useState(initial ?? empty)
+  const requestOnly = !reviewId && Boolean(requestTitle)
+  const [values, setValues] = useState(initial ?? { ...empty, title: requestTitle ?? "" })
   const [note, setNote] = useState("")
   const [accepted, setAccepted] = useState(Boolean(reviewId))
   const [preview, setPreview] = useState(false)
@@ -33,8 +34,11 @@ export default function SongSubmissionForm({ reviewId, initial }: Props) {
     if (busy) return
     setError("")
     try {
-      if (action !== "reject") validateSubmission(values)
-      if (!accepted) throw new Error("Potvrdi da si procitao pravila.")
+      if (requestOnly) validateSongRequest(values)
+      else {
+        if (action !== "reject") validateSubmission(values)
+        if (!accepted) throw new Error("Potvrdi da si procitao pravila.")
+      }
       if (action === "reject" && !note.trim()) throw new Error("Napisi razlog odbijanja.")
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Proveri podatke."); return }
     setBusy(true)
@@ -43,7 +47,7 @@ export default function SongSubmissionForm({ reviewId, initial }: Props) {
     try {
       const response = await fetch(reviewId ? `/api/admin/song-submissions/${encodeURIComponent(reviewId)}` : "/api/song-submissions", {
         method: reviewId ? "PATCH" : "POST", headers: { "Content-Type": "application/json" },
-        signal: controller.signal, body: JSON.stringify({ ...values, ...(reviewId ? { action, reviewNote: note } : {}) }),
+        signal: controller.signal, body: JSON.stringify({ ...values, ...(reviewId ? { action, reviewNote: note } : requestOnly ? { kind: "request" } : {}) }),
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || "Slanje nije uspelo.")
@@ -58,12 +62,13 @@ export default function SongSubmissionForm({ reviewId, initial }: Props) {
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void send(reviewId ? "approve" : "submit") }
 
   if (success) return <div role="status" className="space-y-4 border-l-2 border-green-500 py-4 pl-4">
-    <p>{reviewId ? t("Odluka je sacuvana.") : t("Predlog je poslat. Pesma ce biti objavljena tek nakon odobrenja administratora.")}</p>
+    <p>{reviewId ? t("Odluka je sacuvana.") : requestOnly ? t("Zahtev je poslat uredniku.") : t("Predlog je poslat. Pesma ce biti objavljena tek nakon odobrenja administratora.")}</p>
     {success.href && <Link href={success.href} className="inline-block text-sky-400 underline">{t("Otvori objavljenu pesmu")}</Link>}
     <Link href={reviewId ? "/admin/predlozi" : "/moji-predlozi"} className="block text-sky-400 underline">{reviewId ? t("Svi predlozi") : t("Moji predlozi")}</Link>
   </div>
 
   return <form onSubmit={submit} className="min-w-0 space-y-6">
+    {requestOnly && <p>{t("Upiši naziv pesme i izvođača, izaberi kategoriju i pošalji zahtev uredniku.")}</p>}
     <fieldset disabled={busy} className="min-w-0 space-y-5 disabled:opacity-60">
       <div className="grid min-w-0 gap-5 sm:grid-cols-2">
         <label className="block space-y-2"><span>{t("Kategorija")}</span>
@@ -76,7 +81,7 @@ export default function SongSubmissionForm({ reviewId, initial }: Props) {
       </div>
       <label className="block space-y-2"><span>{t("Naziv pesme")}</span><input required maxLength={200} value={values.title} onChange={event => change("title", event.target.value)} className={field} autoComplete="off" /></label>
 
-      <details className="border-y border-gray-700 py-4" open={!reviewId}>
+      {!requestOnly && <><details className="border-y border-gray-700 py-4" open={!reviewId}>
         <summary className="cursor-pointer font-semibold">{t("Pravila i primer unosa")}</summary>
         <ul id="submission-rules" className="my-4 list-disc space-y-2 pl-5 text-sm leading-6 text-gray-300">
           <li>{t("Izaberi kategoriju, upisi tacan naziv izvodjaca ili grupe i naziv pesme.")}</li>
@@ -109,10 +114,10 @@ export default function SongSubmissionForm({ reviewId, initial }: Props) {
         <textarea rows={3} maxLength={1000} value={note} onChange={event => setNote(event.target.value)} className={field} />
       </label> : <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" required checked={accepted} onChange={event => setAccepted(event.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-sky-500" />
         <span>{t("Procitao sam pravila, proverio raspored akorda i imam pravo da podelim ovaj sadrzaj.")}</span>
-      </label>}
+      </label>}</>}
       {error && <p role="alert" className="break-words text-red-300">{t(error)}</p>}
       <div className="flex flex-wrap gap-3">
-        <button type="submit" className="ui-button ui-button-primary">{reviewId ? <Check aria-hidden="true" /> : <Send aria-hidden="true" />}{busy ? t("Cuvam...") : reviewId ? t("Odobri i objavi") : t("Posalji na odobrenje")}</button>
+        <button type="submit" className="ui-button ui-button-primary">{reviewId ? <Check aria-hidden="true" /> : <Send aria-hidden="true" />}{busy ? t("Cuvam...") : reviewId ? t("Odobri i objavi") : requestOnly ? t("Pošalji zahtev") : t("Posalji na odobrenje")}</button>
         {reviewId && <button type="button" onClick={() => void send("reject")} className="ui-button ui-button-danger"><X aria-hidden="true" />{t("Odbij predlog")}</button>}
       </div>
     </fieldset>

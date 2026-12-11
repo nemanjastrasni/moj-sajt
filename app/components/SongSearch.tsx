@@ -8,6 +8,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type R
 import { getCategoryLabel } from "@/lib/categories"
 import { cleanSearchQuery, prepareSongQuery, SEARCH_MAX_LENGTH, songSearchHref, type SongSearchResult } from "@/lib/songSearch"
 import { loadSongSearch, type SongSearchLoader } from "@/lib/songSearchClient"
+import { requestTitle, songRequestHref } from "@/lib/submissions/searchRequest"
 import { useI18n } from "./UiText"
 
 type Snapshot = { query: string; status: "idle" | "ready" | "error"; results: SongSearchResult[]; error?: string }
@@ -20,6 +21,7 @@ export default function SongSearch({ loadResults = loadSongSearch, inlinePopup =
   const popupContainer = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const list = useRef<HTMLUListElement>(null)
+  const requestLink = useRef<HTMLAnchorElement>(null)
   const [query, setQuery] = useState("")
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
@@ -37,6 +39,8 @@ export default function SongSearch({ loadResults = loadSongSearch, inlinePopup =
   const expanded = open && Boolean(prepared.search || prepared.error)
   const loading = expanded && Boolean(prepared.search) && !current
   const error = prepared.error || (current && snapshot.status === "error" ? snapshot.error : "")
+  const noResults = current && snapshot.status === "ready" && results.length === 0
+  const proposalTitle = noResults ? requestTitle(prepared.search?.query) : ""
 
   useEffect(() => {
     const search = prepared.search
@@ -118,7 +122,14 @@ export default function SongSearch({ loadResults = loadSongSearch, inlinePopup =
   function handleKey(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return
     if (event.key === "Escape") { event.preventDefault(); setOpen(false); setActive(-1); onActiveChange?.(false); if (mobileCollapsible && window.matchMedia("(max-width: 767px)").matches) input.current?.blur(); return }
-    if (event.key === "Tab") { setOpen(false); onActiveChange?.(false); return }
+    if (event.key === "Tab") {
+      if (!event.shiftKey && requestLink.current) {
+        event.preventDefault()
+        requestLink.current.focus()
+        return
+      }
+      setOpen(false); onActiveChange?.(false); return
+    }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault()
       setOpen(true)
@@ -157,7 +168,20 @@ export default function SongSearch({ loadResults = loadSongSearch, inlinePopup =
         <p className="break-words text-red-300">{t(error)}</p>
         {!prepared.error && <button type="button" onClick={() => { setActive(-1); setRetry(value => value + 1) }} className="mt-2 min-h-11 text-sky-300 hover:underline">{t("Pokusaj ponovo")}</button>}
       </div>}
-      {current && snapshot.status === "ready" && !results.length && <p role="status" className="px-4 py-3 text-sm text-gray-300">{t("Nema pronadjenih pesama.")}</p>}
+      {noResults && <div className="px-4 py-3 text-sm text-gray-300">
+        <p role="status">{t("Nema pronadjenih pesama.")}</p>
+        {proposalTitle && <Link ref={requestLink} href={songRequestHref(proposalTitle)} prefetch={false}
+          className="mt-1 inline-flex min-h-11 items-center text-sky-300 underline"
+          onKeyDown={event => {
+            if (event.key === "Tab" && event.shiftKey) {
+              event.preventDefault()
+              input.current?.focus()
+            }
+          }}
+          onNavigate={() => { setOpen(false); onActiveChange?.(false); onNavigate?.() }}>
+          {t("Predloži ovu pesmu")}
+        </Link>}
+      </div>}
       <ul ref={list} id={`${id}-results`} role="listbox" aria-label={t("Pronadjene pesme")} aria-busy={loading} style={{ maxHeight: popup.maxHeight }} className="overflow-y-auto overscroll-contain">
         {results.map((song, index) => <li key={song.id} role="presentation">
           <Link href={songSearchHref(song)} prefetch={false} id={`${id}-result-${index}`} role="option" aria-selected={active === index} tabIndex={-1}

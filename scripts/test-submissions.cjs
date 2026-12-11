@@ -107,6 +107,22 @@ test("a valid submission stays pending and never creates a public song", async (
   assert.equal(state.songs.length, 0); assert.equal(state.artists.length, 0)
 })
 
+test("a short song request reuses the pending queue and cannot publish without an arrangement", async () => {
+  const { lyrics, ...fields } = valid
+  const payload = { ...fields, kind: "request" }
+  assert.equal((await POST(request({ ...payload, category: "unknown" }))).status, 400)
+  assert.equal((await POST(request({ ...fields }))).status, 400)
+  assert.equal((await POST(request({ ...payload, lyrics, status: "approved" }))).status, 201)
+  assert.equal(state.proposals[0].lyrics, "")
+  assert.equal(state.proposals[0].status, "pending")
+  assert.equal((await POST(request(payload))).status, 409)
+  session = { user: { id: "admin" } }
+  assert.equal((await review({ ...payload, action: "approve", reviewNote: "" })).status, 400)
+  assert.equal(state.songs.length, 0)
+  assert.equal((await review({ ...valid, action: "approve", reviewNote: "" })).status, 200)
+  assert.equal(state.songs[0].lyrics, lyrics)
+})
+
 test("a tab-only proposal stays pending and only an administrator can publish its exact six rows", async () => {
   const {emptyTabSteps,setTabFret,renderTabSteps}=require('../lib/chords/tabComposer.ts')
   const lyrics=renderTabSteps(setTabFret(emptyTabSteps(),0,0,12))
