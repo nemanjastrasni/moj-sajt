@@ -38,7 +38,7 @@ Module._load=function(request,parent,main){
  if(request==='@/app/components/UiText')return{__esModule:true,default:({text})=>text}
  if(request==='@/app/components/GuideText')return{__esModule:true,default:({text})=>text.sr}
  if(request==='@/app/components/LocalizedLink')return{__esModule:true,default:({children,prefetch,...props})=>React.createElement('a',props,children)}
- if(request.endsWith('/components/SongClient'))return{__esModule:true,default:props=>React.createElement('div',{'data-song-id':props.song.id,'data-playlist-id':props.playlistId},props.song.lyrics)}
+ if(request.endsWith('/components/SongClient'))return{__esModule:true,default:props=>React.createElement('div',{'data-song-id':props.song.id,'data-playlist-id':props.playlistId},props.song.lyrics,props.chordReferences)}
  if(request.includes('/components/'))return{__esModule:true,default:()=>null,BackNavigationTarget:()=>null}
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
  return original.call(this,request,parent,main)
@@ -113,7 +113,7 @@ test('a reviewed transposition points to the primary chart and keeps its own arr
  assert.equal($('[data-song-id]').attr('data-song-id'),'transposed')
  assert.match($('[data-song-id]').text(),/D A/)
  assert.equal($('[data-playlist-id]').attr('data-playlist-id'),'user-list')
- assert.deepEqual($('[aria-labelledby="hvatovi-za-pesmu"] a').slice(0,2).map((_,link)=>$(link).attr('href')).get(),['/akordi#hvat-D','/akordi#hvat-A'])
+ assert.deepEqual($('[data-song-chord-references] a').slice(0,2).map((_,link)=>$(link).attr('href')).get(),['/akordi#hvat-D','/akordi#hvat-A'])
 })
 test('editing either chart restores the transposed page as its own canonical and sitemap entry',async()=>{
  for(const id of ['transposed','first-key']){
@@ -135,7 +135,7 @@ test('distinct reviewed charts link both ways and retain separate canonicals, so
   assert.equal($('aside a').attr('href'),'/pesme/domace/artist/'+other)
   assert.equal($('[data-song-id]').attr('data-song-id'),current)
   assert.equal($('[data-playlist-id]').attr('data-playlist-id'),'user-list')
-  assert.ok($('[aria-labelledby="hvatovi-za-pesmu"] a').length)
+  assert.ok($('[data-song-chord-references] a').length)
  }
  const xml=await maps.sitemapPage('songs-0.xml')
  for(const slug of ['version-a','version-b']) assert.ok(xml.includes('/pesme/domace/artist/'+slug+'</loc>'))

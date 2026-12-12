@@ -115,6 +115,20 @@ export default async function SongPage({ params, searchParams }: Props) {
       songVersion={contentVersion}
       performanceHref={playablePlaylist ? performanceHref(playablePlaylist, song.id) : undefined}
       playlistId={playablePlaylist ?? undefined}
+      chordReferences={chordLinks.length > 0 ? (
+        <div className={guideStyles.links} data-song-chord-references>
+          {chordLinks.map(({ chord, href }) => <LocalizedLink key={href} href={href} prefetch={false}>{chord}</LocalizedLink>)}
+          {practiceSong ? (
+            <LocalizedLink href={`/akordi#${guitarPracticeSectionId}`} prefetch={false}>
+              <GuideText text={{ sr: "Akordi za gitaru i pesme za vežbanje", en: "Guitar chords and practice songs" }} />
+            </LocalizedLink>
+          ) : (
+            <LocalizedLink href="/akordi#tabela-akorda" prefetch={false}>
+              <GuideText text={{ sr: "Tabela osnovnih akorda za gitaru", en: "Basic guitar chord chart" }} />
+            </LocalizedLink>
+          )}
+        </div>
+      ) : undefined}
       adminTools={<AdminPageActions kind="song" id={song.id} name={song.title} songVersion={contentVersion} editHref={`/admin/songs/${encodeURIComponent(song.id)}/edit?from=song`} afterDelete={artistPageHref(song.artist)} />}
       song={{
         id: song.id,
@@ -128,27 +142,6 @@ export default async function SongPage({ params, searchParams }: Props) {
       }}
       /*media={media}*/
     />
-    {chordLinks.length > 0 && (
-      <section className={guideStyles.guide} aria-labelledby="hvatovi-za-pesmu">
-        <h2 id="hvatovi-za-pesmu">
-          <GuideText text={{ sr: "Hvatovi iz zapisa pesme", en: "Chord shapes from the song chart" }} />
-        </h2>
-        <div className={guideStyles.links}>
-          {chordLinks.map(({ chord, href }) => <LocalizedLink key={href} href={href} prefetch={false}>{chord}</LocalizedLink>)}
-        </div>
-        <div className={guideStyles.links}>
-          {practiceSong ? (
-            <LocalizedLink href={`/akordi#${guitarPracticeSectionId}`} prefetch={false}>
-              <GuideText text={{ sr: "Akordi za gitaru i pesme za vežbanje", en: "Guitar chords and practice songs" }} />
-            </LocalizedLink>
-          ) : (
-            <LocalizedLink href="/akordi#tabela-akorda" prefetch={false}>
-              <GuideText text={{ sr: "Tabela osnovnih akorda za gitaru", en: "Basic guitar chord chart" }} />
-            </LocalizedLink>
-          )}
-        </div>
-      </section>
-    )}
     {!playlist && !fromFavorites && query.play !== "1" && <PublicPartnerAds position="SONG_BOTTOM" />}
     </>
   )

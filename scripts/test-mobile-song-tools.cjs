@@ -38,3 +38,22 @@ test('playlist navigation and public sheet remain available while optional tools
  assert.equal($('[data-song-sheet]').text(),'Probni zapis')
  assert.equal($('a[translate="no"]').attr('href'),'/pesme/domace/bend')
 })
+
+test('all song chords are accessible directly in the toolbar and catalog links stay in the collapsed panel',()=>{
+ const chordReferences=React.createElement('a',{href:'/akordi#hvat-Am'},'Am')
+ const $=load(renderToStaticMarkup(React.createElement(SongClient,{song,chordReferences})))
+ const toggle=$('[data-song-toolbar] [data-song-chord-toggle]')
+ const panel=$('[data-song-chord-panel]')
+ assert.equal(toggle.text(),'Svi akordi')
+ assert.equal(toggle.attr('aria-controls'),panel.attr('id'))
+ assert.equal(toggle.attr('aria-expanded'),'false')
+ assert.ok(panel.is('[hidden]'))
+ assert.equal(panel.find('img').length,0)
+ assert.equal(panel.find('a').attr('href'),'/akordi#hvat-Am')
+ assert.ok(panel.next().is('[data-song-sheet]'))
+})
+
+test('a lyrics-only chart does not offer an empty chord panel',()=>{
+ const $=load(renderToStaticMarkup(React.createElement(SongClient,{song:{...song,lyrics:'Običan probni stih.\nNastavak pesme.'}})))
+ assert.equal($('[data-song-chord-toggle],[data-song-chord-panel]').length,0)
+})

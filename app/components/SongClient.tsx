@@ -27,11 +27,12 @@ const SongExtraTools = dynamic(() => import("./SongExtraTools"), { loading: () =
 
 type Props = {
   adminTools?: ReactNode; fromFavorites?: boolean; performanceHref?: string; playlistId?: string; songVersion?: string; startPerformance?: boolean
+  chordReferences?: ReactNode
   song: { id: string; title: string; artist: string; content?: string; lyrics?: string; category?: string; artistSlug?: string; performers?: SongPerformerView[]; tutorial?: { videoId: string; title: string } | null }
   media?: { platform: string; embedUrl: string } | null
 }
 
-export default function SongClient({ song, adminTools, performanceHref, playlistId, songVersion, startPerformance = false }: Props) {
+export default function SongClient({ song, adminTools, performanceHref, playlistId, songVersion, startPerformance = false, chordReferences }: Props) {
   const { t } = useI18n(), router = useRouter()
   const engagement = useEngagement()
   const recordUsage = engagement?.record
@@ -47,11 +48,16 @@ export default function SongClient({ song, adminTools, performanceHref, playlist
   const [scrolling, setScrolling] = useState(false), [speed, setSpeed] = useState(1)
   const [showScrollControls, setShowScrollControls] = useState(false), scrollControlsId = useId()
   const [textSize, setTextSize] = useState(18), [chordSize, setChordSize] = useState(18), [showDiagrams, setShowDiagrams] = useState(false)
+  const chordPanelId = useId()
   const videoRequest = useRef<AbortController | null>(null)
   const { title, artist } = song, lyrics = song.lyrics || song.content || ""
   const sheetLines = useMemo(() => parseSongSheet(lyrics), [lyrics])
   const capo = useSongCapo(song.id, sheetLines, transpose, undefined, playlistId ? { value: playlistSettings.capo, change: playlistSettings.changeCapo } : undefined)
-  const usedChords = useMemo(() => showDiagrams && !lyricsOnly ? getUsedChords(capo.lines).map(chord => transposeChordSymbol(chord, capo.shift)) : [], [showDiagrams, lyricsOnly, capo.lines, capo.shift])
+  const hasChords = useMemo(() => capo.lines.some(line => line.tokens.some(token => !token.bass)), [capo.lines])
+  const diagramsOpen = showDiagrams && !lyricsOnly && hasChords
+  const diagramChords = useMemo(() => diagramsOpen
+    ? [...new Set(getUsedChords(capo.lines).map(chord => transposeChordSymbol(chord, capo.shift)))]
+    : [], [diagramsOpen, capo.lines, capo.shift])
   useEffect(() => {
     if (!scrolling) return
     // Keep fractional steps until a whole pixel is available: some browsers
@@ -95,6 +101,12 @@ export default function SongClient({ song, adminTools, performanceHref, playlist
         <button type="button" className={styles.icon} disabled={controls.controlsDisabled} aria-label={t("Originalni tonalitet")} title={t("Originalni tonalitet")} onClick={() => controls.change(0)}><RotateCcw /></button>
       </div>}
       {!lyricsOnly && <div className={styles.capo}><CapoControl dialog key={song.id} capo={capo} disabled={controls.controlsDisabled} /></div>}
+      {!lyricsOnly && hasChords && (
+        <button type="button" className={styles.moreTools} aria-expanded={diagramsOpen} aria-controls={chordPanelId} data-song-chord-toggle
+          onClick={() => setShowDiagrams(open => !open)}>
+          {t(diagramsOpen ? "Sakrij hvatove" : "Svi akordi")}<ChevronDown aria-hidden="true" />
+        </button>
+      )}
       <button type="button" className={styles.icon} aria-pressed={scrolling} aria-controls={showScrollControls ? scrollControlsId : undefined} aria-label={t(scrolling ? "Zaustavi skrolovanje" : "Pokreni skrolovanje")} title={t(scrolling ? "Zaustavi skrolovanje" : "Pokreni skrolovanje")} onClick={() => { setShowScrollControls(true); setScrolling(value => !value) }}>{scrolling ? <Pause /> : <Play />}</button>
       <button type="button" className={styles.icon} disabled={controls.controlsDisabled} title={t("Rezim za sviranje")} aria-label={t("Rezim za sviranje")} onClick={async () => { if (performanceHref && !await playlistSettings.canLeave()) return; setScrolling(false); setShowVideo(false); if (performanceHref) router.push(performanceHref); else setPerformance(true) }}><Maximize /></button>
       <button ref={extraToolsButton} type="button" className={styles.moreTools} aria-label={t("Dodatni alati pesme")} aria-expanded={extraTools.open} aria-controls={extraToolsId} onClick={() => setExtraTools(current => ({ open: !current.open, loaded: true }))}>
@@ -116,14 +128,17 @@ export default function SongClient({ song, adminTools, performanceHref, playlist
     {videoError && <p role="status" className={styles.error}>{t(videoError)}</p>}
     <div className={showVideo && videoUrl ? styles.withVideo : undefined}>
       <div className={styles.content}>
-        {showDiagrams && !lyricsOnly && <div className={styles.diagrams}>{usedChords.map(chord => <UsedChordCard key={chord} chord={chord} />)}</div>}
+        {hasChords && <section id={chordPanelId} aria-label={t("Svi akordi")} className={styles.chordPanel} hidden={!diagramsOpen} data-song-chord-panel>
+          {diagramsOpen && <div className={styles.diagrams}>{diagramChords.map(chord => <UsedChordCard key={chord} chord={chord} />)}</div>}
+          {chordReferences}
+        </section>}
         {playlistId && playlistSettings.phase === "loading" ? <p role="status">{t("Ucitavam podesavanja playliste...")}</p> : <SongSheet lines={capo.lines} transpose={capo.shift} textSize={textSize} chordSize={chordSize} lyricsOnly={lyricsOnly} />}
       </div>
       {showVideo && videoUrl && <aside className={styles.video}><iframe loading="lazy" src={videoUrl} title="YouTube player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /></aside>}
     </div>
     {panel === "settings" && <PlaylistDialog title="Podesavanja prikaza" close={() => setPanel(null)}><div className={styles.settings}>
       <label>{t("Velicina teksta")}<input type="range" min="14" max="32" value={textSize} aria-label={t("Velicina teksta")} onChange={event => setTextSize(Number(event.target.value))} /></label>
-      {!lyricsOnly && <><label>{t("Velicina akorda")}<input type="range" min="14" max="32" value={chordSize} aria-label={t("Velicina akorda")} onChange={event => setChordSize(Number(event.target.value))} /></label><label className={styles.check}><input type="checkbox" checked={showDiagrams} onChange={event => setShowDiagrams(event.target.checked)} />{t("Prikazi hvatove akorda")}</label></>}
+      {!lyricsOnly && <label>{t("Velicina akorda")}<input type="range" min="14" max="32" value={chordSize} aria-label={t("Velicina akorda")} onChange={event => setChordSize(Number(event.target.value))} /></label>}
     </div></PlaylistDialog>}
     {performance && <PerformanceView displayMode={{ lyricsOnly, change: setLyricsOnly }} playlistId={playlistId} song={{ id: song.id, title, artist, lyrics }} controls={controls} capoControl={capo} settingsTools={playlistId ? <PlaylistSettingsStatus controls={playlistSettings} /> : <></>} leaveGuard={playlistId ? playlistSettings.canLeave : undefined} close={() => setPerformance(false)} />}
   </div>

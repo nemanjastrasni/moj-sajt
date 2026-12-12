@@ -150,16 +150,17 @@ test('an in-flight song read cannot restore a cache entry after invalidation', a
 })
 
 test('the normal song route exposes diagram shortcuts from the displayed chart only', async () => {
-  const findSection = page => page.props.children.find(child => child?.props?.['aria-labelledby'] === 'hvatovi-za-pesmu')
-  const section = findSection(await pages.song.default(props()))
-  const [, shapes, chart] = section.props.children
-  assert.deepEqual(shapes.props.children.map(link => link.props.href), ['/akordi#hvat-Am', '/akordi#hvat-C'])
-  assert.equal(chart.props.children.props.href, '/akordi#tabela-akorda')
+  const references = page => page.props.children.find(child => child?.props?.song)?.props.chordReferences
+  const page = await pages.song.default(props())
+  const [shapes, chart] = references(page).props.children
+  assert.deepEqual(shapes.map(link => link.props.href), ['/akordi#hvat-Am', '/akordi#hvat-C'])
+  assert.equal(chart.props.href, '/akordi#tabela-akorda')
+  assert.ok(!page.props.children.some(child => child?.props?.['aria-labelledby'] === 'hvatovi-za-pesmu'))
   assert.equal(calls.filter(call => call[0] === 'song' && call[1] === 'first').length, 1)
 
   data.song.lyrics = 'Običan tekst pesme.\nDrugi stih.'
   data.song.chords = 'Am C'
-  assert.equal(findSection(await pages.song.default(props())), undefined)
+  assert.equal(references(await pages.song.default(props())), undefined)
 })
 
 test('song search snippets describe rendered text, notation and missing content without inventing chords', async () => {
