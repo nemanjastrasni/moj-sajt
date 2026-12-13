@@ -352,6 +352,7 @@ model Favorite {
 }
 
 model Playlist {
+  position  Int?
   id        String         @id @default(cuid())
   name      String
   userId    String
