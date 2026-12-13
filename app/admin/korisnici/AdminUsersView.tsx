@@ -18,10 +18,10 @@ export default function AdminUsersView({users,actorId,snapshot,status="active"}:
     </nav>
     <p className="admin-user-hint">{status === "blocked" ? "Odblokiranjem se nalog vraća među aktivne i korisnik ponovo dobija pristup. Sadržaj naloga je sačuvan." : "Blokirani nalozi se prikazuju u posebnoj listi, gde ih možeš odblokirati."}</p>
     <AdminPresenceProvider key={snapshot?.checkedAt ?? "unavailable"} initial={snapshot}>
-      <div className="admin-table-scroll" role="region" aria-label="Korisnici i prisustvo" tabIndex={0}><table className="admin-table admin-users">
+      <div className="admin-users-region" role="region" aria-label="Korisnici i prisustvo"><table className="admin-table admin-users">
         <thead><tr>
           <th scope="col">Slika</th><th scope="col">Ime</th><th scope="col">Email</th><th scope="col">Grad</th><th scope="col">God.</th><th scope="col">Uloga</th><th scope="col">Online</th>
-          <th scope="col"><UiText text="Zemlja posete (priblizno)" /></th><th scope="col">Poslednja aktivnost</th><th scope="col">Status</th><th scope="col">Akcije</th>
+          <th scope="col"><UiText text="Zemlja posete (priblizno)" /></th><th scope="col">Poslednja poseta</th><th scope="col">Status</th><th scope="col">Akcije</th>
         </tr></thead>
         <tbody>{visibleUsers.length === 0 && <tr><td colSpan={11}>{status === "blocked" ? "Nema blokiranih naloga." : "Nema aktivnih naloga."}</td></tr>}{visibleUsers.map(user=><tr key={user.id}>
           <td>{user.image ? <Image src={user.image} width={32} height={32} unoptimized alt="" className="h-8 w-8 rounded-full object-cover" /> : "-"}</td>
