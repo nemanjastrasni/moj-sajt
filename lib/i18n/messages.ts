@@ -1,5 +1,12 @@
 // Only explicitly marked interface copy is translated; song/user content never passes here.
 export const english: Record<string, string> = {
+  "Poslednja poseta": "Last visit",
+  "Hosting nije dostavio zemlju": "Hosting did not provide a country",
+  "Samo dok je online": "Only while online",
+  "Nema zabeležene posete": "No recorded visit",
+  "Zemlja je dostupna samo za online posete kada je hosting dostavi.": "Country is available only for online visits when provided by the host.",
+  "Poslednja poseta se čuva i posle odjave. Stare posete pre uključivanja evidencije nisu poznate.": "Last visit is kept after sign-out. Older visits before tracking was enabled are unknown.",
+  "Čuvanje poslednje posete još nije uključeno. Potrebno je dovršiti podešavanje evidencije.": "Last-visit history is not enabled yet. History setup needs to be completed.",
   "Oglašavanje i saradnja": "Advertising and partnerships",
   "Reklame i partneri": "Advertising and partners",
   "Poslovni partneri": "Business partners",
