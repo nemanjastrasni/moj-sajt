@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { personalPlaylistOrder } from "@/lib/playlists/personal-order"
 import { submissionUser } from "@/lib/submissions/server"
 import { SubmissionError } from "@/lib/submissions/validation"
 import { playlistCategory, playlistId, playlistName, playlistUpdate } from "@/lib/playlists/validation"
@@ -66,7 +67,7 @@ export async function DELETE(request: Request) {
 export async function GET() {
   try {
     const user = await submissionUser()
-    const playlists = await playlistTransaction(tx => tx.playlist.findMany({ where: { userId: user.id }, include: { songs: { orderBy: playlistOrder } }, orderBy: [{ createdAt: "desc" }, { id: "asc" }] }))
+    const playlists = await playlistTransaction(tx => tx.playlist.findMany({ where: { userId: user.id }, include: { songs: { orderBy: playlistOrder } }, orderBy: personalPlaylistOrder }))
     const favoritesId = await omiljeneId(user.id)
     return NextResponse.json(playlists.map(playlist => ({ ...playlist, isFavorites: playlist.id === favoritesId })), { headers: privateHeaders })
   } catch (error) { return playlistFailure(error) }
