@@ -23,7 +23,7 @@ const prisma = {
   user: {
     async findUnique(args) { calls.push(["findUser", args]); if (state.failure) throw state.failure; return state.user },
     async create(args) { calls.push(["createUser", args]); if (state.createFailure) throw state.createFailure; return { id: "new-user" } },
-    async updateMany(args) { calls.push(["updateUsers", args]); return { count: state.count } },
+    async updateMany(args) { calls.push(["updateUsers", args]); if (state.updateFailure) throw state.updateFailure; return { count: state.count } },
   },
   account: {
     async findUnique(args) { calls.push(["findAccount", args]); return state.linked },
@@ -42,7 +42,7 @@ Module._load = function(request, parent, isMain) {
   if (request.startsWith("@/")) request = path.join(root, request.slice(2))
   return originalLoad.call(this, request, parent, isMain)
 }
-let authOptions, signup, debugUsers, ban
+let authOptions, signup, debugUsers, ban, unban
 const facebookEnvKeys = ["FACEBOOK_CLIENT_ID", "FACEBOOK_CLIENT_SECRET"]
 const originalFacebookEnv = facebookEnvKeys.map(key => process.env[key])
 try {
@@ -52,6 +52,7 @@ try {
   signup = require("../app/api/signup/route.ts").POST
   debugUsers = require("../app/api/debug/users/route.ts").GET
   ban = require("../app/api/admin/users/ban/route.ts").POST
+  unban = require("../app/api/admin/users/unban/route.ts").POST
 } finally {
   facebookEnvKeys.forEach((key, index) => {
     if (originalFacebookEnv[index] === undefined) delete process.env[key]
@@ -370,4 +371,51 @@ test("ban API supports the existing HTML form and JSON clients", async () => {
   assert.equal(response.headers.get("location"), "https://site.test/admin/korisnici")
   assert.deepEqual(calls.find(call => call[0] === "updateUsers")[1], { where: { id: "target" }, data: { banned: true } })
   assert.deepEqual(await (await ban(request({ userId: "target" }))).json(), { ok: true })
+})
+
+test("unban requires a current active admin and rejects cross-origin requests", async () => {
+  assert.equal((await unban(request({ userId: "target" }))).status, 401)
+  state.session = { user: { id: "admin", role: "admin" } }
+  state.user = { ...baseUser, id: "admin", role: "user" }
+  assert.equal((await unban(request({ userId: "target" }))).status, 403)
+  state.user = { ...state.user, role: "admin", banned: true }
+  assert.equal((await unban(request({ userId: "target" }))).status, 403)
+  state.user.banned = false
+  assert.equal((await unban(request({ userId: "target" }, { origin: "https://evil.test" }))).status, 403)
+  assert.equal(calls.filter(call => call[0] === "updateUsers").length, 0)
+})
+
+test("unban rejects self changes, invalid IDs and malformed bodies without writes", async () => {
+  state.session = { user: { id: "admin", role: "admin" } }
+  state.user = { ...baseUser, id: "admin", role: "admin" }
+  for (const body of [null, {}, { userId: "admin" }, { userId: "" }, { userId: " " }, { userId: 123 }, { userId: [] }, { userId: "x".repeat(129) }]) {
+    assert.equal((await unban(request(body))).status, 400)
+  }
+  assert.equal((await unban(new Request("https://site.test/api/admin/users/unban", { method: "POST", headers: { "content-type": "application/json" }, body: "{" }))).status, 400)
+  assert.equal(calls.filter(call => call[0] === "updateUsers").length, 0)
+})
+
+test("unban changes only the ban flag and supports JSON and HTML clients", async () => {
+  state.session = { user: { id: "admin", role: "admin" } }
+  state.user = { ...baseUser, id: "admin", role: "admin" }
+  const response = await unban(request({ userId: "target", role: "admin", banned: true }))
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), { ok: true })
+  assert.deepEqual(calls.find(call => call[0] === "updateUsers")[1], { where: { id: "target" }, data: { banned: false } })
+  const form = await unban(new Request("https://site.test/api/admin/users/unban", {
+    method: "POST", headers: { origin: "https://site.test" }, body: new URLSearchParams({ userId: "target" }),
+  }))
+  assert.equal(form.status, 303)
+  assert.equal(form.headers.get("location"), "https://site.test/admin/korisnici?status=blocked")
+})
+
+test("unban reports missing users and database failures without false success or private details", async () => {
+  state.session = { user: { id: "admin", role: "admin" } }
+  state.user = { ...baseUser, id: "admin", role: "admin" }
+  state.count = 0
+  assert.equal((await unban(request({ userId: "missing" }))).status, 404)
+  state.updateFailure = new Error("private-database-connection-detail")
+  const response = await unban(request({ userId: "target" }))
+  assert.equal(response.status, 503)
+  assert.doesNotMatch(await response.text(), /private-database/)
 })
