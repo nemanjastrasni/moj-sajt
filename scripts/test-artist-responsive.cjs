@@ -36,3 +36,30 @@ test('manual external photos and missing images keep their fallback instead of i
  const remote=responsiveArtistImage('https://example.com/manual.jpg','avatar');assert.equal(remote.src,'https://example.com/manual.jpg');assert.equal(remote.srcSet,undefined)
  for(const src of [null,'javascript:alert(1)']){const $=cheerio.load(renderToStaticMarkup(React.createElement(ArtistImage,{src,name:'Test Bend'})));assert.equal($('img').length,0);assert.equal($('[role=img]').attr('aria-label'),'Test Bend');assert.equal($('.initials').text(),'TB')}
 })
+
+test('YouTube portraits offer the same frame at 320 and 1280 pixels while avatars keep only the small image',()=>{
+ const source='https://i.ytimg.com/vi/KlRKfixRWQQ/maxresdefault.jpg',small='https://i.ytimg.com/vi/KlRKfixRWQQ/mqdefault.jpg'
+ for(const variant of ['portrait','tile']){
+  const image=responsiveArtistImage(source,variant,'120px')
+  assert.equal(image.image,source,'original remains available for load-error fallback')
+  assert.equal(image.src,small);assert.equal(image.width,320);assert.equal(image.height,180)
+  assert.equal(image.srcSet,`${small} 320w, ${source} 1280w`);assert.equal(image.sizes,'120px')
+ }
+ const avatar=responsiveArtistImage(source,'avatar');assert.equal(avatar.srcSet,`${small} 320w`);assert.equal(avatar.sizes,'40px')
+ const $=cheerio.load(renderToStaticMarkup(React.createElement(ArtistImage,{src:source,name:'Zana',variant:'portrait',sizes:'120px',priority:true})))
+ assert.equal($('img').attr('src'),small);assert.equal($('img').attr('alt'),'Zana');assert.equal($('img').attr('loading'),'eager')
+})
+
+test('only the exact supported YouTube thumbnail shape gains candidates',()=>{
+ for(const source of [
+  'https://i.ytimg.com.evil.test/vi/KlRKfixRWQQ/maxresdefault.jpg',
+  'https://example.com/vi/KlRKfixRWQQ/maxresdefault.jpg',
+  'https://i.ytimg.com/vi/short/maxresdefault.jpg',
+  'https://i.ytimg.com/vi/KlRKfixRWQQ/hqdefault.jpg',
+  'https://i.ytimg.com/vi/KlRKfixRWQQ/maxresdefault.jpg?custom=1',
+  'https://i.ytimg.com/vi/KlRKfixRWQQ/maxresdefault.jpg#custom',
+  '/vi/KlRKfixRWQQ/maxresdefault.jpg',
+ ]){
+  const image=responsiveArtistImage(source,'portrait');assert.equal(image.src,source);assert.equal(image.srcSet,undefined)
+ }
+})
