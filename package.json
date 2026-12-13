@@ -25,7 +25,7 @@
     "test:presence": "node --test scripts/test-presence.cjs",
     "presence:setup": "node scripts/setup-online-presence.cjs",
     "auth:check-google": "node scripts/check-google-auth.cjs",
-    "test:search": "node --test scripts/test-search.cjs",
+    "test:search": "node --test scripts/test-search.cjs scripts/test-search-relevance.cjs",
     "test:search-indexes": "node --test scripts/test-search-indexes.cjs scripts/test-search.cjs",
     "search:indexes": "node scripts/setup-search-indexes.cjs",
     "search:check-db": "node scripts/check-search-db.cjs",

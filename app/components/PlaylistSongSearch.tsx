@@ -33,6 +33,7 @@ export default function PlaylistSongSearch({ playlistId, songs, disabled, add, s
     {error && <p role="alert" className={styles.error}>{t(error)}</p>}
     {notice && <p role="status" className={styles.notice}>{t(notice)}</p>}
     {prepared.search && current && !failure && !snapshot.results.length && <p role="status">{t("Nema pronadjenih pesama.")}</p>}
+    {prepared.search && current && snapshot.results.some(song => song.match === "similar") && <p className={styles.notice}>{t("Slični rezultati — proveri naziv i izvođača.")}</p>}
     {prepared.search && current && <ul className={styles.results}>{snapshot.results.map(song => {
       const exists = songs.some(item => item.songId === song.id)
       return <li className={styles.row} key={song.id}><span className={styles.resultText} translate="no">{song.artist.name}{" - "}{song.title}</span><button type="button" className={styles.icon} disabled={disabled || Boolean(busy) || exists} title={t(exists ? "Vec je dodato" : "Dodaj pesmu")} aria-label={t(exists ? "Vec je dodato" : "Dodaj pesmu") + ": " + song.title} onClick={async () => {

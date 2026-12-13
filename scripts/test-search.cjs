@@ -7,7 +7,7 @@ const { test, beforeEach } = require("node:test")
 const assert = require("node:assert/strict")
 const path = require("node:path")
 const Module = require("node:module")
-const { prepareSongQuery, songSearchWhere, exactSongWhere, rankSearchResults, songSearchHref, SEARCH_LIMIT, foldSearchText } = require("../lib/songSearch.ts")
+const { prepareSongQuery, songSearchWhere, exactSongWhere, rankSearchResults, songSearchHref, SEARCH_LIMIT, SEARCH_CANDIDATE_LIMIT, foldSearchText, searchPhrase, similarSearchCost } = require("../lib/songSearch.ts")
 const { loadSongSearch, createSongSearchLoader } = require("../lib/songSearchClient.ts")
 const { requestTitle, songRequestHref } = require("../lib/submissions/searchRequest.ts")
 const { safeCallbackUrl } = require("../lib/auth/navigation.ts")
@@ -167,7 +167,26 @@ test("normalized SQL binds hostile inputs, escapes LIKE metacharacters and never
   assert.match(query.text, /normalize\(lower\(/)
   assert.doesNotMatch(query.text, /lyrics|password|email/i)
   assert.match(query.text, /LIMIT \$\d+/)
-  assert.equal(query.values.at(-1), SEARCH_LIMIT)
+  assert.equal(query.values.at(-1), SEARCH_CANDIDATE_LIMIT)
+})
+
+test("Serbian Cyrillic, dotted acronyms and pasted artist-title separators share the same search keys", () => {
+  for (const [first, second] of [["Ђорђе Балашевић", "Djordje Balasevic"], ["Рибља Чорба", "Riblja Corba"], ["Љубав", "Ljubav"], ["Њена", "Njena"], ["Џез", "Dzez"], ["S.A.R.S.", "SARS"], ["S.A.R.S", "sars"], ["don't", "dont"], ["Bajaga — Moji drugovi", "Bajaga moji drugovi"]]) assert.equal(searchPhrase(first), searchPhrase(second))
+  assert.deepEqual(prepareSongQuery("Ђорђе — Словенска").terms, ["djordje", "slovenska"])
+  assert.deepEqual(prepareSongQuery("one two — three four five six").terms, ["one","two","three","four","five","six"])
+  const lists = [song("other", "Popular", "Amar Gile Jašarspahić", 1000), song("band", "Lutka", "S.A.R.S", 1)]
+  assert.equal(rankSearchResults(lists, "SARS")[0].id, "band")
+  assert.equal(rankSearchResults([song("v2", "Slovenska (2)", "Đorđe Balašević", 100), song("base", "Slovenska", "Đorđe Balašević")], "Đorđe Balašević – Slovenska")[0].id, "base")
+})
+
+test("similarity permits small typing mistakes while keeping every other term and rejecting unrelated titles", () => {
+  assert.equal(similarSearchCost(song("hotel", "Hotel California", "Eagles"), ["hotel", "calfornia"]), 1)
+  assert.equal(similarSearchCost(song("earth", "Zemlja", "Ekatarina Velika"), ["zmelja"]), 1)
+  assert.equal(similarSearchCost(song("bal", "Slovenska", "Đorđe Balašević"), ["balasevci"]), 1)
+  for (const terms of [["hotel", "metallica"], ["hit"], ["calabria"], ["ca%fornia"], ["x".repeat(80)]]) assert.equal(similarSearchCost(song("hotel", "Hotel California", "Eagles"), terms), Infinity)
+  const rows = [{...song("near", "Californa", "Eagles", 1),match:"similar",searchCost:1},{...song("far", "Californ", "Eagles",1000),match:"similar",searchCost:2}]
+  const result = rankSearchResults(rows, "California")
+  assert.equal(result[0].id, "near"); assert.equal(result[0].match, "similar"); assert.equal(result[0].searchCost, undefined)
 })
 
 test("client encodes special query characters and uses abortable fetch", async () => {

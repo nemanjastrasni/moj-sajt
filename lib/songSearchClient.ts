@@ -9,7 +9,8 @@ function isSongResult(value: unknown): value is SongSearchResult {
   const song = value as Partial<SongSearchResult>
   return typeof song.id === "string" && typeof song.title === "string" &&
     typeof song.slug === "string" && typeof song.category === "string" &&
-    typeof song.artist?.name === "string" && typeof song.artist?.slug === "string"
+    typeof song.artist?.name === "string" && typeof song.artist?.slug === "string" &&
+    (song.match === undefined || song.match === "similar")
 }
 
 async function fetchSongSearch(query: string, signal: AbortSignal, fetcher: typeof fetch, confirmable: boolean): Promise<SearchResponse> {

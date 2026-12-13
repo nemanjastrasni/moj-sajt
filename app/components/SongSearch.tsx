@@ -37,6 +37,7 @@ export default function SongSearch({ loadResults = loadSongSearch, inlinePopup =
   const requestKey = JSON.stringify([key, retry])
   const current = snapshot.query === requestKey
   const results = prepared.search && current && snapshot.status === "ready" ? snapshot.results : []
+  const similar = results.some(song => song.match === "similar")
   const expanded = open && Boolean(prepared.search || prepared.error)
   const loading = expanded && Boolean(prepared.search) && !current
   const error = prepared.error || (current && snapshot.status === "error" ? snapshot.error : "")
@@ -197,7 +198,8 @@ export default function SongSearch({ loadResults = loadSongSearch, inlinePopup =
           {t("Predloži ovu pesmu")}
         </Link>}
       </div>}
-      <ul ref={list} id={`${id}-results`} role="listbox" aria-label={t("Pronadjene pesme")} aria-busy={loading} style={{ maxHeight: popup.maxHeight }} className="overflow-y-auto overscroll-contain">
+      {similar && <p className="px-4 py-2 text-sm text-gray-300">{t("Slični rezultati — proveri naziv i izvođača.")}</p>}
+      <ul ref={list} id={`${id}-results`} role="listbox" aria-label={t("Pronadjene pesme")} aria-busy={loading} style={{ maxHeight: similar ? Math.max(44, popup.maxHeight - 64) : popup.maxHeight }} className="overflow-y-auto overscroll-contain">
         {results.map((song, index) => <li key={song.id} role="presentation">
           <Link href={songSearchHref(song)} prefetch={false} id={`${id}-result-${index}`} role="option" aria-selected={active === index} tabIndex={-1}
             onMouseEnter={() => setActive(index)} onPointerDown={event => { if (event.pointerType === "mouse") event.preventDefault() }} onClick={() => { confirmSongSearch(snapshot.receipt); setOpen(false); onActiveChange?.(false); if (mobileCollapsible) input.current?.blur(); onNavigate?.() }}
