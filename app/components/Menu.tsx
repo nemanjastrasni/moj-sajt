@@ -32,7 +32,7 @@ const links = [
   { href: "/biografija", label: "Biografija" },
   { href: "/kontakt", label: "Kontakt" },
 ]
-const mobileIcons = { Home: House, Pesme: Music2, Plejliste: ListMusic, Akordi: Guitar, Biografija: BookOpen, Kontakt: Mail, admin: Shield }
+const mobileIcons = { Home: House, Pesme: Music2, Plejliste: ListMusic, Akordi: Guitar, Biografija: BookOpen, Kontakt: Mail, ADMIN: Shield }
 const accountLinks = [
   { href: "/profile", label: "Profil", icon: UserRound },
   { href: "/profile/plejliste", label: "Moje plejliste", icon: ListMusic },
@@ -124,7 +124,7 @@ function HeaderNavigation({ session, status, pathname, online }: {
     return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape) }
   }, [open, openPesme, mobileOpen])
 
-  const items = session?.user?.role === "admin" ? [...links, { href: "/admin", label: "admin" }] : links
+  const items = session?.user?.role === "admin" ? [...links, { href: "/admin", label: "ADMIN" }] : links
   const current = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/")
 
   return <div ref={navigation} className="responsive-header" data-home={pathname === "/"}>
@@ -180,7 +180,7 @@ function HeaderNavigation({ session, status, pathname, online }: {
           <Link href="/moji-predlozi" prefetch={false} onClick={close} className="guitar-dropdown-link">{t("Moji predlozi")}</Link>
           <Link href="/profile/plejliste" prefetch={false} onClick={close} className="guitar-dropdown-link">{t("Moje plejliste")}</Link>
           <Link href="/listening-playlist" prefetch={false} onClick={close} className="guitar-dropdown-link">{t("Moja muzika")}</Link>
-          {session.user?.role === "admin" && <Link href="/admin" prefetch={false} onClick={close} className="guitar-dropdown-link">Admin</Link>}
+          {session.user?.role === "admin" && <Link href="/admin" prefetch={false} onClick={close} className="guitar-dropdown-link">ADMIN</Link>}
           <button type="button" onClick={() => void logout()} className="guitar-dropdown-link w-full text-left text-red-300">{t("Odjavi se")}</button>
         </div>}
       </div>}
