@@ -6,6 +6,7 @@ import { AUDIO_TOOL_CLAIM } from "@/lib/audio-tools"
 import { GUITAR_STRINGS, noteName, stringChoice, tunerError, type StringChoice, type TunerReading } from "@/lib/tuner/model"
 import { beginTuner } from "@/lib/tuner/session"
 import { useI18n } from "./UiText"
+import TunerPartnerAds from "./TunerPartnerAds"
 import styles from "./TunerButton.module.css"
 
 export default function TunerPanel({ close }: { close: () => void }) {
@@ -70,5 +71,6 @@ export default function TunerPanel({ close }: { close: () => void }) {
     <button type="button" className={styles.start} aria-pressed={phase !== "stopped"} onClick={() => phase === "stopped" ? void start() : stop()}>{phase === "starting" ? <LoaderCircle /> : phase === "listening" ? <Square /> : <Mic />}{t(phase === "stopped" ? "Ukljuci mikrofon" : "Iskljuci mikrofon")}</button>
     {error && <p role="alert" className={styles.error}>{t(error)}</p>}
     <div className={styles.standard}><span>{t("Standardni stim")}</span><span translate="no">{GUITAR_STRINGS.map(string => noteName(string.midi, locale)).join(" · ")}</span><span>A4 = 440 Hz</span></div>
+    <TunerPartnerAds />
   </dialog>
 }
