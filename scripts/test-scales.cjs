@@ -16,6 +16,13 @@ test('independent C-scale fixtures verify every formula and enharmonic spelling'
   'bebop-dominant':['C','D','E','F','G','A','B♭','B'],
   'harmonic-minor':['C','D','E♭','F','G','A♭','B'],
   chromatic:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],
+  phrygian:['C','D♭','E♭','F','G','A♭','B♭'],lydian:['C','D','E','F♯','G','A','B'],
+  locrian:['C','D♭','E♭','F','G♭','A♭','B♭'],
+  'phrygian-dominant':['C','D♭','E','F','G','A♭','B♭'],
+  'double-harmonic':['C','D♭','E','F','G','A♭','B'],
+  'hungarian-minor':['C','D','E♭','F♯','G','A♭','B'],
+  'lydian-dominant':['C','D','E','F♯','G','A','B♭'],
+  altered:['C','D♭','D♯','E','G♭','A♭','B♭'],
  }
  assert.deepEqual(scales.map(s=>s.id).sort(),Object.keys(expected).sort())
  for(const scale of scales){assert.deepEqual(scaleNotes(0,scale).map(n=>n.name),expected[scale.id],scale.id);assert.equal(new Set(scale.intervals).size,scale.intervals.length)}
@@ -23,7 +30,8 @@ test('independent C-scale fixtures verify every formula and enharmonic spelling'
  assert.deepEqual(scaleNotes(1,scaleById('major')).map(n=>n.name),['D♭','E♭','F','G♭','A♭','B♭','C'])
 })
 
-test('all 168 combinations preserve pitch spelling, fret position, octaves and reachable suggested fingerings',()=>{
+test('all 264 combinations preserve pitch spelling, fret position, octaves and reachable suggested fingerings',()=>{
+ assert.equal(scales.length*12,264)
  const natural={C:0,D:2,E:4,F:5,G:7,A:9,B:11}
  for(let root=0;root<12;root++)for(const scale of scales){
   const notes=scaleNotes(root,scale),wanted=new Set(notes.map(n=>n.pitch))
@@ -39,6 +47,17 @@ test('all 168 combinations preserve pitch spelling, fret position, octaves and r
   assert.deepEqual(scaleSequence(root,scale,'down'),[...up].reverse())
   if(position.fingering)for(const midi of up)assert.ok(position.positions.some(note=>note.midi===midi),`${root}/${scale.id}/${midi}`)
  }
+})
+
+test('new modes match their parent scales and preserve the distinction between dominant and double harmonic',()=>{
+ const mode=(id,start)=>{const intervals=scaleById(id).intervals;return [...intervals.slice(start),...intervals.slice(0,start)].map(n=>pitchClass(n-intervals[start]))}
+ for(const [id,parent,start] of [['phrygian','major',2],['lydian','major',3],['locrian','major',6],['phrygian-dominant','harmonic-minor',4],['lydian-dominant','jazz-minor',3],['altered','jazz-minor',6],['hungarian-minor','double-harmonic',3]]){
+  assert.deepEqual(scaleById(id).intervals,mode(parent,start),id)
+  for(let root=0;root<12;root++)assert.equal(scalePosition(root,scaleById(id)).fingering,false)
+ }
+ assert.equal(scaleById('double-harmonic').intervals.at(-1),11)
+ assert.equal(scaleById('phrygian-dominant').intervals.at(-1),10)
+ assert.equal(scaleById('minor-pentatonic').id,scales[0].id,'keep the initial selection unchanged')
 })
 
 test('pentatonic A box is a practical reference and chromatic and symmetric collections are explicit',()=>{
@@ -116,7 +135,7 @@ test('initial page renders all root choices and a usable fretboard without start
  }
  try{
   const Explorer=require('../app/components/ScaleExplorer.tsx').default,$=load(renderToStaticMarkup(React.createElement(Explorer)))
-  assert.equal($('fieldset button').length,12);assert.equal($('select').first().find('option').length,14)
+  assert.equal($('fieldset button').length,12);assert.equal($('select').first().find('option').length,22)
   assert.match($('h2').text(),/C.*Molska pentatonika/);assert.match($.text(),/C – E♭ – F – G – B♭/)
   assert.ok($('button[aria-label*="žica"]').length>20);assert.equal($('button[aria-pressed=true]').first().text(),'C')
  }finally{Module._load=original}
