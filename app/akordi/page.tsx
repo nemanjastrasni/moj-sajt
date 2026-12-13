@@ -21,6 +21,8 @@ export default function AkordiPage() {
         <h1 className="text-3xl font-bold"><UiText text="Akordi za gitaru" /></h1>
         <p><GuideText text={{ sr: "Izaberi osnovni ton za više varijanti hvata. Ako tek počinješ, uporedi otvorene akorde u tabeli i isprobaj ih u pesmama za vežbanje.", en: "Choose a root note for more chord shapes. If you are starting out, compare the open chords in the table and try them in the practice songs." }} /></p>
         <nav className={styles.links}>
+          <Link href="/skola-gitare" prefetch={false}><GuideText text={{sr:"Škola gitare",en:"Guitar school"}} /></Link>
+          <Link href="/skale" prefetch={false}><GuideText text={{sr:"Skale sa zvukom",en:"Scales with audio"}} /></Link>
           <a href="#svi-akordi"><GuideText text={{ sr: "Izaberi osnovni ton", en: "Choose a root note" }} /></a>
           <a href="#tabela-akorda"><GuideText text={{ sr: "Tabela osnovnih akorda", en: "Basic chord chart" }} /></a>
           <a href={`#${guitarPracticeSectionId}`}><GuideText text={{ sr: "Pesme za vežbanje", en: "Practice songs" }} /></a>

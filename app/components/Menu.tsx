@@ -6,6 +6,7 @@ import Link from "./LocalizedLink"
 import { signOut, useSession } from "next-auth/react"
 import { usePathname, useRouter } from "next/navigation"
 import { publicPathname } from "@/lib/navigation/pathname"
+import { translatedRoute } from "@/lib/i18n/routes"
 import type { Session } from "next-auth"
 import { BookOpen, ChevronDown, ChevronRight, ClipboardList, FilePlus2, Globe2, Guitar, Headphones, House, ListMusic, LogIn, LogOut, Mail, Menu as MenuIcon, MicVocal, Music2, Shield, Smartphone, UserRound, X } from "lucide-react"
 import { useI18n } from "./UiText"
@@ -28,11 +29,11 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/pesme", label: "Pesme" },
   { href: "/plejliste", label: "Plejliste" },
-  { href: "/akordi", label: "Akordi" },
+  { href: "/skola-gitare", label: "Škola gitare" },
   { href: "/biografija", label: "Biografija" },
   { href: "/kontakt", label: "Kontakt" },
 ]
-const mobileIcons = { Home: House, Pesme: Music2, Plejliste: ListMusic, Akordi: Guitar, Biografija: BookOpen, Kontakt: Mail, ADMIN: Shield }
+const mobileIcons = { Home: House, Pesme: Music2, Plejliste: ListMusic, "Škola gitare": Guitar, Biografija: BookOpen, Kontakt: Mail, ADMIN: Shield }
 const accountLinks = [
   { href: "/profile", label: "Profil", icon: UserRound },
   { href: "/profile/plejliste", label: "Moje plejliste", icon: ListMusic },
@@ -125,7 +126,8 @@ function HeaderNavigation({ session, status, pathname, online }: {
   }, [open, openPesme, mobileOpen])
 
   const items = session?.user?.role === "admin" ? [...links, { href: "/admin", label: "ADMIN" }] : links
-  const current = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/")
+  const activePath = translatedRoute(pathname)?.sr ?? pathname
+  const current = (href: string) => href === "/" ? activePath === "/" : href === "/skola-gitare" ? ["/skola-gitare","/akordi","/skale","/vodici","/stimer"].some(section=>activePath===section||activePath.startsWith(section+"/")) : activePath === href || activePath.startsWith(href + "/")
 
   return <div ref={navigation} className="responsive-header" data-home={pathname === "/"}>
     <div className="guitar-nav mobile-guitar-bar">

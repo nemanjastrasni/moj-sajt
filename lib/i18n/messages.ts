@@ -1,5 +1,6 @@
 // Only explicitly marked interface copy is translated; song/user content never passes here.
 export const english: Record<string, string> = {
+  "Škola gitare": "Guitar school",
   "Poslednja poseta": "Last visit",
   "Hosting nije dostavio zemlju": "Hosting did not provide a country",
   "Samo dok je online": "Only while online",

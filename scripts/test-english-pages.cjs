@@ -19,6 +19,7 @@ let home,about,chords,guides,detail,tuner,srTuner,LocaleProvider,routes,maps,met
 try{
   home=require('../app/en/page.tsx');about=require('../app/en/about/page.tsx');chords=require('../app/en/guitar-chords/page.tsx');guides=require('../app/en/guides/page.tsx');detail=require('../app/en/guides/[slug]/page.tsx');LocaleProvider=require('../app/components/LocaleProvider.tsx').default;routes=require('../lib/i18n/routes.ts');maps=require('../lib/seo/sitemaps.ts');metadata=require('../lib/seo/metadata.ts');i18n=require('../lib/i18n/index.ts')
   tuner=require('../app/en/guitar-tuner/page.tsx');srTuner=require('../app/stimer/page.tsx')
+  var school=require('../app/en/guitar-school/page.tsx'),scalePage=require('../app/en/guitar-scales/page.tsx')
 }finally{Module._load=original}
 const render=(url,node)=>{pathname=url;return load(renderToStaticMarkup(React.createElement(LocaleProvider,null,node)))}
 
@@ -90,4 +91,16 @@ test('every translated URL has a self canonical, reciprocal language alternates 
     }
   }
   assert.equal(metadata.publicPageMetadata('Artist','Original bio','/biografija/domace/bend').alternates.languages,undefined)
+})
+
+test('guitar school and scale explorer render translated lessons, controls and existing chord links',()=>{
+ const schoolPage=render('/en/guitar-school',school.default())
+ assert.equal(schoolPage('h1').text(),'Guitar school')
+ assert.equal(schoolPage('a[href="/en/guitar-chords"]').length,1)
+ assert.ok(schoolPage('a[href="/en/guitar-scales"]').length)
+ const scale=render('/en/guitar-scales',scalePage.default())
+ assert.equal(scale('h1').text(),'Guitar scales');assert.match(scale('h2').text(),/Minor pentatonic/)
+ assert.equal(scale('select[aria-label="Scale type"] option').length,14)
+ assert.match(scale.text(),/First exercise/);assert.match(scale.text(),/C – E♭ – F – G – B♭/)
+ assert.equal(scale('a[href="/en/guitar-school"]').length,1)
 })

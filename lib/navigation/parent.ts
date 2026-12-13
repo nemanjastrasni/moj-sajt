@@ -74,6 +74,7 @@ export function parentHref(pathname: string | null): string | null {
   if (section === "top-listening-playlists") return "/plejliste"
   if (section === "prijava-povrede") return "/kontakt"
   if (section === "o-nama" || section === "about") return "/kontakt"
+  if (parts.length === 1 && ["akordi","skale","vodici","stimer"].includes(section)) return "/skola-gitare"
   return parts.length === 1 ? "/" : href(parts.slice(0, -1))
 }
 

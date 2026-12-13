@@ -89,6 +89,8 @@ test("admin editing never returns to a legacy redirect that leads back to the ed
 
 test("other section parents are existing indexes, not missing top-list routes", () => {
   const cases = [
+    ["/skale", "/skola-gitare"], ["/akordi", "/skola-gitare"], ["/skola-gitare", "/"],
+    ["/en/guitar-scales", "/en/guitar-school"], ["/en/guitar-chords", "/en/guitar-school"],
     ["/plejliste/id", "/plejliste"], ["/plejliste/kategorija/rock", "/plejliste/kategorija"],
     ["/profile/plejliste", "/profile"], ["/listening-playlist/id", "/listening-playlist"],
     ["/akordi/c", "/akordi"], ["/top-50/domace", "/pesme/domace"],

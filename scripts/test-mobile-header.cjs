@@ -60,6 +60,17 @@ test("only one shared audio/settings control set is mounted for desktop and mobi
   assert.equal($(".language-select select").length, 1)
 })
 
+test("school replaces the old top-level chords link and remains active for chords, scales and English routes",()=>{
+ session=null
+ for(const route of ['/skola-gitare','/akordi','/akordi/A','/skale','/en/guitar-scales','/en/guitar-school']){
+  pathname=route
+  const $=render(React.createElement(Menu))
+  assert.equal($('.desktop-guitar-nav a[href="/skola-gitare"][aria-current="page"]').length,1,route)
+  assert.equal($('.mobile-menu-grid a[href="/skola-gitare"][aria-current="page"]').length,1,route)
+  assert.equal($('.desktop-guitar-nav a[href="/akordi"]').length,0)
+ }
+})
+
 test("compact Back retains the logical parent and an accessible label, and is absent on home", () => {
   pathname = "/akordi/a"
   const $ = render(React.createElement(BackButton, { compact: true }))

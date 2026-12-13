@@ -59,6 +59,7 @@
     "playlists:settings:setup": "node scripts/setup-playlist-settings.cjs",
     "test:metronome": "node --test scripts/test-metronome.cjs",
     "test:tuner": "node --test scripts/test-tuner.cjs",
+    "test:scales": "node --test scripts/test-scales.cjs",
     "test:ads": "node --test scripts/test-partner-ads.cjs scripts/test-ad-expiry.cjs",
     "test:theme": "node --test scripts/test-theme.cjs",
     "test:mobile-header": "node --test scripts/test-mobile-header.cjs",
