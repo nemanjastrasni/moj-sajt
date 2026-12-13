@@ -51,4 +51,10 @@ button.privacy { cursor: pointer; }
 .visibility svg { width: 16px; height: 16px; flex-shrink: 0; }
 .level { font-size: 13px; flex: 0 1 120px; text-align: right; overflow-wrap: anywhere; color: var(--theme-muted, #a1a1aa); }
 .pagination { display: flex; gap: 16px; align-items: center; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+.catalogRow[data-dragging="true"] { position: relative; z-index: 1; background: var(--theme-panel, #191919); }
+.catalogActions { flex-wrap: nowrap; gap: 4px; }
+@media (max-width: 650px) {
+  .catalogRow { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 8px; }
+  .catalogActions { grid-column: 2 / 4; justify-content: flex-end; }
+}
 @media (max-width: 500px) { .visibility > span { display: none; } .actions { gap: 6px; } .dialog { padding: 16px; } .level { flex-basis: 82px; } }
