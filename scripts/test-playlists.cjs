@@ -25,6 +25,17 @@ function sorted(rows, orderBy) {
   })
 }
 const tx = {
+  user: { findUnique: async ({ where }) => state.users.find(user => user.id === where.id) ?? null },
+  $executeRaw: async (strings, ...values) => {
+    assert.ok(strings.join("").includes('UPDATE public."Playlist"'))
+    const [json, userId] = values, ids = JSON.parse(json)
+    let changed = 0
+    for (const [position, id] of ids.entries()) {
+      const row = state.playlists.find(row => row.id === id && row.userId === userId)
+      if (row) { row.position = position; changed++ }
+    }
+    return changed
+  },
   favoritePlaylist: { findUnique: async () => null },
   playlist: {
     findFirst: async args => {
@@ -40,7 +51,11 @@ const tx = {
       }
       return { ...row }
     },
-    findMany: async ({ where }) => state.playlists.filter(row => matches(row, where)).map(row => ({ ...row, songs: state.items.filter(item => item.playlistId === row.id) })),
+    findMany: async ({ where, orderBy }) => {
+      const rows = state.playlists.filter(row => matches(row, where)).map(row => ({ ...row, songs: state.items.filter(item => item.playlistId === row.id) }))
+      if (orderBy?.[0]?.position) rows.sort((a, b) => (a.position ?? -1) - (b.position ?? -1) || (b.createdAt ?? 0) - (a.createdAt ?? 0) || a.id.localeCompare(b.id))
+      return rows
+    },
     create: async ({ data }) => {
       const { songs, ...fields } = data, row = { ...fields, id: "new-" + state.playlists.length }
       state.playlists.push(row)
@@ -96,10 +111,11 @@ Module._load = function(request, parent, isMain) {
   if (request.startsWith("@/")) request = path.join(__dirname, "..", request.slice(2))
   return original.call(this, request, parent, isMain)
 }
-let route, reorder, legacy, pdf, server, page
+let route, reorder, legacy, pdf, server, page, catalogOrder
 try {
   route = require("../app/api/playlist/route.ts")
   reorder = require("../app/api/playlist/reorder/route.ts")
+  catalogOrder = require("../app/api/playlist/catalog-order/route.ts")
   legacy = require("../app/api/remove-song/route.ts")
   pdf = require("../app/api/playlist/[id]/pdf/route.ts")
   server = require("../lib/playlists/server.ts")
@@ -118,6 +134,41 @@ beforeEach(() => {
 })
 const nativeFetch = global.fetch
 afterEach(() => { global.fetch = nativeFetch })
+
+test("personal playlist order persists, keeps songs intact, handles retries and rejects stale/foreign orders", async () => {
+  state.playlists[0].createdAt = 1
+  state.playlists.push({ id: "recent", userId: "one", name: "Recent", createdAt: 2 })
+  const own = async () => (await (await route.GET()).json()).map(row => row.id)
+  const save = (previous, items, headers) => catalogOrder.PUT(req({ previous, items }, "PUT", headers))
+  const songs = structuredClone(state.items)
+  assert.deepEqual(await own(), ["recent", "p"])
+  serialFailures = 1
+  assert.equal((await save(["recent", "p"], ["p", "recent"])).status, 200)
+  assert.deepEqual(await own(), ["p", "recent"])
+  assert.equal((await save(["recent", "p"], ["p", "recent"])).status, 200)
+  state.playlists.push({ id: "latest", userId: "one", name: "Latest", createdAt: 3 })
+  assert.deepEqual(await own(), ["latest", "p", "recent"])
+  for (const [before, after, status] of [
+    [["p", "recent"], ["recent", "p"], 409],
+    [["latest", "p", "other"], ["other", "p", "latest"], 409],
+    [["latest", "p", "recent"], ["p", "p", "latest"], 400],
+    [["latest", "p", "recent"], ["latest", "p"], 400],
+    [["../bad"], ["../bad"], 400],
+  ]) {
+    const snapshot = structuredClone(state)
+    assert.equal((await save(before, after)).status, status)
+    assert.deepEqual(state, snapshot)
+  }
+  assert.equal((await save(["latest", "p", "recent"], ["p", "latest", "recent"], { origin: "https://evil.test" })).status, 403)
+  assert.deepEqual(state.items, songs)
+  assert.equal(state.playlists.find(row => row.id === "other").position, undefined)
+  for (const setup of [() => { session = null }, () => { session = { user: { id: "one" } }; state.users[0].banned = true }, () => { state.users = [] }]) {
+    setup()
+    const snapshot = structuredClone(state)
+    assert.ok([401, 403].includes((await save(["latest", "p", "recent"], ["p", "latest", "recent"])).status))
+    assert.deepEqual(state, snapshot)
+  }
+})
 
 test("playlist validation rejects invalid names, boolean coercion, duplicate/injected reorder IDs", () => {
   assert.equal(validation.playlistName("  More  "), "More")
