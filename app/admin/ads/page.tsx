@@ -61,7 +61,7 @@ export default async function AdminAdsPage({ searchParams }: { searchParams: Pro
         {[7, 30, 90].map(period => <Link key={period} className={period === days ? "ui-button ui-button-primary" : "ui-button"}
           href={href({ days: period, page })} aria-current={period === days ? "page" : undefined} prefetch={false}>{period} dana</Link>)}
       </div>
-      <p className="admin-muted mb-3">Prikazi i klikovi su procene. Podaci se upisuju zbirno i prikazuju po UTC danima.</p>
+      <p className="admin-muted mb-3">Dugmad 7, 30 i 90 dana biraju period statistike, ne trajanje oglasa. Trajanje podešavaš poljima Početak i Kraj. Prikazi i klikovi su procene; podaci se upisuju zbirno i prikazuju po UTC danima.</p>
       {result.rows.length === 0 ? <p>{archive ? "Nema arhiviranih reklama." : "Nema kampanja za prikaz."}</p> :
         <div className="admin-table-scroll" tabIndex={0}>
           <table className={`admin-table ${styles.table}`}>

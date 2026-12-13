@@ -5,6 +5,8 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { adCooperations, adFormats, adPositions, positionKeys, type AdCooperation, type AdFormat, type AdPlacement, type PublicAd } from "@/lib/partnerAds/model"
 import { saveAdAction } from "./actions"
+import { adPlacementHelp } from "@/lib/partnerAds/placement-guide"
+import AdPlacementGuide from "./AdPlacementGuide"
 import styles from "./AdminAds.module.css"
 
 export type AdDraft = {
@@ -96,6 +98,7 @@ export default function AdForm({ ad, imageUpload }: { ad: AdDraft | null; imageU
         <label>Adresa sajta oglašivača <input name="destinationUrl" type="url" className="ui-input" placeholder="https://" maxLength={1000} required defaultValue={ad?.destinationUrl} /></label>
         <label>Tekst dugmeta <input name="buttonText" className="ui-input" maxLength={50} required defaultValue={ad?.buttonText ?? "Pogledaj ponudu"} /></label>
       </div>
+      <p className="admin-muted">Posetilac vidi naziv oglašivača, naslov, opis i dugme na izabranim pozicijama. Dugme otvara adresu oglašivača u novoj kartici. Logo ili baner dodaju sliku uz isti link.</p>
       <div className={styles.twoColumns}>
         <label>Tip saradnje <select name="cooperation" className="ui-input" defaultValue={ad?.cooperation ?? "FREE_PROMOTION"}>
           {Object.entries(adCooperations).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -104,6 +107,7 @@ export default function AdForm({ ad, imageUpload }: { ad: AdDraft | null; imageU
           {Object.entries(adFormats).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
       </div>
+      <p className="admin-muted">Tip saradnje beleži da li je dogovor razmena linkova, besplatna promocija ili plaćena reklama. Ne pokreće naplatu i ne daje automatsku prednost u prikazu.</p>
       {format !== "TEXT" && <div className={styles.fields}>
         {imageUpload ? <label>{format === "LOGO" ? "Logo partnera" : "Slika banera"}
           <input key={format} type="file" accept="image/jpeg,image/png,image/webp" className="ui-input"
@@ -121,17 +125,28 @@ export default function AdForm({ ad, imageUpload }: { ad: AdDraft | null; imageU
       </div>}
       <fieldset className={styles.positions}>
         <legend>Pozicije</legend>
-        <p className="admin-muted">Veći prioritet ide prvi. Ako je prioritet isti, prvi ide manji redosled.</p>
+        <p>Izaberi gde želiš da se oglas pojavi. Možeš uključiti više pozicija; prazna mesta se na javnom sajtu ne prikazuju.</p>
+        <AdPlacementGuide selected={placements} />
+        <details className={styles.placementGuide}>
+          <summary>Šta znače prioritet i redosled?</summary>
+          <p><strong>Prioritet:</strong> veći broj ima prednost nad ostalim oglasima na istoj poziciji. Na primer, 10 ide pre 5 i 0.</p>
+          <p><strong>Redosled:</strong> kada oglasi imaju isti prioritet, manji broj ide prvi. Na primer, 0 ide pre 1 i 2.</p>
+          <p>Ako imaš samo jedan oglas na toj poziciji, ostavi oba polja na <strong>0</strong>. Brojevi ne određuju veličinu, cenu ili trajanje reklame.</p>
+          <p><strong>Nema automatske rotacije.</strong> Pozicija za jedan oglas prikazuje samo prvi po ovim pravilima; ostali se na tom mestu ne vide. Preporučeni partneri i podnožje prikazuju do tri oglasa. Ako su oba broja ista, raspored određuje interna oznaka oglasa.</p>
+        </details>
         {positionKeys.map(position => {
           const existing = ad?.placements.find(place => place.position === position)
           const checked = placements.has(position)
           return <div key={position} className={styles.position}>
-            <label className={styles.check}><input type="checkbox" checked={checked} onChange={event => {
-              const next = new Set(placements)
-              if (event.target.checked) next.add(position)
-              else next.delete(position)
-              setPlacements(next)
-            }} />{adPositions[position].label}</label>
+            <div className={styles.positionInfo}>
+              <label className={styles.check}><input id={`ad-position-${position}`} aria-describedby={`ad-position-help-${position}`} type="checkbox" checked={checked} onChange={event => {
+                const next = new Set(placements)
+                if (event.target.checked) next.add(position)
+                else next.delete(position)
+                setPlacements(next)
+              }} />{adPositions[position].label}</label>
+              <p id={`ad-position-help-${position}`} className="admin-muted">{adPlacementHelp[position]} <strong>Najviše {adPositions[position].limit} {adPositions[position].limit === 1 ? "oglas" : "oglasa"} istovremeno.</strong></p>
+            </div>
             <label>Prioritet <input aria-label={`Prioritet · ${adPositions[position].label}`} className="ui-input" type="number" min={0} max={9999} name={position + "-priority"} defaultValue={existing?.priority ?? 0} disabled={!checked} /></label>
             <label>Redosled <input aria-label={`Redosled · ${adPositions[position].label}`} className="ui-input" type="number" min={0} max={9999} name={position + "-order"} defaultValue={existing?.sortOrder ?? 0} disabled={!checked} /></label>
           </div>
@@ -143,6 +158,7 @@ export default function AdForm({ ad, imageUpload }: { ad: AdDraft | null; imageU
       </div>
       <p className="admin-muted">Vreme Srbije. Prazan početak omogućava prikaz odmah po aktiviranju. Prazan kraj znači da nema zakazanog isteka.</p>
       <label className={styles.check}><input name="active" type="checkbox" defaultChecked={ad?.active ?? false} /> Aktivna</label>
+      <p className="admin-muted">Za javni prikaz sačuvaj oglas kao aktivan, izaberi najmanje jednu poziciju i proveri da je u periodu prikazivanja. Ako je pozicija popunjena, prednost određuju prioritet i redosled.</p>
       <label>Interne napomene <textarea name="notes" className="ui-input" rows={3} maxLength={2000} defaultValue={ad?.notes} /></label>
       <div className="admin-row-actions">
         <button type="submit" className="ui-button ui-button-primary">{pending ? "Čuvam…" : "Sačuvaj reklamu"}</button>
@@ -160,6 +176,7 @@ export default function AdForm({ ad, imageUpload }: { ad: AdDraft | null; imageU
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {preview && <div className={styles.preview} aria-label="Pregled reklame">
+      <p className="admin-muted">Primer izgleda kartice. Nije potvrda da je oglas objavljen; mesto prikaza zavisi od izabranih pozicija i uslova iznad.</p>
       <p className="admin-muted">Promotivni sadržaj</p>
       {/* Uploaded samples and local file previews are already sized by CSS. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
