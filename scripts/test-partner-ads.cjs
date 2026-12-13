@@ -66,12 +66,13 @@ Module._load = function(request, parent, main) {
   if (request.startsWith("@/")) return initialLoad.call(this, path.join(root, request.slice(2)), parent, main)
   return initialLoad.call(this, request, parent, main)
 }
-let server, tokens, images, statsRoute, imagesRoute
+let server, tokens, images, statsRoute, imagesRoute, tunerRoute
 try {
   server = require("../lib/partnerAds/server.ts")
   tokens = require("../lib/partnerAds/tokens.ts")
   images = require("../lib/partnerAds/images.ts")
   statsRoute = require("../app/api/partner-ads/events/route.ts")
+  tunerRoute = require("../app/api/partner-ads/tuner/route.ts")
   imagesRoute = require("../app/api/admin/ads/images/route.ts")
 } finally {
   Module._load = initialLoad
@@ -93,6 +94,40 @@ test("only public HTTPS destinations with real domain syntax are accepted", () =
     "https://[::1]", "https://a.local", "https://www.gitarakordi.com", "https://music.rs:444", "https://foo@music.rs", "https://a.rs/ a", "https://a.rs\\b"]) {
     assert.equal(model.validatedAdUrl(value), null, value)
   }
+})
+
+test("the tuner endpoint serves only current tuner placements to guests and excludes private fields", async () => {
+  state.auth = 401
+  const base = { ...adInput, id: firstId, startsAt: null, endsAt: null, media: null, placements: [{ position: "TUNER", priority: 0, sortOrder: 0 }] }
+  state.catalog = [
+    base,
+    { ...base, id: secondId, title: "Footer only", placements: [{ position: "FOOTER", priority: 0, sortOrder: 0 }] },
+    { ...base, title: "Expired", endsAt: new Date(Date.now() - 1000) },
+    { ...base, title: "Future", startsAt: new Date(Date.now() + 86400000) },
+  ]
+  const response = await tunerRoute.GET()
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get("cache-control"), "no-store")
+  const ads = await response.json()
+  assert.equal(ads.length, 1)
+  assert.equal(ads[0].id, firstId)
+  assert.equal(ads[0].position, "TUNER")
+  assert.deepEqual(tokens.verifyAdEvent(ads[0].eventToken, Date.now()), { id: firstId, position: "TUNER" })
+  assert.doesNotMatch(JSON.stringify(ads), /Interna beleška|notes|cooperation|priority|sortOrder/)
+})
+
+test("the tuner endpoint honors disabled advertising and fails quietly without exposing database errors", async () => {
+  process.env.PARTNER_ADS_ENABLED = "0"
+  let response = await tunerRoute.GET()
+  assert.equal(response.status, 200)
+  assert.deepEqual(await response.json(), [])
+  assert.deepEqual(calls, [])
+  process.env.PARTNER_ADS_ENABLED = "1"
+  state.databaseDown = true
+  response = await tunerRoute.GET()
+  assert.equal(response.status, 503)
+  assert.deepEqual(await response.json(), [])
+  assert.equal(response.headers.get("cache-control"), "no-store")
 })
 
 test("the schedule uses Belgrade wall time and [start, end) boundaries", () => {
