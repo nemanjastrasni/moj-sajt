@@ -6,9 +6,9 @@ export class ScaleAudio {
   private timers = new Set<ReturnType<typeof setTimeout>>()
   private clock: ReturnType<typeof setInterval> | null = null
   private stopped = false
-  constructor(private context: AudioContext, private step: (midi: number) => void, private complete: () => void) {}
+  constructor(private context: AudioContext, private step: (midi: number, index: number) => void, private complete: () => void) {}
   start(settings: Settings) {
-    if (!settings.notes.length || settings.notes.length > 32 || settings.notes.some(midi=>!Number.isInteger(midi)||midi<0||midi>127) || !Number.isFinite(settings.bpm) || settings.bpm<40 || settings.bpm>240 || !Number.isFinite(settings.volume) || settings.volume<0 || settings.volume>100) throw Error("Invalid scale audio settings")
+    if (!settings.notes.length || settings.notes.length > 64 || settings.notes.some(midi=>!Number.isInteger(midi)||midi<0||midi>127) || !Number.isFinite(settings.bpm) || settings.bpm<40 || settings.bpm>240 || !Number.isFinite(settings.volume) || settings.volume<0 || settings.volume>100) throw Error("Invalid scale audio settings")
     if (this.clock || this.stopped) throw Error("Scale audio already used")
     let index = 0, next = this.context.currentTime + .06
     const beat = 60 / settings.bpm
@@ -29,7 +29,8 @@ export class ScaleAudio {
         const midi = settings.notes[index % settings.notes.length], time = next
         this.voice(midiFrequency(midi), time, Math.min(.8,beat*.8), settings.volume/100*.12, "triangle")
         if (settings.click) this.voice(index % 4 === 0 ? 1320 : 880,time,.025,settings.volume/100*.07,"sine")
-        this.later(time,()=>{if(this.context.currentTime-time<.2)this.step(midi)})
+        const stepIndex = index % settings.notes.length
+        this.later(time,()=>{if(this.context.currentTime-time<.2)this.step(midi,stepIndex)})
         index++; next += beat
       }
     }

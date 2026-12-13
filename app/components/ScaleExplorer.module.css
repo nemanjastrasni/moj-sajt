@@ -25,6 +25,12 @@
 .cell[data-marker=true] { background:rgb(255 255 255 / 4%); }
 .note { width:29px;height:29px;padding:0;border-radius:50%;border:1px solid #8da1b4;background:#50657c;color:#fff;font-size:11px;font-weight:600;cursor:pointer; }
 .note[data-root=true] { background:#078440;border:2px solid #8ce8ad;font-weight:800; }
+.note[data-second=true]:not([data-root=true]) { background:#655085;border-color:#ccb2ee; }
+.note[data-shared=true] { border:3px double #fff; }
+.connectionHelp { border:1px solid var(--theme-line,#46515c);border-radius:10px;padding:14px;margin-top:18px; }
+.connectionHelp h3 { font-weight:700;font-size:18px; }
+.connectionHelp ol { padding-left:22px;line-height:1.65; }
+.connectionHelp li { margin:8px 0; }
 .note[data-playing=true] { outline:3px solid #ffd05a;outline-offset:2px; }
 .note:focus-visible,.roots button:focus-visible { outline:3px solid #ffd05a;outline-offset:2px; }
 .scrollHint { color:var(--theme-muted,#aab4bc);font-size:12px; }
