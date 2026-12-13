@@ -7,17 +7,19 @@ const assert = require("node:assert/strict")
 const Module = require("node:module")
 const path = require("node:path")
 const { NextResponse } = require("next/server")
+const { Prisma } = require("@prisma/client")
 const model = require("../lib/presence/model.ts")
 const { SubmissionError } = require("../lib/submissions/validation.ts")
 const now = Date.now(), visitor = "12345678-1234-4234-8234-123456789012"
 const row = (id, user, age, country = "RS") => ({ visitor_id: id, user_id: user, last_seen: new Date(now - age), country_code: country })
-let rows, session, admin, down, queries, writes, checks
+let rows, lastVisits, historyFailure, session, admin, down, queries, writes, checks
 const prisma = {
-  $executeRaw: async (strings, ...values) => { if (down) throw Error("private-db-secret"); writes.push({ sql: strings.join("?"), values }); return 1 },
+  $executeRaw: async (strings, ...values) => { if (down) throw Error("private-db-secret"); if (historyFailure && strings.join('').includes('user_last_presence')) throw historyFailure; writes.push({ sql: strings.join("?"), values }); return 1 },
   $queryRaw: async query => {
     if (down) throw Error("private-db-secret")
     queries.push(query)
-    return query.text.includes("COUNT(DISTINCT") ? [{ logged_in: 2, guests: 1 }] : rows
+    if (historyFailure && query.text.includes('FROM public.user_last_presence')) throw historyFailure
+    return query.text.includes("COUNT(DISTINCT") ? [{ logged_in: 2, guests: 1 }] : query.text.includes("FROM public.user_last_presence") ? lastVisits : rows
   },
 }
 const original = Module._load
@@ -38,7 +40,7 @@ try {
   route = require("../app/api/online/route.ts")
   adminRoute = require("../app/api/admin/online/route.ts")
 } finally { Module._load = original }
-beforeEach(() => { process.env.NEXTAUTH_URL="https://site.test";delete process.env.SITE_URL;rows = [row(visitor, "u1", 10000), row("device2", "u1", 20000, "DE"), row("device3", "u2", 10000), row("guest", null, 30000), row("stale", null, 180000)]; session = null; admin = false; down = false; queries = []; writes = []; checks = 0 })
+beforeEach(() => { process.env.NEXTAUTH_URL="https://site.test";delete process.env.SITE_URL;rows = [row(visitor, "u1", 10000), row("device2", "u1", 20000, "DE"), row("device3", "u2", 10000), row("guest", null, 30000), row("stale", null, 180000)]; lastVisits = []; historyFailure = null; session = null; admin = false; down = false; queries = []; writes = []; checks = 0 })
 
 test("one user on two devices counts once, guests by browser, and totals always add up", () => {
   const result = model.presenceSnapshot(rows, now)
@@ -143,4 +145,75 @@ test('presence cleanup is shared and throttled; HTTP paths never provision table
 test('Render heartbeat accepts the trusted public origin and emits a secure cookie',async()=>{
  const before=process.env.NEXTAUTH_URL;process.env.NEXTAUTH_URL='https://www.gitarakordi.com'
  try{const result=await route.POST(new Request('http://localhost:10000/api/online',{method:'POST',headers:{origin:'https://www.gitarakordi.com','sec-fetch-site':'same-origin'}}));assert.equal(result.status,200);assert.match(result.headers.get('set-cookie'),/Secure/);writes.length=0;assert.equal((await route.POST(new Request('http://localhost:10000/api/online',{method:'POST',headers:{origin:'https://evil.test','x-forwarded-host':'evil.test'}}))).status,403);assert.equal(writes.length,0)}finally{if(before===undefined)delete process.env.NEXTAUTH_URL;else process.env.NEXTAUTH_URL=before}
+})
+
+test('last visit survives expired presence and logout without making accounts online or retaining countries', async () => {
+  admin = true
+  const previous = new Date(now - 3 * 86400000).toISOString()
+  rows = [row('current', 'u1', 1000, 'RS')]
+  lastVisits = [{ user_id: 'offline', last_seen: previous }, { user_id: 'u1', last_seen: new Date(now - 5000) }]
+  const snapshot = await server.getAdminPresence()
+  assert.equal(snapshot.loggedIn, 1)
+  assert.deepEqual(snapshot.users.offline, { online: false, lastSeen: previous, countries: [] })
+  assert.equal(snapshot.users.u1.lastSeen, new Date(now - 1000).toISOString())
+  assert.ok(model.validSnapshot(snapshot))
+  rows = []
+  const afterLogout = await server.getAdminPresence()
+  assert.equal(afterLogout.loggedIn, 0)
+  assert.equal(afterLogout.users.u1.online, false)
+  assert.ok(afterLogout.users.u1.lastSeen)
+  assert.deepEqual(afterLogout.users.u1.countries, [])
+  assert.doesNotMatch(JSON.stringify(model.publicPresence(afterLogout)), /offline|lastSeen|countries/)
+})
+
+test('only signed-in heartbeats persist one timestamp per existing active account; logout does not erase it', async () => {
+  await server.recordPresence(visitor, 'u1', 'RS')
+  const stored = writes.find(write => write.sql.includes('INSERT INTO public.user_last_presence'))
+  assert.deepEqual(stored.values, ['u1'])
+  assert.match(stored.sql, /AND NOT banned/)
+  assert.match(stored.sql, /ON CONFLICT \(user_id\)/)
+  assert.match(stored.sql, /GREATEST/)
+  writes = []
+  await server.recordPresence(visitor, null, null)
+  assert.equal(writes.length, 1)
+  assert.doesNotMatch(writes[0].sql, /user_last_presence/)
+  await server.getPresenceCounts()
+  assert.ok(!queries.some(query => query.text.includes('user_last_presence')))
+})
+
+test('last visit labels use seconds, minutes, hours and days with invalid dates rejected', () => {
+  assert.match(model.visitAge(new Date(now - 20000).toISOString(), now, 'en'), /20 sec/)
+  assert.match(model.visitAge(new Date(now - 120000).toISOString(), now, 'en'), /2 min/)
+  assert.match(model.visitAge(new Date(now - 7200000).toISOString(), now, 'en'), /2 hours/)
+  assert.match(model.visitAge(new Date(now - 3 * 86400000).toISOString(), now, 'en'), /3 days/)
+  assert.equal(model.visitAge('invalid', now), null)
+})
+
+test('Render reads only country metadata from its edge; local requests never trust geo headers', () => {
+  const {requestCountry} = require('../lib/presence/country.ts')
+  const previous = {VERCEL:process.env.VERCEL, RENDER:process.env.RENDER}
+  const req = country => new Request('https://site.test', {headers:{'cf-ipcountry':country,'x-vercel-ip-country':'US'}})
+  try {
+    delete process.env.VERCEL;delete process.env.RENDER
+    assert.equal(requestCountry(req('RS')),null)
+    process.env.RENDER='true'
+    assert.equal(requestCountry(req('rs')),'RS')
+    assert.equal(requestCountry(req('XX')),null)
+    process.env.VERCEL='1'
+    assert.equal(requestCountry(req('RS')),'US')
+  } finally { for (const [key,value] of Object.entries(previous)) {if(value===undefined)delete process.env[key];else process.env[key]=value} }
+})
+
+test('an unapplied history migration does not break online counts and is explicitly reported to the admin', async () => {
+  admin = true
+  session = { user: { id: 'u1' } }
+  historyFailure = new Prisma.PrismaClientKnownRequestError('missing history table', {code:'P2010',clientVersion:'test',meta:{code:'42P01'}})
+  assert.equal((await route.POST(new Request('https://site.test/api/online',{method:'POST'}))).status,200)
+  const snapshot = await server.getAdminPresence()
+  assert.equal(snapshot.lastVisitHistoryAvailable,false)
+  assert.equal(snapshot.loggedIn,2)
+  assert.ok(model.validSnapshot(snapshot))
+  assert.equal(model.publicPresence(snapshot).lastVisitHistoryAvailable,undefined)
+  historyFailure = new Error('private-history-db-failure')
+  assert.equal((await adminRoute.GET()).status,503)
 })

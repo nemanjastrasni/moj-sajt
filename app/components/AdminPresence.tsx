@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { RefreshCw } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useI18n } from "./UiText"
-import { countryName, PRESENCE_EVENT, publicPresence, validSnapshot, type PresenceSnapshot } from "@/lib/presence/model"
+import { countryName, PRESENCE_EVENT, publicPresence, validSnapshot, visitAge, type PresenceSnapshot } from "@/lib/presence/model"
 import styles from "./AdminPresence.module.css"
 
 const Context = createContext<{ snapshot: PresenceSnapshot | null; now: number } | null>(null)
@@ -48,6 +48,10 @@ export function AdminPresenceProvider({ initial, children }: { initial: Presence
       </div>
       <button type="button" onClick={() => void load()} disabled={busy} className={styles.refresh} title={t("Osvezi prisustvo")} aria-label={t("Osvezi prisustvo")}><RefreshCw size={18} className={busy ? "animate-spin" : ""} /></button>
       <p className={styles.meta}>{t("Aktivnost u poslednja 2 minuta")}{snapshot ? ` · ${t("Osvezeno")}: ${new Date(snapshot.checkedAt).toLocaleTimeString("sr-Latn", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Belgrade" })}` : ""}</p>
+      <p className={styles.meta}>{t("Zemlja je dostupna samo za online posete kada je hosting dostavi.")}</p>
+      {snapshot && (snapshot.lastVisitHistoryAvailable === false
+        ? <p role="alert" className={styles.error}>{t("Čuvanje poslednje posete još nije uključeno. Potrebno je dovršiti podešavanje evidencije.")}</p>
+        : <p className={styles.meta}>{t("Poslednja poseta se čuva i posle odjave. Stare posete pre uključivanja evidencije nisu poznate.")}</p>)}
       {(error || !snapshot) && <p role="alert" className={styles.error}>{t(error || "Prisustvo trenutno nije dostupno. Podaci mozda nisu azurni.")}</p>}
     </section>
     {children}
@@ -63,8 +67,8 @@ export function UserPresenceCells({ userId }: { userId: string }) {
   const snapshot = context?.snapshot, user = snapshot?.users[userId]
   return <>
     <td data-label="Online" className="p-2"><span className={styles.status}><span aria-hidden="true" className={styles.dot + (user?.online ? " " + styles.online : "")} />{!snapshot ? "-" : user?.online ? "Online" : "Offline"}</span></td>
-    <td data-label={t("Zemlja posete (priblizno)")} className="p-2">{user?.online ? user.countries.map(code => countryName(code, locale)).filter(Boolean).join(", ") || t("Nepoznato") : "-"}</td>
-    <td data-label={t("Poslednja aktivnost")} className="p-2 whitespace-nowrap">{ago(user?.lastSeen, context?.now ?? 0)}</td>
+    <td data-label={t("Zemlja posete (priblizno)")} className="p-2">{!snapshot ? "-" : user?.online ? user.countries.map(code => countryName(code, locale)).filter(Boolean).join(", ") || t("Hosting nije dostavio zemlju") : t("Samo dok je online")}</td>
+    <td data-label={t("Poslednja poseta")} className="p-2">{!snapshot ? "-" : user?.lastSeen ? <time dateTime={user.lastSeen} title={new Date(user.lastSeen).toLocaleString(locale === "en" ? "en-GB" : "sr-Latn", { timeZone: "Europe/Belgrade" })}>{visitAge(user.lastSeen, context?.now ?? 0, locale)}</time> : t("Nema zabeležene posete")}</td>
   </>
 }
 export function GuestPresenceList() {

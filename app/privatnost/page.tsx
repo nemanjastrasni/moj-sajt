@@ -25,6 +25,7 @@ const sections = [
     paragraphs: [
       "Brojač prisutnih koristi nasumičan identifikator posetioca u kolačiću ga_visitor, sa trajanjem od 30 minuta, i poslednje javljanje sajtu. Kod prijavljenih posetilaca zapis se povezuje sa nalogom. Administrator vidi nedavno prisutne naloge; javno se prikazuju samo brojevi. Kada hosting pouzdano dostavi oznaku države posete, kratkotrajni zapis može sadržati i tu približnu državu. Ova funkcija ne čuva GPS lokaciju ili istoriju kretanja.",
       "Zapisi prisustva stariji od deset minuta čiste se tokom narednih zahteva za pregled prisustva. Bez novih zahteva fizičko brisanje može sačekati; zastareli zapisi ne ulaze u broj trenutno prisutnih.",
+      "Za prijavljeni nalog zasebno čuvamo samo vreme poslednje zabeležene posete kako bi administrator imao pregled i kada korisnik nije online. Novi dolazak zamenjuje prethodno vreme; ne čuvamo niz poseta, IP adresu, zemlju ili istoriju pregledanja u ovoj evidenciji. Ovaj podatak ostaje do brisanja naloga i dostupan je samo administratoru.",
       "Dodatno merenje povratka i korišćenja plejlista podrazumevano je isključeno. Možeš ga uključiti ili isključiti na profilu. Beleže se ID naloga, dan aktivnosti, odluka o uključivanju i dnevne oznake korišćenja pesme iz plejliste, režima sviranja ili muzike. U tu statistiku ne upisujemo nazive ili identifikatore pesama i lista, istoriju pretrage ili IP adresu. Podaci su povezani sa nalogom; administrator vidi zbirni izveštaj.",
       "Statistika koristi poslednjih 90 UTC kalendarskih dana. Stariji dnevni zapisi čiste se pri narednom merenju ili izradi izveštaja. Isključivanje na profilu briše dotadašnje dnevne zapise i početak perioda merenja; odluka o isključivanju ostaje uz nalog. Ostale funkcije rade i bez uključivanja ove statistike.",
     ],
@@ -68,7 +69,7 @@ const sections = [
 export default function PrivacyPage() {
   return <article className="mx-auto max-w-3xl py-8 leading-relaxed" lang="sr-Latn">
     <h1 className="mb-3 text-2xl font-bold">Politika privatnosti — GitarAkordi</h1>
-    <p className="text-sm text-gray-400">Poslednja izmena: 11. decembar 2026.</p>
+    <p className="text-sm text-gray-400">Poslednja izmena: 13. decembar 2026.</p>
     <p className="mt-4">Ovo obaveštenje važi za sajt GitarAkordi i njegovu aplikaciju za telefon, uključujući offline funkcije. Sajt vodi {PUBLIC_OPERATOR_NAME}, fizičko lice iz Srbije.</p>
     <p className="mt-3">Kontakt za privatnost: <a href={CONTACT_MAILTO} className="break-all underline">{PUBLIC_CONTACT_EMAIL}</a>.</p>
     <Link href="/brisanje-naloga" className="ui-button mt-5">Zatraži brisanje naloga i podataka</Link>

@@ -5,8 +5,9 @@ import { SubmissionError } from "@/lib/submissions/validation"
 import AdminUsersView from "./AdminUsersView"
 
 export const dynamic = "force-dynamic"
-export default async function AdminUsersPage() {
+export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<{ status?: string | string[] }> }) {
   const actor = await requireSongAdmin()
+  const status = (await searchParams).status === "blocked" ? "blocked" : "active"
   const users = await prisma.user.findMany({
     select: { id: true, name: true, email: true, city: true, birthYear: true, image: true, role: true, banned: true, createdAt: true },
     orderBy: { createdAt: "desc" },
@@ -14,5 +15,5 @@ export default async function AdminUsersPage() {
   let snapshot = null
   try { snapshot = await getAdminPresence() }
   catch (error) { if (error instanceof SubmissionError) throw error }
-  return <AdminUsersView users={users} actorId={actor.id} snapshot={snapshot} />
+  return <AdminUsersView users={users} actorId={actor.id} snapshot={snapshot} status={status} />
 }

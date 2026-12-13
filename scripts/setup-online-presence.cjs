@@ -15,14 +15,16 @@ async function main() {
     const before = (await client.query("SELECT column_name, data_type FROM information_schema.columns WHERE table_schema='public' AND table_name='online_presence' ORDER BY ordinal_position")).rows
     const existing = before.find(column => column.column_name === "country_code")
     if (existing && existing.data_type !== "text") throw Error("Unexpected country_code type")
-    if (!values.apply) { await client.query("ROLLBACK"); console.log(JSON.stringify({ apply: false, hasPresenceTable: before.length > 0, countryColumnExists: Boolean(existing), plannedChange: "Add nullable country_code TEXT only; no user/song/playlist changes" })); return }
+    const lastVisitColumns = (await client.query("SELECT column_name, data_type FROM information_schema.columns WHERE table_schema='public' AND table_name='user_last_presence' ORDER BY ordinal_position")).rows
+    if (lastVisitColumns.length && (lastVisitColumns.find(column => column.column_name === "user_id")?.data_type !== "text" || lastVisitColumns.find(column => column.column_name === "last_seen")?.data_type !== "timestamp with time zone")) throw Error("Unexpected user_last_presence schema")
+    if (!values.apply) { await client.query("ROLLBACK"); console.log(JSON.stringify({ apply: false, hasPresenceTable: before.length > 0, countryColumnExists: Boolean(existing), lastVisitTableExists: lastVisitColumns.length > 0, plannedChange: "Ensure country_code and per-account last-visit table; seed available presence timestamps. No User, Song or playlist changes." })); return }
     const directory = path.join(root, "reports/presence")
     await fs.mkdir(directory, { recursive: true })
     const backup = path.join(directory, `setup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`)
-    await fs.writeFile(backup, JSON.stringify({ beforeColumns: before, change: "Add nullable country_code TEXT; create presence table/index only if missing", containsVisitorOrAccountData: false }, null, 2), { flag: "wx" })
+    await fs.writeFile(backup, JSON.stringify({ beforeColumns: before, lastVisitColumns, change: "Ensure country_code and user_last_presence; seed currently available timestamps only", containsVisitorOrAccountData: false }, null, 2), { flag: "wx" })
     await client.query(await fs.readFile(path.join(root, "prisma/sql/online-presence.sql"), "utf8"))
     await client.query("COMMIT")
-    console.log(JSON.stringify({ applied: true, countryColumnPreviouslyExisted: Boolean(existing), backup, userSongPlaylistChanges: 0 }))
+    console.log(JSON.stringify({ applied: true, countryColumnPreviouslyExisted: Boolean(existing), lastVisitTablePreviouslyExisted: lastVisitColumns.length > 0, backup, userSongPlaylistChanges: 0 }))
   } catch (error) { await client.query("ROLLBACK").catch(() => {}); throw error }
   finally { await client.end() }
 }
