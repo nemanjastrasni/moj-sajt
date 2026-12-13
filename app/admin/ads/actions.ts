@@ -1,7 +1,7 @@
 "use server"
 
 import { AdError } from "@/lib/partnerAds/model"
-import { saveAd, setAdStatus } from "@/lib/partnerAds/server"
+import { renewAd, saveAd, setAdStatus } from "@/lib/partnerAds/server"
 import { SubmissionError } from "@/lib/submissions/validation"
 
 function failed(error: unknown) {
@@ -15,6 +15,11 @@ function failed(error: unknown) {
 
 export async function saveAdAction(input: unknown) {
   try { return { ok: true as const, ...await saveAd(input) } }
+  catch (error) { return failed(error) }
+}
+
+export async function renewAdAction(input: unknown) {
+  try { return { ok: true as const, ...await renewAd(input) } }
   catch (error) { return failed(error) }
 }
 

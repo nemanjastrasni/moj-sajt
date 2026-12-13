@@ -5,9 +5,12 @@ import { useRouter } from "next/navigation"
 import { Archive } from "lucide-react"
 import AdminDeleteDialog from "@/app/components/AdminDeleteDialog"
 import { changeAdStatusAction } from "./actions"
+import type { RenewableAd } from "./AdRenewDialog"
+import { useAdRenewal } from "./AdCampaignActionsProvider"
 
-export default function AdRowActions({ ad }: { ad: { id: string; version: number; active: boolean; title: string } }) {
+export default function AdRowActions({ ad }: { ad: RenewableAd }) {
   const router = useRouter()
+  const openRenewal = useAdRenewal()
   const [pending, setPending] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [error, setError] = useState("")
@@ -26,9 +29,10 @@ export default function AdRowActions({ ad }: { ad: { id: string; version: number
     finally { setPending(false) }
   }
   return <>
-    <button className="ui-button" type="button" disabled={pending} onClick={() => void update(ad.active ? "deactivate" : "activate")}>
+    {ad.endsAt && <button className="ui-button" type="button" disabled={pending} onClick={() => openRenewal(ad)}>Obnovi</button>}
+    {(ad.active || !ad.expired) && <button className="ui-button" type="button" disabled={pending} onClick={() => void update(ad.active ? "deactivate" : "activate")}>
       {ad.active ? "Deaktiviraj" : "Aktiviraj"}
-    </button>
+    </button>}
     <button className="ui-button ui-button-danger" type="button" disabled={pending}
       onClick={() => { setError(""); setConfirm(true) }}><Archive aria-hidden="true" /> Obriši</button>
     {!confirm && error && <p role="alert" className="basis-full">{error}</p>}

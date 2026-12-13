@@ -24,7 +24,14 @@ const adInput = {
 
 let state
 const calls = []
+function adminAdMatches(ad, where) {
+  if (where.archivedAt === null ? ad.archivedAt != null : ad.archivedAt == null) return false
+  if (where.endsAt === undefined) return true
+  if (where.endsAt === null) return ad.endsAt === null
+  return Boolean(ad.endsAt) && Object.entries(where.endsAt).every(([comparison, time]) => comparison === "gt" ? ad.endsAt > time : comparison === "lt" ? ad.endsAt < time : ad.endsAt <= time)
+}
 const fakeDb = {
+  user: { async findUnique() { return state.actor } },
   async $transaction(callback) { return callback(fakeDb) },
   async $queryRaw(strings) {
     const sql = strings.join("")
@@ -35,11 +42,14 @@ const fakeDb = {
     return state.catalog
   },
   partnerAd: {
+    async findMany(input) { calls.push(["list", input]); return state.adminRows.filter(ad => adminAdMatches(ad, input.where)).slice(input.skip, input.skip + input.take) },
+    async count(input) { calls.push(["count", input]); return state.adminRows.filter(ad => adminAdMatches(ad, input.where)).length },
     async create(input) { calls.push(["create", input]); return { id: firstId } },
     async findUnique() { return state.existing },
-    async findFirst() { return state.existing },
+    async findFirst(input) { calls.push(["find-ad", input]); return state.existing },
     async updateMany(input) { calls.push(["update", input]); return { count: state.updated } },
   },
+  partnerAdDailyStat: { async groupBy(input) { calls.push(["stats", input]); return [] } },
   partnerAdPlacement: {
     async deleteMany(input) { calls.push(["remove-placements", input]) },
     async createMany(input) { calls.push(["add-placements", input]) },
@@ -80,12 +90,81 @@ try {
 
 beforeEach(() => {
   calls.length = 0
-  state = { auth: 200, catalog: [], existing: null, updated: 1, databaseDown: false }
+  state = { auth: 200, actor: { role: "admin", banned: false }, adminRows: [], catalog: [], existing: null, updated: 1, databaseDown: false }
   process.env.PARTNER_ADS_TOKEN_SECRET = "tester-not-a-live-secret"
   process.env.PARTNER_ADS_ENABLED = "1"
   process.env.PARTNER_ADS_STORAGE_URL = "https://fixture-ads.supabase.co"
   process.env.PARTNER_ADS_STORAGE_SERVICE_ROLE_KEY = "fixture-storage-key"
   process.env.NEXTAUTH_URL = "https://test.gitarakordi.com"
+})
+
+test("admin expiry filters count the entire catalog, limit stats to visible rows and keep archives separate", async () => {
+  const now = Date.now()
+  state.adminRows = [
+    { id: "soon", endsAt: new Date(now + 86400000), archivedAt: null },
+    { id: "past", endsAt: new Date(now - 1000), archivedAt: null },
+    { id: "far", endsAt: new Date(now + 30 * 86400000), archivedAt: null },
+    { id: "forever", endsAt: null, archivedAt: null },
+    { id: "archive", endsAt: new Date(now - 1000), archivedAt: new Date(now) },
+  ]
+  const result = await server.readAdminAds({ archived: false, page: 1, days: 7, edit: null, filter: "expiring" })
+  assert.deepEqual(result.rows.map(ad => ad.id), ["soon"])
+  assert.deepEqual(result.counts, { all: 4, expiring: 1, expired: 1, indefinite: 1 })
+  assert.equal(result.total, 1)
+  assert.deepEqual(calls.find(call => Array.isArray(call) && call[0] === "list")[1].orderBy, [{ endsAt: "asc" }, { id: "asc" }])
+  assert.deepEqual(calls.find(call => Array.isArray(call) && call[0] === "stats")[1].where.adId, { in: ["soon"] })
+  calls.length = 0
+  const archived = await server.readAdminAds({ archived: true, page: 1, days: 90, edit: firstId, filter: "expired" })
+  assert.deepEqual(archived.rows.map(ad => ad.id), ["archive"]); assert.equal(archived.editing, null)
+  assert.equal(calls.filter(call => Array.isArray(call) && call[0] === "count").length, 1)
+  assert.ok(!calls.some(call => Array.isArray(call) && call[0] === "update"))
+  state.auth = 403; calls.length = 0
+  await assert.rejects(server.readAdminAds({ archived: false, page: 1, days: 30, edit: null }), error => error.status === 403)
+  assert.equal(calls.length, 0)
+})
+
+test("activating an expired campaign points to renewal instead of pretending to resume public display", async () => {
+  state.existing = { format: "TEXT", media: null, endsAt: new Date(Date.now() - 1000), _count: { placements: 1 } }
+  await assert.rejects(server.setAdStatus({ id: firstId, version: 2 }, "activate"), error => error.status === 422 && /istekao/.test(error.message))
+  assert.ok(!calls.some(call => Array.isArray(call) && call[0] === "update"))
+})
+
+test("renewal requires an active admin, confirmation, a valid duration and the current unarchived version", async () => {
+  const request = { id: firstId, version: 4, days: 90, confirmed: true }
+  state.auth = 401
+  await assert.rejects(server.renewAd(request), error => error.status === 401)
+  state.auth = 200
+  for (const change of [{ confirmed: false }, { days: "90" }, { days: 31 }, { id: "invalid" }]) await assert.rejects(server.renewAd({ ...request, ...change }), error => error.status === 400)
+  assert.equal(calls.filter(call => Array.isArray(call) && call[0] === "update").length, 0)
+  state.actor = { role: "user", banned: false }
+  await assert.rejects(server.renewAd(request), error => error.status === 403)
+  state.actor = { role: "admin", banned: true }
+  await assert.rejects(server.renewAd(request), error => error.status === 403)
+  state.actor = { role: "admin", banned: false }
+  await assert.rejects(server.renewAd(request), error => error.status === 409)
+  state.existing = { format: "TEXT", media: null, startsAt: null, endsAt: new Date("2028-12-13T14:20:00Z"), _count: { placements: 1 } }
+  state.updated = 0
+  await assert.rejects(server.renewAd(request), error => error.status === 409)
+  const read = calls.find(call => Array.isArray(call) && call[0] === "find-ad")[1]
+  assert.deepEqual(read.where, { id: firstId, version: 4, archivedAt: null })
+})
+
+test("renewal preserves the remaining time, positions and stats and only changes the end, activation and version", async () => {
+  const end = new Date("2028-12-13T14:20:00Z")
+  state.existing = { format: "TEXT", media: null, startsAt: null, endsAt: end, _count: { placements: 1 } }
+  const result = await server.renewAd({ id: firstId, version: 2, days: 90, confirmed: true })
+  const write = calls.find(call => Array.isArray(call) && call[0] === "update")[1]
+  assert.deepEqual(Object.keys(write.data).sort(), ["active", "endsAt", "version"])
+  assert.equal(write.data.endsAt.getTime(), end.getTime() + 90 * 86400000)
+  assert.equal(write.data.active, true); assert.deepEqual(write.data.version, { increment: 1 })
+  assert.deepEqual(result, { id: firstId, endsAt: write.data.endsAt.toISOString() })
+  assert.ok(!calls.some(call => Array.isArray(call) && ["remove-placements", "add-placements", "create"].includes(call[0])))
+  for (const change of [{ endsAt: null }, { _count: { placements: 0 } }, { format: "BANNER", media: null }]) {
+    calls.length = 0
+    state.existing = { format: "TEXT", media: null, startsAt: null, endsAt: end, _count: { placements: 1 }, ...change }
+    await assert.rejects(server.renewAd({ id: firstId, version: 2, days: 90, confirmed: true }), error => error.status === 422)
+    assert.equal(calls.some(call => Array.isArray(call) && call[0] === "update"), false)
+  }
 })
 
 test("only public HTTPS destinations with real domain syntax are accepted", () => {

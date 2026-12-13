@@ -1,4 +1,6 @@
 import "server-only"
+import { SubmissionError } from "@/lib/submissions/errors"
+import { adExpiryWhere, adRenewalDays, renewedAdEnd, type AdExpiryFilter } from "./expiry"
 import { Prisma } from "@prisma/client"
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache"
 import { cache } from "react"
@@ -132,9 +134,10 @@ export async function setAdStatus(raw: unknown, action: "activate" | "deactivate
   const active = action === "activate"
   if (active) {
     const ad = await prisma.partnerAd.findFirst({
-      where, select: { format: true, media: true, _count: { select: { placements: true } } },
+      where, select: { format: true, media: true, endsAt: true, _count: { select: { placements: true } } },
     })
     if (!ad) throw new AdError(409, "Kampanja je izmenjena. Osveži stranicu.")
+    if (ad.endsAt && ad.endsAt <= new Date()) throw new AdError(422, "Rok kampanje je istekao. Izaberi Obnovi ili promeni kraj kroz Uredi.")
     if (!ad._count.placements) throw new AdError(422, "Izaberi najmanje jednu poziciju.")
     const media = readAdMedia(ad.media)
     requireMedia({ ...ad, active }, media?.kind === ad.format ? media : null)
@@ -147,24 +150,56 @@ export async function setAdStatus(raw: unknown, action: "activate" | "deactivate
 }
 
 export const adPageSize = 25
-export async function readAdminAds({ archived, page, days, edit }: {
-  archived: boolean; page: number; days: number; edit: string | null
+export async function renewAd(raw: unknown) {
+  const admin = await requireSongAdmin()
+  const { id, version } = versionedAd(raw)
+  const input = raw as Record<string, unknown>
+  if (input.confirmed !== true) throw new AdError(400, "Potvrdi obnovu reklame.")
+  // Validate the duration before starting a transaction.
+  const days = adRenewalDays(input.days)
+  const result = await prisma.$transaction(async tx => {
+    const actor = await tx.user.findUnique({ where: { id: admin.id }, select: { role: true, banned: true } })
+    if (!actor || actor.banned || actor.role !== "admin") throw new SubmissionError(403, "Nije dozvoljeno.")
+    const where = { id, version, archivedAt: null }
+    const current = await tx.partnerAd.findFirst({ where, select: { format: true, media: true, startsAt: true, endsAt: true, _count: { select: { placements: true } } } })
+    if (!current) throw new AdError(409, "Kampanja je izmenjena ili arhivirana. Osveži stranicu.")
+    if (!current._count.placements) throw new AdError(422, "Izaberi najmanje jednu poziciju.")
+    const media = readAdMedia(current.media)
+    requireMedia({ ...current, active: true }, media?.kind === current.format ? media : null)
+    const endsAt = renewedAdEnd(current.endsAt, days, new Date())
+    if (current.startsAt && endsAt <= current.startsAt) throw new AdError(422, "Proveri početak i kraj kampanje kroz Uredi.")
+    const changed = await tx.partnerAd.updateMany({ where, data: { active: true, endsAt, version: { increment: 1 } } })
+    if (changed.count !== 1) throw new AdError(409, "Kampanja je izmenjena. Osveži stranicu pre obnavljanja.")
+    return { id, endsAt: endsAt.toISOString() }
+  })
+  try { invalidateAds() } catch { /* A committed renewal must not be reported as a failed write. */ }
+  return result
+}
+
+export async function readAdminAds({ archived, page, days, edit, filter = "all" }: {
+  archived: boolean; page: number; days: number; edit: string | null; filter?: AdExpiryFilter
 }) {
   await requireSongAdmin()
   const now = new Date()
   const since = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - days + 1))
-  const where = { archivedAt: archived ? { not: null } : null }
-  const [rows, total, editing] = await Promise.all([
+  const base = { archivedAt: archived ? { not: null } : null }
+  const where = { ...base, ...(!archived ? adExpiryWhere(filter, now) : {}) }
+  const [rows, total, editing, expiring, expired, indefinite, all] = await Promise.all([
     prisma.partnerAd.findMany({
-      where, skip: (page - 1) * adPageSize, take: adPageSize, orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      where, skip: (page - 1) * adPageSize, take: adPageSize,
+      orderBy: !archived && filter === "expiring" ? [{ endsAt: "asc" }, { id: "asc" }] : !archived && filter === "expired" ? [{ endsAt: "desc" }, { id: "asc" }] : [{ createdAt: "desc" }, { id: "asc" }],
       include: { placements: true },
     }),
     prisma.partnerAd.count({ where }),
     edit && !archived ? prisma.partnerAd.findFirst({ where: { id: edit, archivedAt: null }, include: { placements: true } }) : null,
+    !archived ? prisma.partnerAd.count({ where: { archivedAt: null, ...adExpiryWhere("expiring", now) } }) : 0,
+    !archived ? prisma.partnerAd.count({ where: { archivedAt: null, ...adExpiryWhere("expired", now) } }) : 0,
+    !archived ? prisma.partnerAd.count({ where: { archivedAt: null, endsAt: null } }) : 0,
+    !archived ? prisma.partnerAd.count({ where: { archivedAt: null } }) : 0,
   ])
   const stats = rows.length ? await prisma.partnerAdDailyStat.groupBy({
     by: ["adId", "position"], where: { adId: { in: rows.map(ad => ad.id) }, day: { gte: since } },
     _sum: { impressions: true, clicks: true },
   }) : []
-  return { rows, total, editing, stats, now: now.getTime() }
+  return { rows, total, editing, stats, now: now.getTime(), counts: { all, expiring, expired, indefinite } }
 }
