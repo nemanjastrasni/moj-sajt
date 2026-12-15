@@ -16,6 +16,14 @@
     "reason": "Prior photo candidate Q232449 is Korean singer BoA; this profile is the Croatian band (Q4272071). Skip until a matching band photograph is reviewed."
   },
   {
+    "name": "The Travelling Wilburys",
+    "reason": "Commons Wilburys leave their mark.jpg depicts a signed guitar on display, not the musicians. Confirmed by visual review on 2026-12-15; choose a reviewed band photograph before lifting this hold."
+  },
+  {
+    "name": "The Zutons",
+    "reason": "Commons Sean Payne.jpg depicts only the drummer rather than the band. Confirmed by visual and source review on 2026-12-15; choose a reviewed band photograph before lifting this hold."
+  },
+  {
     "name": "Valentino",
     "reason": "Prior photo candidate Q129709789 is a solo musician; this profile and songs belong to the Sarajevo pop-rock band. Skip until the band's identity and photograph are reviewed."
   }
