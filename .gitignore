@@ -49,6 +49,7 @@ tabele/
 # Local artist-image audits, API cache and unapproved photo previews
 /reports/artist-images/
 /reports/artist-wiki/
+/reports/new-artists-*/
 /reports/songbook/
 /reports/song-reviews/
 /reports/song-audits/
