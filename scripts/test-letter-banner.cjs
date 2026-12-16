@@ -15,7 +15,7 @@ Module._load = function (request, parent, main) {
   return original.call(this, request, parent, main)
 }
 let page
-try { page = require('../app/pesme/[category]/slovo/[letter]/page.tsx').default } finally { Module._load = original }
+try { page = require('../app/(sr)/pesme/[category]/slovo/[letter]/page.tsx').default } finally { Module._load = original }
 const artist = (name, slug = name) => ({ id: slug, name, slug, image: null, songs: [{ id: 's1', performers: [] }], performances: [{ songId: 's1' }, { songId: 's2' }] })
 const render = async (category, letter) => renderToStaticMarkup(await page({ params: Promise.resolve({ category, letter }) }))
 

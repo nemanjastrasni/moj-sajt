@@ -1,14 +1,16 @@
 import { siteGuides } from "./siteGuides"
 export type GuideText = { sr: string; en: string }
 export type GuideSection = { id: string; heading: GuideText; paragraphs: GuideText[]; steps?: GuideText[]; example?: "diagrams" | "practice" | "capo" }
-export type GuitarGuide = { slug: string; title: GuideText; description: GuideText; sections: GuideSection[]; links: { href: string; label: GuideText }[]; source?: { href: string; title: string } }
+export type GuitarGuide = { slug: string; title: GuideText; description: GuideText; answer: GuideText; sections: GuideSection[]; links: { href: string; label: GuideText }[]; source?: { href: string; title: string } }
 const text = (sr: string, en: string): GuideText => ({ sr, en })
+export const GUITAR_GUIDE_ANSWERS_UPDATED_ON = "2026-12-16"
 
 export const guitarGuides: GuitarGuide[] = [
   {
     slug: "kako-se-citaju-akordi-za-gitaru",
     title: text("Kako se čitaju akordi i dijagrami za gitaru", "How to read guitar chords and diagrams"),
     description: text("Pročitaj dijagram korak po korak: šest žica, pragovi, oznake X i 0 i primeri hvatova Em i Am.", "Read a chord diagram step by step: six strings, frets, X and 0 markings, and Em and Am examples."),
+    answer: text("Na uspravnom dijagramu šest linija predstavljaju žice, od najdeblje levo do najtanje desno. X znači da žicu preskočiš, 0 da je sviraš praznu, a tačka pokazuje gde je pritiskaš.", "On a vertical chord diagram, the six lines are strings, from thickest on the left to thinnest on the right. X means skip the string, 0 means play it open, and a dot shows where to press."),
     sections: [
       { id: "naziv", heading: text("Naziv akorda i hvat nisu isto", "A chord name and a chord shape are different"), paragraphs: [
         text("Em je oznaka za e-mol, a Am za a-mol. Slovo označava osnovni ton, dok m označava molski akord. C bez dodatka označava C-dur. Brojevi i druge oznake, kao 7 ili sus4, menjaju sastav akorda: ne preskači ih pri čitanju.", "Em means E minor and Am means A minor. The letter identifies the root, while m identifies a minor chord. C on its own means C major. Numbers and other markings, such as 7 or sus4, change the chord's notes: do not ignore them."),
@@ -41,6 +43,7 @@ export const guitarGuides: GuitarGuide[] = [
     slug: "vezbanje-promene-akorda",
     title: text("Kako vežbati promene akorda: Em i Am", "How to practise chord changes: Em and Am"),
     description: text("Kratka vežba prelaska između Em i Am: jasne žice, mali pokreti i ravnomeran puls pre povećavanja brzine.", "A short Em-to-Am practice routine: clear strings, small movements and a steady pulse before increasing speed."),
+    answer: text("Prvo odsviraj Em i Am odvojeno, žicu po žicu. Zatim polako menjaj hvatove uz metronom, jedan akord po taktu. Ubrzaj tek kad promene zvuče čisto u oba smera.", "Play Em and Am separately, checking each string. Then switch slowly with a metronome, one chord per bar. Increase the tempo only when the changes sound clean in both directions."),
     sections: [
       { id: "priprema", heading: text("Prvo proveri oba hvata odvojeno", "Check each chord shape separately first"), paragraphs: [
         text("Pre nego što meriš brzinu promene, odsviraj Em i Am žicu po žicu. Brzo postavljen hvat sa prigušenom važnom žicom još nije čista promena. Dijagrami pokazuju položaje žica; predlog prstiju u nastavku je jedna praktična mogućnost.", "Before timing your changes, play Em and Am one string at a time. A quickly formed shape with an important muted string is not yet a clean change. The diagrams show string positions; the fingering below is one practical option."),
@@ -70,6 +73,7 @@ export const guitarGuides: GuitarGuide[] = [
     slug: "capo-i-promena-tonaliteta",
     title: text("Capo i promena tonaliteta: hvat naspram zvuka", "Capo and transposition: chord shape versus sounding chord"),
     description: text("Razlikuj oblik akorda od onoga što se čuje. Primer C–G–Am–F sa capoom na drugom pragu i objašnjenje transpozicije.", "Distinguish chord shapes from sounding chords. Try C–G–Am–F with a capo at fret 2 and understand transposition."),
+    answer: text("Sa capoom na drugom pragu isti hvatovi zvuče dva polustepena više: C–G–Am–F postaje D–A–Bm–G. Transpozicija zapisa za +2 daje iste zvučne akorde ako ih sviraš bez capoa, ali koristiš druge hvatove.", "A capo at fret 2 raises the same fingerings by two semitones: C–G–Am–F sounds as D–A–Bm–G. Transposing the chart by +2 gives the same sounding chords without a capo, using different fingerings."),
     sections: [
       { id: "sta-radi", heading: text("Capo podiže zvuk istog hvata", "A capo raises the sound of the same chord shape"), paragraphs: [
         text("Ovde koristimo standardno štimovanje i capo preko svih šest žica. Kada ga postaviš na drugi prag i odsviraš oblik C, čuje se D. Isti pokret prstiju sada zvuči dva polustepena više. Svaki sledeći prag podiže isti oblik za još jedan polustepen.", "Here we use standard tuning and a capo across all six strings. Put it at fret 2 and play a C shape: the sounding chord is D. The same finger pattern now sounds two semitones higher. Each additional fret raises the same shape by another semitone."),

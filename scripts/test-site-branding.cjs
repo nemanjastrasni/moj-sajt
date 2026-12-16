@@ -20,7 +20,7 @@ Module._load=function(request,parent,main){
  return original.call(this,request,parent,main)
 }
 let server,route,Page,Slogan,action
-try{server=require('../lib/branding/server.ts');route=require('../app/api/site-branding/route.ts');Page=require('../app/admin/izgled/page.tsx').default;Slogan=require('../app/components/BrandSlogan.tsx').default;action=require('../app/admin/izgled/actions.ts')}finally{Module._load=original}
+try{server=require('../lib/branding/server.ts');route=require('../app/api/site-branding/route.ts');Page=require('../app/(sr)/admin/izgled/page.tsx').default;Slogan=require('../app/components/BrandSlogan.tsx').default;action=require('../app/(sr)/admin/izgled/actions.ts')}finally{Module._load=original}
 beforeEach(()=>{allowed=true;authCalls=0;failRead=false;failAudit=false;changes=[];queries=[];cached=null;invalidations=[];row={config:structuredClone(model.DEFAULT_BRANDING),version,updatedAt:new Date('2026-11-05T12:00:00Z')}})
 const input=()=>({version,config:{...structuredClone(model.DEFAULT_BRANDING),intervalSeconds:18},actorId:'forged-admin'})
 

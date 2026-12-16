@@ -9,7 +9,7 @@ Module._load=function(request,parent,isMain){
   return original.call(this,request,parent,isMain)
 }
 let Navigation
-try{Navigation=require('../app/admin/AdminNavigation.tsx').default}finally{Module._load=original}
+try{Navigation=require('../app/(sr)/admin/AdminNavigation.tsx').default}finally{Module._load=original}
 test('only the current admin section is highlighted, including nested editors',()=>{
   for(const [url,expected] of [['/admin','/admin'],['/admin/analitika','/admin/analitika'],['/admin/songs','/admin/songs'],['/admin/songs/a/edit','/admin/songs'],['/admin/artists/a/edit/merge','/admin/artists'],['/admin/prijave','/admin/prijave'],['/admin/korisnici','/admin/korisnici'],['/administrator',null]]){
     pathname=url

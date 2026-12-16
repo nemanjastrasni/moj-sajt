@@ -21,7 +21,7 @@ Module._load = function(request, parent, isMain) {
   return original.call(this, request, parent, isMain)
 }
 let View
-try { View = require("../app/admin/korisnici/AdminUsersView.tsx").default }
+try { View = require("../app/(sr)/admin/korisnici/AdminUsersView.tsx").default }
 finally { Module._load = original }
 const active = { id: "active", email: "active@example.test", name: "Active", city: null, birthYear: null, image: null, role: "user", banned: false }
 const blocked = { ...active, id: "blocked", email: "blocked@example.test", banned: true }

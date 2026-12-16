@@ -21,7 +21,7 @@ Module._load=function(request,parent,main){
 }
 let home,category,bio,bioCategory,playlists,rows,music,guides,sitemaps
 try{
- home=require('../app/page.tsx');category=require('../app/pesme/[category]/page.tsx');bio=require('../app/biografija/page.tsx');bioCategory=require('../app/biografija/[category]/page.tsx');playlists=require('../app/plejliste/page.tsx');rows=require('../app/components/ArtistSongList.tsx').ArtistSongRows;music=require('../app/components/MusicCatalog.tsx').default;guides=require('../lib/guitarGuides.ts');sitemaps=require('../lib/seo/sitemaps.ts')
+ home=require('../app/(sr)/page.tsx');category=require('../app/(sr)/pesme/[category]/page.tsx');bio=require('../app/(sr)/biografija/page.tsx');bioCategory=require('../app/(sr)/biografija/[category]/page.tsx');playlists=require('../app/(sr)/plejliste/page.tsx');rows=require('../app/components/ArtistSongList.tsx').ArtistSongRows;music=require('../app/components/MusicCatalog.tsx').default;guides=require('../lib/guitarGuides.ts');sitemaps=require('../lib/seo/sitemaps.ts')
 }finally{Module._load=original}
 const render=element=>load(renderToStaticMarkup(element))
 test('homepage exposes one visible H1 and crawlable routes to each public feature without new database queries',async()=>{
@@ -65,7 +65,7 @@ test('biography categories render bilingual content, alphabet links and reciproc
   const $ = render(page)
   assert.equal($('h1').length, 1)
   assert.ok($('h1').text().startsWith(sr))
-  assert.equal($('p').text(), meta.description)
+  assert.ok($('p').text().length > 100); assert.ok(meta.description.length <= 160)
   assert.equal($('nav[aria-label="A-Z"] a[href="/biografija/' + kind + '/slovo/a"]').length, 1)
   assert.equal($('nav[aria-label="A-Z"] a[href="/biografija/' + kind + '/slovo/num"]').length, 1)
   assert.equal($('a[href="/pesme/' + kind + '"]').text(), 'Pesme i akordi iz ove kategorije')

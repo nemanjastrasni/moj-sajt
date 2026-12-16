@@ -2,6 +2,7 @@
 require('ts-node').register({ transpileOnly: true, compilerOptions: { module: 'CommonJS', moduleResolution: 'Node', jsx: 'react-jsx' } })
 const { test, beforeEach, afterEach } = require('node:test'), assert = require('node:assert/strict'), Module = require('node:module'), path = require('node:path'), fs = require('node:fs'), sharp = require('sharp')
 const root = path.join(__dirname, '..'), cacheStore = new Map(), requestCache = new Map(), definitions = []
+const cacheContext = new (require('node:async_hooks').AsyncLocalStorage)()
 let data, calls, jobs, down, songReadGate, functionId = 0
 const prisma = {
   $queryRawUnsafe: async () => [],
@@ -32,8 +33,10 @@ Module._load = function(request, parent, main) {
     unstable_cache: (fn, keys, options) => {
       definitions.push({ keys, options })
       return (...args) => {
+        const run = () => cacheContext.run(true, () => Promise.resolve().then(() => fn(...args)))
+        if (cacheContext.getStore()) return run() // Next 15 skips nested cache lookup.
         const key = JSON.stringify([keys, args])
-        if (!cacheStore.has(key)) cacheStore.set(key, Promise.resolve().then(() => fn(...args)).catch(error => { cacheStore.delete(key); throw error }))
+        if (!cacheStore.has(key)) cacheStore.set(key, run().catch(error => { cacheStore.delete(key); throw error }))
         return cacheStore.get(key)
       }
     },
@@ -56,7 +59,7 @@ try {
   site = require('../lib/seo/site.ts'); maps = require('../lib/seo/sitemaps.ts'); songViews = require('../lib/songViews.ts'); home = require('../lib/homeSongsServer.ts'); homeModel = require('../lib/homeSongs.ts')
   biographyIndex = require('../lib/biographies/server.ts')
   publicPages = require('../lib/publicPages.ts')
-  pages = { song: require('../app/pesme/[category]/[artist]/[slug]/page.tsx'), artist: require('../app/pesme/[category]/[artist]/page.tsx'), bio: require('../app/biografija/[category]/[artist]/page.tsx') }
+  pages = { song: require('../app/(sr)/pesme/[category]/[artist]/[slug]/page.tsx'), artist: require('../app/(sr)/pesme/[category]/[artist]/page.tsx'), bio: require('../app/(sr)/biografija/[category]/[artist]/page.tsx') }
   routes = { index: require('../app/sitemap.xml/route.ts'), map: require('../app/sitemaps/[file]/route.ts'), popular: require('../app/api/popular/route.ts'), latest: require('../app/api/latest/route.ts'), robots: require('../app/robots.ts') }
   config = require('../next.config.ts').default
 } finally { Module._load = original }
@@ -254,10 +257,18 @@ test('song sitemap batches are bounded, stable and contain only canonical public
   assert.equal(query.take, maps.SITEMAP_BATCH_SIZE); assert.equal(query.skip, maps.SITEMAP_BATCH_SIZE); assert.deepEqual(query.orderBy, { id: 'asc' })
   assert.deepEqual(Object.keys(query.select).sort(), ['artist', 'slug'])
 })
+test('index and separate cold song shards reuse one shared editorial exclusion read', async () => {
+  assert.equal((await indexRequest()).status, 200)
+  for (const file of ['songs-0.xml', 'songs-1.xml', 'songs-0.xml']) assert.equal((await mapRequest(file)).status, 200)
+  assert.equal(calls.filter(([table, operation, query]) => table === 'song' && operation === 'many' && Array.isArray(query.where.id?.in)).length, 1)
+  assert.equal(calls.filter(([table, operation]) => table === 'song' && operation === 'count').length, 1)
+  assert.equal(calls.filter(([table, operation, query]) => table === 'song' && operation === 'many' && query.take === maps.SITEMAP_BATCH_SIZE).length, 2)
+})
 test('artist maps omit empty profiles and include biographies only when content exists', async () => {
   const text = await (await mapRequest('artists-0.xml')).text()
   assert.match(text, /\/pesme\/domace\/zeljko/); assert.match(text, /\/biografija\/domace\/zeljko/)
   assert.match(text, /\/biografija\/domace\/discography/); assert.doesNotMatch(text, /\/empty|\/pesme\/domace\/discography/)
+  assert.ok(calls.every(([table]) => table === 'artist'))
 })
 test('artist sitemap dates reviewed English biographies and skips unknown Serbian edit dates', async () => {
   const { biographyRoutes } = require('../lib/biographies/routes.ts')
@@ -304,15 +315,14 @@ test('only verified static content changes receive dates in the sitemap', async 
   const categories = ['domace', 'narodne', 'strane']
   const updated = ['/oglasavanje', '/kontakt', '/plejliste/beginner', ...categories.map(category => '/pesme/' + category)]
   const datedBiographies = categories.map(category => '/biografija/' + category)
+  const datedGuides = require('../lib/i18n/routes.ts').staticTranslatedRoutes.filter(pair => pair.sr.startsWith('/vodici/')).flatMap(pair => [pair.sr, pair.en])
   assert.deepEqual(paths.sort(), [
-    ...updated, ...datedBiographies, '/akordi', '/en/guitar-chords', '/vodici/kako-se-citaju-akordi-za-gitaru',
-    '/vodici/vezbanje-promene-akorda', '/en/guides/reading-guitar-chord-diagrams',
-    '/en/guides/practising-chord-changes', ...roots.map(root => '/akordi/' + encodeURIComponent(root)),
+    ...updated, ...datedBiographies, ...datedGuides, '/skola-gitare', '/skale', '/en/guitar-school', '/en/guitar-scales', '/akordi', '/en/guitar-chords', ...roots.map(root => '/akordi/' + encodeURIComponent(root)),
   ].sort())
   for (const [, url, date] of dated) {
     const path = new URL(url).pathname
     const hasNewChordTable = roots.some(root => path === '/akordi/' + encodeURIComponent(root))
-    const expected = updated.includes(path) ? '2026-12-11'
+    const expected = datedGuides.includes(path) ? '2026-12-16' : ['/skola-gitare','/skale','/en/guitar-school','/en/guitar-scales'].includes(path) ? '2026-12-13' : updated.includes(path) ? '2026-12-11'
       : hasNewChordTable || ['/akordi', '/en/guitar-chords', ...datedBiographies].includes(path) ? '2026-12-08' : '2026-12-06'
     assert.equal(date, expected, path)
   }

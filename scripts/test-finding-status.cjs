@@ -24,7 +24,7 @@ test('resolved findings leave the default open list and retain a visible checked
   if(request==='./FindingActions')return{__esModule:true,default:()=>null}
   if(request==='next/link')return{__esModule:true,default:({children,...props})=>{delete props.prefetch;return require('react').createElement('a',props,children)}}
   if(request.startsWith('@/'))request=path.join(__dirname,'..',request.slice(2));return original.call(this,request,parent,main)
- };let Component;try{Component=require('../app/admin/nadzor/CatalogFindings.tsx').default}finally{Module._load=original}
+ };let Component;try{Component=require('../app/(sr)/admin/nadzor/CatalogFindings.tsx').default}finally{Module._load=original}
  const React=require('react'),render=require('react-dom/server').renderToStaticMarkup,review={checkedAt:'2026-11-01T12:00:00Z',songCheckedAt:'2026-11-01T12:00:00Z',summary:{artists:1,biographies:1,discographies:0,photos:0,songs:1,songsNeedingTechnicalReview:0},findings:[finding]}
  const props={review,selection:{kind:'sve',page:1,status:'otvoreni'}};assert.doesNotMatch(render(React.createElement(Component,props)),/data-finding-status=/)
  const html=render(React.createElement(Component,{...props,selection:{...props.selection,status:'reseni'}}));assert.match(html,/data-finding-status="resolved"/);assert.match(html,/Diskografija je popunjena/);assert.match(html,/Raniji nalaz/)

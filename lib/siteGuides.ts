@@ -7,6 +7,7 @@ export const siteGuides: GuitarGuide[] = [
     slug: "plejliste-za-gitaru-i-pdf-pesmarica",
     title: text("Kako napraviti plejlistu za gitaru i PDF pesmaricu", "How to create a guitar playlist and PDF songbook"),
     description: text("Sastavi repertoar od pesama sa sajta, poređaj ga za vežbanje, sačuvaj tonalitet i capo i preuzmi PDF pesmaricu.", "Build a repertoire from the site's songs, arrange it for practice, save your key and capo settings, and download a PDF songbook."),
+    answer: text("Prijavi se, otvori pesmu i izaberi + Playlist da je dodaš u novu ili postojeću listu. Poređaj pesme u listi, proveri tonalitet i capo, pa izaberi PDF da preuzmeš pesmaricu.", "Sign in, open a song and choose + Playlist to add it to a new or existing list. Arrange the songs, check their key and capo settings, then choose PDF to download your songbook."),
     sections: [
       { id: "izaberi-pesme", heading: text("Izaberi pesme prema zapisima koje možeš da odsviraš", "Choose songs by the charts you can play"), paragraphs: [
         text("Počni od jedne kratke liste, na primer repertoara za sledeću probu. U katalogu izaberi zabavne, narodne ili strane pesme i otvori konkretan zapis. Za prve vežbe možeš koristiti izbor pesama za početnike ili sa do četiri prepoznata akorda.", "Start with a short list, such as the repertoire for your next rehearsal. Choose domestic pop and rock, folk or international songs in the catalog and open an individual chart. For early practice, try the beginner selection or charts with up to four recognised chords."),
@@ -35,6 +36,7 @@ export const siteGuides: GuitarGuide[] = [
     slug: "youtube-muzika-i-muzicke-plejliste",
     title: text("YouTube muzika: kako napraviti i podeliti muzičku listu", "YouTube music: how to create and share a music list"),
     description: text("Organizuj YouTube linkove u Mojoj muzici, pokreni snimke u ugrađenom plejeru i podeli listu uz kontrolu privatnosti.", "Organise YouTube links in My music, play recordings in the embedded player and share a list with privacy controls."),
+    answer: text("Prijavi se, napravi listu u odeljku Moja muzika i u nju dodaj YouTube linkove. Za deljenje izaberi javnu vidljivost i pošalji adresu liste. Link privatne liste ne daje drugim osobama pristup.", "Sign in, create a list in My music and add YouTube links. To share it, set its visibility to public and send the list URL. A private list's URL does not give other people access."),
     sections: [
       { id: "dve-vrste-lista", heading: text("Razlikuj liste za slušanje i plejliste za sviranje", "Distinguish listening lists from performance playlists"), paragraphs: [
         text("Muzička lista okuplja linkove ka YouTube video-snimcima ili YouTube plejlistama. Koristi je kada želiš da organizuješ snimke za slušanje, poređenje izvođenja ili pripremu probe. Plejlista za gitaru, nasuprot tome, okuplja zapise pesama sa akordima iz našeg kataloga.", "A music list collects links to YouTube videos or YouTube playlists. Use it to organise recordings for listening, comparing performances or preparing for rehearsal. A guitar performance playlist instead collects song charts from our catalog."),

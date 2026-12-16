@@ -13,7 +13,7 @@ Module._load=function(request,parent,main){
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
  return original.call(this,request,parent,main)
 }
-try{chords=require('../app/akordi/page.tsx');chordRootPage=require('../app/akordi/[root]/page.tsx');basics=require('../lib/guitarBasics.ts');content=require('../lib/seo/content.ts');guides=require('../lib/guitarGuides.ts');middleware=require('../middleware.ts');references=require('../lib/chords/songReferenceLinks.ts')}finally{Module._load=original}
+try{chords=require('../app/(sr)/akordi/page.tsx');chordRootPage=require('../app/(sr)/akordi/[root]/page.tsx');basics=require('../lib/guitarBasics.ts');content=require('../lib/seo/content.ts');guides=require('../lib/guitarGuides.ts');middleware=require('../middleware.ts');references=require('../lib/chords/songReferenceLinks.ts')}finally{Module._load=original}
 
 test('guitar chord landing renders eight real shapes and crawlable root links without JavaScript',()=>{
  const $=load(renderToStaticMarkup(React.createElement(chords.default)))

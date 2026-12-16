@@ -1,6 +1,11 @@
 import type { Locale } from "./index"
 import { biographyRoutes } from "../biographies/routes"
 
+export const guitarAlternativeRoute = {
+  sr: "/ultimate-guitar-alternatives-serbian-chords",
+  en: "/en/ultimate-guitar-alternatives-serbian-chords",
+} as const
+
 // Only pages with translated main content get an English address.
 export const staticTranslatedRoutes = [
   { sr: "/", en: "/en" },
@@ -15,6 +20,7 @@ export const staticTranslatedRoutes = [
   { sr: "/vodici/capo-i-promena-tonaliteta", en: "/en/guides/capo-and-transposition" },
   { sr: "/vodici/plejliste-za-gitaru-i-pdf-pesmarica", en: "/en/guides/guitar-playlists-and-pdf-songbooks" },
   { sr: "/vodici/youtube-muzika-i-muzicke-plejliste", en: "/en/guides/youtube-music-and-listening-playlists" },
+  guitarAlternativeRoute,
 ] as const
 
 export const translatedRoutes = [...staticTranslatedRoutes, ...biographyRoutes]

@@ -37,12 +37,12 @@ Module._load = function(request, parent, main) {
 }
 let letter, bioLetter, bioCategory, chord, playlist, top, structured, Breadcrumbs, metadata, site, maps
 try {
-  letter = require("../app/pesme/[category]/slovo/[letter]/page.tsx")
-  bioLetter = require("../app/biografija/[category]/slovo/[slovo]/page.tsx")
-  bioCategory = require("../app/biografija/[category]/page.tsx")
-  chord = require("../app/akordi/[root]/page.tsx")
-  playlist = require("../app/plejliste/[id]/page.tsx")
-  top = require("../app/top-50/[category]/page.tsx")
+  letter = require("../app/(sr)/pesme/[category]/slovo/[letter]/page.tsx")
+  bioLetter = require("../app/(sr)/biografija/[category]/slovo/[slovo]/page.tsx")
+  bioCategory = require("../app/(sr)/biografija/[category]/page.tsx")
+  chord = require("../app/(sr)/akordi/[root]/page.tsx")
+  playlist = require("../app/(sr)/plejliste/[id]/page.tsx")
+  top = require("../app/(sr)/top-50/[category]/page.tsx")
   structured = require("../lib/seo/structured-data.ts")
   Breadcrumbs = require("../app/components/Breadcrumbs.tsx").default
   metadata = require("../lib/seo/metadata.ts")

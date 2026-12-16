@@ -2,7 +2,7 @@
 require('ts-node').register({transpileOnly:true,compilerOptions:{module:'CommonJS',moduleResolution:'Node'}})
 const {test}=require('node:test'),assert=require('node:assert/strict')
 const {loadYouTubeAPI}=require('../lib/music/youtubePlayer.ts')
-const frame=require('../app/music-player-frame/route.ts')
+const frame=require('../app/(sr)/music-player-frame/route.ts')
 function host(){
   const scripts=[],timers=new Set()
   const result={document:{createElement:()=>({dataset:{},addEventListener(){},removeEventListener(){},remove(){this.removed=true}}),head:{appendChild:script=>scripts.push(script)}},setTimeout:fn=>{timers.add(fn);return fn},clearTimeout:fn=>timers.delete(fn)}

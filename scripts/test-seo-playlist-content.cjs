@@ -6,6 +6,7 @@ const root=path.resolve(__dirname,'..'),original=Module._load
 let locale='sr',Catalog
 const listing=current=>({total:60,pages:2,current,songs:[{id:'s',title:'Probna pesma',slug:'probna',category:'domace',artist:{name:'Bend',slug:'bend'},level:'easy'}]})
 Module._load=function(request,parent,main){
+ if(request==='next/navigation')return{useRouter:()=>({push(){}})}
  if(request==='next/link')return{__esModule:true,default:props=>{const clean={...props};delete clean.prefetch;return React.createElement('a',clean,clean.children)}}
  if(request.endsWith('UiText'))return{__esModule:true,default:({text,values={}})=>text.replace(/\{(\w+)\}/g,(_,k)=>values[k]),CategoryLabel:({value})=>value,useI18n:()=>({locale,t:s=>s})}
  if(request==='@/lib/prisma')throw Error('Unexpected DB access')
@@ -34,8 +35,10 @@ test('visible catalog descriptions and guide links render in both languages with
   locale=lang;const $=load(renderToStaticMarkup(Catalog({slug,listing:listing(1),category:'domace'})))
   assert.equal($('h1').length,1);assert.equal($('h1').text(),playlistCatalogContent(slug).heading[lang]);assert.ok($('p').text().includes(playlistCatalogContent(slug).intro[lang]))
   assert.equal($('a[href*="page=1"]').length,0)
+  assert.equal($('nav[aria-label="Plejliste po težini"] a').length,5)
+  assert.ok($('nav[aria-label="Plejliste po težini"] a[href="/plejliste/lako?category=domace"]').length)
   for(const href of ['/akordi','/vodici/kako-se-citaju-akordi-za-gitaru','/vodici/vezbanje-promene-akorda'])assert.ok($(`a[href="${href}"]`).length)
-  const song=new URL($('a[href^="/pesme/"]').attr('href'),'https://test.example');assert.equal(song.searchParams.get('playlist'),'/plejliste/'+slug+'?category=domace')
+  const song=new URL($('a[href^="/pesme/"]').attr('href'),'https://test.example');assert.equal(song.searchParams.get('playlist'),null); const find=node=>Array.isArray(node)?node.flatMap(find):node&&typeof node==='object'?(node.props?.hrefWithContext?[node]:Object.values(node.props||{}).flatMap(value=>Array.isArray(value)?value.flatMap(find):find(value))):[];assert.equal(new URL(find(Catalog({slug,listing:listing(1),category:'domace'}))[0].props.hrefWithContext,'https://test.example').searchParams.get('playlist'),'/plejliste/'+slug+'?category=domace')
  }
  locale='sr';const $=load(renderToStaticMarkup(Catalog({slug:'beginner',listing:listing(2)})));assert.equal($('nav[aria-label="Stranice"] a').first().attr('href'),'/plejliste/beginner')
 })

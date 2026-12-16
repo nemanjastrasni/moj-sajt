@@ -56,7 +56,7 @@ test("artist pages union owned songs and guest appearances with canonical links"
     return original.call(this, request, parent, isMain)
   }
   let Page
-  try { Page = require("../app/pesme/[category]/[artist]/page.tsx").default } finally { Module._load = original }
+  try { Page = require("../app/(sr)/pesme/[category]/[artist]/page.tsx").default } finally { Module._load = original }
   await Page({ params: Promise.resolve({ category: "narodne", artist: "aca" }) })
   assert.deepEqual(query.where.OR, [
     { artistId: "aca", performers: { none: { showOnArtistPage: false } } },

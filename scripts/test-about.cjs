@@ -15,20 +15,20 @@ test('contents use unique safe anchors and existing feature routes',()=>{
     assert.ok(section.paragraphs.length>=2)
     for(const {href} of section.links){
       assert.ok(href.startsWith('/')&&!href.startsWith('//'))
-      assert.ok(fs.existsSync(path.join(ROOT,'app',href,'page.tsx')),href)
+      assert.ok(fs.existsSync(path.join(ROOT,'app','(sr)',href,'page.tsx')),href)
     }
   }
 })
 test('about and legacy URLs return to Contact instead of browser history',()=>{
   assert.equal(parentHref('/o-nama'),'/kontakt')
   assert.equal(parentHref('/about'),'/kontakt')
-  const legacy=fs.readFileSync(path.join(ROOT,'app/about/page.tsx'),'utf8')
+  const legacy=fs.readFileSync(path.join(ROOT,'app/(sr)/about/page.tsx'),'utf8')
   assert.match(legacy,/redirect\("\/o-nama"\)/)
   assert.doesNotMatch(legacy,/useSession|ADMIN PANEL/)
 })
 test('Contact and the global footer link to the public about page',()=>{
-  for(const file of ['app/kontakt/page.tsx','app/layout.tsx'])assert.match(fs.readFileSync(path.join(ROOT,file),'utf8'),/href="\/o-nama"/)
-  const page=fs.readFileSync(path.join(ROOT,'app/o-nama/page.tsx'),'utf8')
+  for(const file of ['app/(sr)/kontakt/page.tsx','app/components/DocumentShell.tsx'])assert.match(fs.readFileSync(path.join(ROOT,file),'utf8'),/href="\/o-nama"/)
+  const page=fs.readFileSync(path.join(ROOT,'app/(sr)/o-nama/page.tsx'),'utf8')
   assert.doesNotMatch(page,/getServerSession|prisma|useSession|<form|<input/)
 })
 

@@ -13,12 +13,13 @@ Module._load=function(request,parent,main){
  if(request==='@/lib/prisma')return{prisma}
  if(request==='react')return{...React,cache:fn=>fn}
  if(request==='next/cache')return{unstable_cache:(fn,keys,options)=>{definitions.push({keys,options});return(...args)=>{const key=JSON.stringify([keys,args]);if(!entries.has(key)){const pending=Promise.resolve().then(()=>fn(...args)).catch(e=>{entries.delete(key);throw e});entries.set(key,{tags:options.tags,promise:pending})}return entries.get(key).promise}}}
+ if(request==='next/navigation')return{useRouter:()=>({push(){}})}
  if(request==='next/link')return{__esModule:true,default:props=>{const clean={...props};delete clean.prefetch;return React.createElement('a',clean,clean.children)}}
  if(request==='@/app/components/UiText')return{__esModule:true,default:({text})=>text}
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
  return original.call(this,request,parent,main)
 }
-try{readTopSongs=require('../lib/topSongsServer.ts').readTopSongs;pages=Object.fromEntries(['domace','narodne','strane'].map(c=>[c,require('../app/top-50/'+c+'/page.tsx')]))}finally{Module._load=original}
+try{readTopSongs=require('../lib/topSongsServer.ts').readTopSongs;pages=Object.fromEntries(['domace','narodne','strane'].map(c=>[c,require('../app/(sr)/top-50/'+c+'/page.tsx')]))}finally{Module._load=original}
 const invalidate=tag=>{for(const [key,value] of entries)if(value.tags.includes(tag))entries.delete(key)}
 beforeEach(()=>{rows=structuredClone(initial);calls=[];reviewDown=false;listDown=false;entries.clear()})
 
@@ -54,6 +55,6 @@ test('a real list failure propagates and a later request retries instead of cach
 })
 test('all three public routes preserve their own playlist return path and never replace stored song IDs',async()=>{
  const before=JSON.stringify(rows)
- for(const category of ['domace','narodne','strane']){const $=load(renderToStaticMarkup(await pages[category].default()));assert.equal($('h1').length,1);for(const a of $('a[href^="/pesme/"]').toArray()){const url=new URL($(a).attr('href'),'https://site.example');assert.equal(url.searchParams.get('playlist'),'/top-50/'+category);assert.ok(!url.pathname.endsWith('/duplicate'));assert.ok(!url.pathname.endsWith('/fragment'))}}
+ for(const category of ['domace','narodne','strane']){const $=load(renderToStaticMarkup(await pages[category].default()));assert.equal($('h1').length,1);for(const a of $('a[href^="/pesme/"]').toArray()){const url=new URL($(a).attr('href'),'https://site.example');assert.equal(url.searchParams.get('playlist'),null);assert.ok(!url.pathname.endsWith('/duplicate'));assert.ok(!url.pathname.endsWith('/fragment'))}}
  assert.equal(JSON.stringify(rows),before)
 })

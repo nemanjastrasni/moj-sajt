@@ -17,7 +17,7 @@ Module._load = function(request, parent, isMain) {
   if (request === "next/navigation") return { notFound: () => { throw Error("not found") } }
   if (request === "next/headers") return { headers: async () => new Headers({ "user-agent": "Mozilla browser" }) }
   if (request === "next/server") return { after: () => { queuedViews++ } }
-  if (request === "../../../../components/SongClient") return { __esModule: true, default: SongClient }
+  if (request.endsWith("/components/SongClient")) return { __esModule: true, default: SongClient }
   if (request === "@/app/components/AdminPageActions") return { __esModule: true, default: () => null }
   if (request === "@/app/components/BackNavigation") return { BackNavigationTarget: marker }
   if (request === "@/lib/songReview/server") return { songReviewVersion: () => "version" }
@@ -25,7 +25,7 @@ Module._load = function(request, parent, isMain) {
   return original.call(this, request, parent, isMain)
 }
 let SongPage
-try { SongPage = require("../app/pesme/[category]/[artist]/[slug]/page.tsx").default }
+try { SongPage = require("../app/(sr)/pesme/[category]/[artist]/[slug]/page.tsx").default }
 finally { Module._load = original }
 const context = playlist => ({ params: Promise.resolve({ category: "domace", artist: "bend", slug: "pesma" }), searchParams: Promise.resolve(playlist === undefined ? {} : { playlist }) })
 

@@ -18,7 +18,7 @@ Module._load=function(request,parent,main){
 let home,about,chords,guides,detail,tuner,srTuner,LocaleProvider,routes,maps,metadata,i18n
 try{
   home=require('../app/en/page.tsx');about=require('../app/en/about/page.tsx');chords=require('../app/en/guitar-chords/page.tsx');guides=require('../app/en/guides/page.tsx');detail=require('../app/en/guides/[slug]/page.tsx');LocaleProvider=require('../app/components/LocaleProvider.tsx').default;routes=require('../lib/i18n/routes.ts');maps=require('../lib/seo/sitemaps.ts');metadata=require('../lib/seo/metadata.ts');i18n=require('../lib/i18n/index.ts')
-  tuner=require('../app/en/guitar-tuner/page.tsx');srTuner=require('../app/stimer/page.tsx')
+  tuner=require('../app/en/guitar-tuner/page.tsx');srTuner=require('../app/(sr)/stimer/page.tsx')
   var school=require('../app/en/guitar-school/page.tsx'),scalePage=require('../app/en/guitar-scales/page.tsx')
 }finally{Module._load=original}
 const render=(url,node)=>{pathname=url;return load(renderToStaticMarkup(React.createElement(LocaleProvider,null,node)))}
@@ -74,10 +74,11 @@ test('all five English guides expose substantive translated text, working anchor
   const $index=render('/en/guides',guides.default());assert.equal($index('h1').text(),'Guitar guides')
   for(const {slug} of detail.generateStaticParams()){
     const url='/en/guides/'+slug,props={params:Promise.resolve({slug})},$=render(url,await detail.default(props)),meta=await detail.generateMetadata(props)
-    assert.equal($('h1').text(),meta.title);assert.ok($('section p').text().length>1000);assert.ok($index(`a[href="${url}"]`).length)
+    assert.equal($('h1').text(),typeof meta.title==='string'?meta.title:meta.title.absolute);assert.ok($('section p').text().length>1000);assert.ok($index(`a[href="${url}"]`).length)
+    const article=$('script[type="application/ld+json"]').toArray().map(el=>JSON.parse($(el).text())).find(node=>node['@type']==='Article');assert.equal(article.description,$('article > p').first().text());assert.equal(article.inLanguage,'en')
     for(const anchor of $('a[href^="#"]').toArray())assert.equal($('[id="'+$(anchor).attr('href').slice(1)+'"]').length,1)
     assert.ok($('a[href="/en/guides"]').length)
-    const json=JSON.parse($('script[type="application/ld+json"]').text());assert.equal(new URL(json.itemListElement.at(-1).item).pathname,url)
+    const json=JSON.parse($('script[type="application/ld+json"]').filter((_,el)=>JSON.parse($(el).text())['@type']==='BreadcrumbList').text());assert.equal(new URL(json.itemListElement.at(-1).item).pathname,url)
   }
   await assert.rejects(detail.default({params:Promise.resolve({slug:'missing'})}),error=>error.status===404)
 })

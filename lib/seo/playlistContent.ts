@@ -30,6 +30,6 @@ export function playlistCatalogMetadata(entry: { slug: string; title: string }, 
   const copy = playlistCatalogContent(entry.slug)
   const label = entry.title + (categoryLabel ? " – " + categoryLabel : "")
   const title = (copy ? copy.title + (categoryLabel ? " – " + categoryLabel : "") : label + " – Pesme za gitaru") + (page > 1 ? " – Strana " + page : "")
-  const description = copy ? copy.description + (categoryLabel ? ` Kategorija: ${categoryLabel}.` : "") + (page > 1 ? ` Strana ${page}.` : "") : `Izbor pesama za gitaru: ${label}. Akordi, tekstovi i procena težine sviranja.`
+  const description = copy ? copy.description + (categoryLabel ? ` Kategorija: ${categoryLabel}.` : "") + (page > 1 ? ` Strana ${page}.` : "") : `Izbor pesama za gitaru: ${label}. Pregledaj akorde, tekstove i procenu težine, filtriraj kategoriju i izaberi sledeću pesmu za vežbanje.`
   return { title, description }
 }

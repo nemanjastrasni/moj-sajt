@@ -19,11 +19,11 @@ Module._load = function(request, parent, main) {
   return original.call(this, request, parent, main)
 }
 let service, Page
-try { service = require('../lib/monitoring/server.ts'); Page = require('../app/admin/nadzor/page.tsx').default } finally { Module._load = original }
+try { service = require('../lib/monitoring/server.ts'); Page = require('../app/(sr)/admin/nadzor/page.tsx').default } finally { Module._load = original }
 const now = new Date('2026-11-05T12:00:00Z')
 
 test('home navigation findings explain the affected page and next check in the admin panel', () => {
-  const React=require('react'),Findings=require('../app/admin/nadzor/MonitorFindings.tsx').default
+  const React=require('react'),Findings=require('../app/(sr)/admin/nadzor/MonitorFindings.tsx').default
   const report={origin:'https://site.example',status:'warning',finishedAt:'2026-11-09T20:30:00Z',coverage:{pagesChecked:21,songUrls:9394},checks:[{id:'check-1',level:'warning',code:'home_navigation',path:'/'}],omittedChecks:0,ai:{status:'not-requested'}}
   const output=renderToStaticMarkup(React.createElement(Findings,{details:{state:'ready',report,failedSteps:[]},run:{startedAt:'2026-11-09T20:29:00Z',attempt:1,url:'https://github.com/nemanjastrasni/moj-sajt/actions/runs/100'}}))
   assert.ok(output.includes('Proveriti učitavanje zaglavlja početne'))

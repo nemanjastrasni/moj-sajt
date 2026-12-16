@@ -23,8 +23,8 @@ Module._load=function(request,parent,main){
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
  return original.call(this,request,parent,main)
 }
-let service,policy,page,admin,route,manifest,hash
-try{service=require('../lib/artistWikiServer.ts');policy=require('../lib/wikiCreditsCache.ts');page=require('../app/wiki-izvori/page.tsx');admin=require('../lib/adminContent/server.ts');route=require('../app/api/admin/artists/[id]/route.ts');({artistWikiManifest:manifest,wikiValueHash:hash}=require('../lib/artistWiki.ts'))}finally{Module._load=original}
+let service,policy,page,admin,route,manifest,hash,paged,creditModel
+try{paged=require('../app/(sr)/wiki-izvori/strana/[page]/page.tsx');creditModel=require('../lib/seo/credits.ts');service=require('../lib/artistWikiServer.ts');policy=require('../lib/wikiCreditsCache.ts');page=require('../app/(sr)/wiki-izvori/page.tsx');admin=require('../lib/adminContent/server.ts');route=require('../app/api/admin/artists/[id]/route.ts');({artistWikiManifest:manifest,wikiValueHash:hash}=require('../lib/artistWiki.ts'))}finally{Module._load=original}
 function source(value,revision=42){return{hash:hash(value),language:'sr',title:'Probni izvor '+revision,pageId:123,revisionId:revision,timestamp:'2026-11-12T12:00:00Z',url:'https://sr.wikipedia.org/wiki/Fixture',revisionUrl:'https://sr.wikipedia.org/w/index.php?oldid='+revision,historyUrl:'https://sr.wikipedia.org/w/index.php?title=Fixture&action=history',license:'https://creativecommons.org/licenses/by-sa/4.0/',changes:'Proveren javni izvor',author:'Original author metadata'}}
 beforeEach(()=>{store.clear();events.length=0;reads=0;down=null;now=0;tagFailure=pathFailure=false;state={artist:{id:'isr-fixture',name:'ISR izvođač',slug:'isr-fixture',category:'domace',image:null,bio:'Probna izvorna biografija',bioShort:null,discography:[{title:'Album',year:'2001'}]}};state.profile={artistId:state.artist.id,artistName:state.artist.name,slug:state.artist.slug,wikidataId:'Q123',bioSource:source(state.artist.bio),discographySource:source(state.artist.discography,43)}})
 const own=rows=>rows.find(row=>row.artistId==='isr-fixture')
@@ -59,8 +59,16 @@ test('source refresh publishes its new revision immediately after explicit inval
  policy.refreshWikiCredits();const updated=own(await service.allArtistWikiCredits());assert.equal(updated.bio.revisionId,999);assert.equal(updated.bio.hash,hash(state.artist.bio));assert.equal(reads,2)
 })
 
+test('a database edit clears a stale source inherited from the bundled manifest',async()=>{
+ const bundled=manifest.artists.find(row=>row.bio&&row.discography)
+ state.artist={...state.artist,id:bundled.artistId,name:bundled.artistName,slug:bundled.slug,bio:'Changed after credited revision',discography:null}
+ state.profile={...state.profile,artistId:bundled.artistId,artistName:bundled.artistName,slug:bundled.slug,bioSource:bundled.bio,discographySource:bundled.discography}
+ const rows=await service.allArtistWikiCredits();assert.equal(rows.find(row=>row.artistId===bundled.artistId),undefined)
+ const credit=await service.artistWikiCredit(bundled.artistId);assert.equal(credit.bio,undefined);assert.equal(credit.discography,undefined)
+})
+
 test('rendered credits preserve every anchor, license, revision, contributor link and manifest checksum',async()=>{
- const rows=await service.allArtistWikiCredits(),$=cheerio.load(renderToStaticMarkup(await page.default()))
+ const rows=await service.allArtistWikiCredits(),chunks=[renderToStaticMarkup(await page.default())];for(let number=2;number<=Math.ceil(rows.length/creditModel.CREDITS_PAGE_SIZE);number++)chunks.push(renderToStaticMarkup(await paged.default({params:Promise.resolve({page:String(number)})})));const $=cheerio.load(chunks.join(''))
  assert.equal($('[data-artist-wiki-storage]').attr('data-artist-wiki-storage'),'database');assert.equal($('[data-artist-wiki-manifest]').attr('data-artist-wiki-manifest'),hash(manifest));assert.equal($('article').length,rows.length)
  for(const a of rows){const article=$('article').filter((_,el)=>$(el).attr('id')===a.artistId);assert.equal(article.length,1);assert.ok(article.find('h2').text().includes(a.artistName));for(const field of ['bio','discography'])if(a[field]){const s=a[field];assert.equal(article.find('a').filter((_,el)=>$(el).attr('href')===s.revisionUrl).length>=1,true);assert.ok(article.text().includes(String(s.revisionId)));assert.ok(article.find('a').toArray().some(el=>$(el).attr('href')===s.historyUrl));assert.ok(article.find('a[rel*="license"]').toArray().some(el=>$(el).attr('href')===s.license))}}
 })

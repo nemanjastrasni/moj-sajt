@@ -44,7 +44,7 @@ Module._load=function(request,parent,main){
  return original.call(this,request,parent,main)
 }
 let policy,server,maps,page
-try{policy=require('../lib/seo/song-search-review.ts');server=require('../lib/seo/song-search-review-server.ts');maps=require('../lib/seo/sitemaps.ts');page=require('../app/pesme/[category]/[artist]/[slug]/page.tsx')}finally{Module._load=original}
+try{policy=require('../lib/seo/song-search-review.ts');server=require('../lib/seo/song-search-review-server.ts');maps=require('../lib/seo/sitemaps.ts');page=require('../app/(sr)/pesme/[category]/[artist]/[slug]/page.tsx')}finally{Module._load=original}
 const props=slug=>({params:Promise.resolve({category:'domace',artist:'artist',slug}),searchParams:Promise.resolve({playlist:'/plejliste/user-list'})})
 beforeEach(()=>{rows=structuredClone(initial);calls=[];down=false;cacheStore.clear()})
 

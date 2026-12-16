@@ -11,7 +11,7 @@ Module._load=function(request,parent,main){
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
  return original.call(this,request,parent,main)
 }
-try{manifest=require('../app/manifest.ts').default;page=require('../app/aplikacija/page.tsx');AppInstall=require('../app/components/AppInstall.tsx').default}finally{Module._load=original}
+try{manifest=require('../app/manifest.ts').default;page=require('../app/(sr)/aplikacija/page.tsx');AppInstall=require('../app/components/AppInstall.tsx').default}finally{Module._load=original}
 const {createInstallController}=require('../lib/pwa/install.ts')
 const promptEvent=(outcome='accepted')=>{const event=new Event('beforeinstallprompt',{cancelable:true});let calls=0;Object.assign(event,{prompt:async()=>{calls++},userChoice:Promise.resolve({outcome})});return{event,calls:()=>calls}}
 

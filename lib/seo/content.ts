@@ -18,9 +18,9 @@ export function songMetadataText(song: { title: string; lyrics: string | null; a
       index: true,
     }
   }
-  if (kind === "withChords") return { title: `${name}: akordi i tekst`, description: `Akordi za gitaru i tekst pesme ${name}. Pogledaj hvatove i prilagodi tonalitet za sviranje.`, index: true }
+  if (kind === "withChords") return { title: `${name}: akordi i tekst`, description: `Akordi za gitaru i tekst pesme ${name}. Pogledaj hvatove, prilagodi tonalitet za sviranje i dodaj pesmu u svoju plejlistu za vežbanje.`, index: true }
   if (kind === "notationOnly") return { title: `${name}: zapis za sviranje`, description: `Zapis pesme ${name}. Pregledaj dostupnu tabulaturu ili instrumentalne oznake i koristi prikaz za sviranje.`, index: true }
-  if (kind === "textOnly") return { title: `${name}: tekst pesme`, description: `Tekst pesme ${name}. Pročitaj tekst i dodaj pesmu u svoj repertoar.`, index: true }
+  if (kind === "textOnly") return { title: `${name}: tekst pesme`, description: `Tekst pesme ${name}. Pročitaj dostupan zapis, dodaj pesmu u svoj repertoar i organizuj je u ličnoj plejlisti za vežbanje.`, index: true }
   return { title: `${name}: pesma`, description: `Stranica pesme ${name}. Zapis pesme trenutno nije dostupan.`, index: false }
 }
 

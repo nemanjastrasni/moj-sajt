@@ -5,11 +5,11 @@ import { prisma } from "@/lib/prisma"
 import { hasBiographyContent } from "@/lib/biographies/catalog"
 import { CHORD_ROOTS } from "./catalog"
 import { catalogEntries } from "@/lib/playlists/catalog-model"
-import { guitarGuides, guidePath } from "@/lib/guitarGuides"
+import { guitarGuides, guidePath, GUITAR_GUIDE_ANSWERS_UPDATED_ON } from "@/lib/guitarGuides"
 import { getSitemapSongExclusions } from "./song-search-review-server"
 import { songSearchReviewRevision } from "./song-search-review"
 import { PUBLIC_CATEGORIES, publicUrl, routePath, SITE_URL } from "./site"
-import { staticTranslatedRoutes } from "../i18n/routes"
+import { guitarAlternativeRoute, staticTranslatedRoutes } from "../i18n/routes"
 import { getReviewedBiography, reviewedBiographyRevision, reviewedSerbianBiography } from "../biographies/reviewed"
 import { unrestrictedArtistSong, visiblePerformer } from "../artists/performers"
 import exactSongRedirects from "./exact-song-redirects.json"
@@ -17,7 +17,7 @@ import legacyRedirects from "./legacy-redirects.json"
 
 export const SITEMAP_BATCH_SIZE = 1000
 const redirectedSongUrls = new Set([...exactSongRedirects, ...legacyRedirects].map(rule => publicUrl(rule.source)))
-export const sitemapStaticPaths = ["/", "/aplikacija", "/pesme", "/biografija", "/akordi", "/skola-gitare", "/skale", "/stimer", "/vodici", ...guitarGuides.map(guide => guidePath(guide.slug)), "/plejliste", "/public-listening-playlists", "/o-nama", "/kontakt", "/oglasavanje", "/foto-izvori", "/wiki-izvori", "/prijava-povrede", ...CHORD_ROOTS.map(root => routePath("akordi", root)), ...catalogEntries.map(entry => routePath("plejliste", entry.slug)), ...PUBLIC_CATEGORIES.map(category => routePath("top-50", category)), ...PUBLIC_CATEGORIES.flatMap(category => [routePath("pesme", category), routePath("biografija", category)])]
+export const sitemapStaticPaths = ["/", "/aplikacija", "/pesme", "/biografija", "/akordi", "/skola-gitare", "/skale", "/stimer", "/vodici", ...guitarGuides.map(guide => guidePath(guide.slug)), guitarAlternativeRoute.sr, "/plejliste", "/public-listening-playlists", "/o-nama", "/kontakt", "/oglasavanje", "/foto-izvori", "/wiki-izvori", "/prijava-povrede", ...CHORD_ROOTS.map(root => routePath("akordi", root)), ...catalogEntries.map(entry => routePath("plejliste", entry.slug)), ...PUBLIC_CATEGORIES.map(category => routePath("top-50", category)), ...PUBLIC_CATEGORIES.flatMap(category => [routePath("pesme", category), routePath("biografija", category)])]
 
 // Record substantive content edits here. Both chord landing pages share the practice examples.
 const staticPageLastModified = new Map<string, string>([
@@ -31,25 +31,19 @@ const staticPageLastModified = new Map<string, string>([
     [publicUrl(routePath("pesme", category)), "2026-12-11"] as const,
     [publicUrl(routePath("biografija", category)), "2026-12-08"] as const,
   ]),
-  ...[
-    "/vodici/kako-se-citaju-akordi-za-gitaru",
-    "/vodici/vezbanje-promene-akorda",
-    "/en/guides/reading-guitar-chord-diagrams",
-    "/en/guides/practising-chord-changes",
-  ].map(path => [publicUrl(path), "2026-12-06"] as const),
+  ...staticTranslatedRoutes.filter(pair => pair.sr.startsWith("/vodici/")).flatMap(pair =>
+    [pair.sr, pair.en].map(path => [publicUrl(path), GUITAR_GUIDE_ANSWERS_UPDATED_ON] as const)),
   ...CHORD_ROOTS.map(root => [publicUrl(routePath("akordi", root)), "2026-12-08"] as const),
 ])
 
-const where = { artist: { category: { in: [...PUBLIC_CATEGORIES] } }, lyrics: { not: "" } }
-async function songWhere() {
-  const excluded = await getSitemapSongExclusions()
-  return excluded.length ? { ...where, id: { notIn: excluded } } : where
-}
-const counts = unstable_cache(async () => {
-  const songFilter = await songWhere()
-  const [songs, artists] = await Promise.all([prisma.song.count({ where: songFilter }), prisma.artist.count({ where: { category: { in: [...PUBLIC_CATEGORIES] } } })])
-  return { songs, artists }
-}, ["seo-sitemap-counts-v2", songSearchReviewRevision], { revalidate: 300, tags: ["seo-sitemap"] })
+const artistWhere = { category: { in: [...PUBLIC_CATEGORIES] } }
+const songBase = { artist: artistWhere, lyrics: { not: "" } }
+const songWhere = (excluded: string[]) => excluded.length ? { ...songBase, id: { notIn: excluded } } : songBase
+const cachePolicy = { revalidate: 300, tags: ["seo-sitemap"] }
+const songCount = unstable_cache(async (excluded: string[]) => prisma.song.count({ where: songWhere(excluded) }),
+  ["seo-sitemap-song-count-v3", songSearchReviewRevision], cachePolicy)
+const artistCount = unstable_cache(async () => prisma.artist.count({ where: artistWhere }),
+  ["seo-sitemap-artist-count-v3"], cachePolicy)
 
 export function sitemapFiles(songCount: number, artistCount: number) {
   if ([songCount, artistCount].some(count => !Number.isSafeInteger(count) || count < 0 || count > 10000000)) throw Error("Invalid public catalog size.")
@@ -67,20 +61,21 @@ function catalogUrl(...segments: string[]) {
   catch { return null }
 }
 export async function sitemapIndex() {
-  const { songs, artists } = await counts()
+  const [songs, artists] = await Promise.all([getSitemapSongExclusions().then(songCount), artistCount()])
   return `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapFiles(songs, artists).map(file => `<sitemap><loc>${encodeXML(publicUrl("/sitemaps/" + file))}</loc></sitemap>`).join("")}</sitemapindex>`
 }
 
-const publicPage = unstable_cache(async (kind: "songs" | "artists", page: number) => {
-  if (kind === "songs") {
-    const songs = await prisma.song.findMany({ where: await songWhere(), select: { slug: true, artist: { select: { slug: true, category: true } } }, orderBy: { id: "asc" }, skip: page * SITEMAP_BATCH_SIZE, take: SITEMAP_BATCH_SIZE })
-    const urls = songs.flatMap(song => {
-      const url = song.artist.category ? catalogUrl("pesme", song.artist.category, song.artist.slug, song.slug) : null
-      return url && !redirectedSongUrls.has(url) ? [url] : []
-    })
-    return xmlUrlset(urls)
-  }
-  const artists = await prisma.artist.findMany({ where: { category: { in: [...PUBLIC_CATEGORIES] } }, select: { id: true, slug: true, category: true, bio: true, bioShort: true, discography: true, _count: { select: { songs: { where: unrestrictedArtistSong }, performances: { where: visiblePerformer } } } }, orderBy: { id: "asc" }, skip: page * SITEMAP_BATCH_SIZE, take: SITEMAP_BATCH_SIZE })
+const publicSongPage = unstable_cache(async (page: number, excluded: string[]) => {
+  const songs = await prisma.song.findMany({ where: songWhere(excluded), select: { slug: true, artist: { select: { slug: true, category: true } } }, orderBy: { id: "asc" }, skip: page * SITEMAP_BATCH_SIZE, take: SITEMAP_BATCH_SIZE })
+  const urls = songs.flatMap(song => {
+    const url = song.artist.category ? catalogUrl("pesme", song.artist.category, song.artist.slug, song.slug) : null
+    return url && !redirectedSongUrls.has(url) ? [url] : []
+  })
+  return xmlUrlset(urls)
+}, ["seo-sitemap-pages-v8", SITE_URL, songSearchReviewRevision], cachePolicy)
+
+const publicArtistPage = unstable_cache(async (page: number) => {
+  const artists = await prisma.artist.findMany({ where: artistWhere, select: { id: true, slug: true, category: true, bio: true, bioShort: true, discography: true, _count: { select: { songs: { where: unrestrictedArtistSong }, performances: { where: visiblePerformer } } } }, orderBy: { id: "asc" }, skip: page * SITEMAP_BATCH_SIZE, take: SITEMAP_BATCH_SIZE })
   const lastModified = new Map<string, string>()
   const urls = artists.flatMap(artist => {
     if (!artist.category) return []
@@ -100,15 +95,22 @@ const publicPage = unstable_cache(async (kind: "songs" | "artists", page: number
     return urls
   })
   return xmlUrlset(urls, lastModified)
-}, ["seo-sitemap-pages-v7", SITE_URL, songSearchReviewRevision, reviewedBiographyRevision], { revalidate: 300, tags: ["seo-sitemap"] })
+}, ["seo-sitemap-artist-pages-v8", SITE_URL, reviewedBiographyRevision], cachePolicy)
 
 export async function sitemapPage(file: string): Promise<string | null> {
   if (file === "pages.xml") return xmlUrlset([...sitemapStaticPaths, ...staticTranslatedRoutes.map(pair => pair.en)].map(publicUrl), staticPageLastModified)
   const match = /^(songs|artists)-(0|[1-9]\d{0,5})\.xml$/.exec(file)
   if (!match) return null
-  const kind = match[1] as "songs" | "artists", page = Number(match[2]), totals = await counts()
-  if (page >= Math.ceil(totals[kind] / SITEMAP_BATCH_SIZE)) return null
-  return publicPage(kind, page)
+  const page = Number(match[2])
+  if (match[1] === "songs") {
+    // Next 15 bypasses lookup of a data cache called from another cache callback.
+    // One shared exclusion snapshot also makes count and slice use the same filter.
+    const excluded = await getSitemapSongExclusions()
+    if (page >= Math.ceil((await songCount(excluded)) / SITEMAP_BATCH_SIZE)) return null
+    return publicSongPage(page, excluded)
+  }
+  if (page >= Math.ceil((await artistCount()) / SITEMAP_BATCH_SIZE)) return null
+  return publicArtistPage(page)
 }
 export function sitemapResponse(xml: string, ifNoneMatch: string | null) {
   const checksum = `"${createHash("sha256").update(xml).digest("hex")}"`

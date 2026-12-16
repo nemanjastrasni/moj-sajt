@@ -28,8 +28,8 @@ Module._load = function(request, parent, main) {
 let server, actions, Page
 try {
   server = require("../lib/adminStats/server.ts")
-  actions = require("../app/admin/actions.ts")
-  Page = require("../app/admin/page.tsx").default
+  actions = require("../app/(sr)/admin/actions.ts")
+  Page = require("../app/(sr)/admin/page.tsx").default
 } finally { Module._load = original }
 
 beforeEach(() => {

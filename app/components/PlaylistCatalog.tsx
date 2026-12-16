@@ -1,5 +1,8 @@
+import StructuredData from "./StructuredData"
+import { itemListData } from "@/lib/seo/structured-data"
+import { routePath } from "@/lib/seo/site"
 import Link from "next/link"
-import { catalogEntry } from "@/lib/playlists/catalog-model"
+import { catalogEntries, catalogEntry } from "@/lib/playlists/catalog-model"
 import type { catalogPage } from "@/lib/playlists/catalog-server"
 import { difficultyExplanation } from "@/lib/music/difficultyModel"
 import { playlistSongHref } from "@/lib/navigation/parent"
@@ -19,13 +22,18 @@ export default function PlaylistCatalog({ slug, listing, category }: { slug: str
   const { songs, total, pages, current } = listing
   const href = (p: number, cat?: string) => catalogBrowseHref(slug, p, cat)
   return <section className={styles.page}>
+    <StructuredData data={itemListData(entry.title, songs.map(song => ({ name: song.title + " – " + song.artist.name, path: routePath("pesme", song.category, song.artist.slug, song.slug) })), (current - 1) * 50)} />
     <h1 className={entry.level ? `${styles.title} ${difficultyStyles.label}` : styles.title} data-difficulty={entry.level ?? undefined}>{copy ? <GuideText text={copy.heading} /> : <UiText text={entry.title} />}</h1>
     {copy && <p className={styles.notice}><GuideText text={copy.intro} /></p>}
     <p className={styles.notice}><UiText text={difficultyExplanation} /></p>
     <nav className={styles.actions} aria-label="Kategorije">
+      <Link prefetch={false} className={styles.button} href="/plejliste">Sve plejliste</Link>
       {[undefined, "domace", "strane", "narodne"].map(cat => <Link key={cat ?? "all"} prefetch={false} className={styles.button} aria-current={cat === selectedCategory ? "page" : undefined} href={href(1, cat)}>
         {cat ? <CategoryLabel value={cat} /> : <UiText text="Sve kategorije" />}
       </Link>)}
+    </nav>
+    <nav className={styles.actions} aria-label="Plejliste po težini">
+      {catalogEntries.filter(other => other.level).map(other => <Link key={other.slug} prefetch={false} className={styles.button} aria-current={other.slug === slug ? "page" : undefined} href={catalogBrowseHref(other.slug, 1, selectedCategory)}><UiText text={other.title} /></Link>)}
     </nav>
     {slug === "beginner" && current === 1 && !selectedCategory && (
       <p className={styles.notice}>
