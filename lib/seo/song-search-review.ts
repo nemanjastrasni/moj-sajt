@@ -5,6 +5,7 @@ import { routePath } from "./site"
 
 export type SearchReviewSong = { id: string; title: string; slug: string; lyrics: string | null; chords: string | null; artist: { id: string; slug: string; category: string | null } }
 type Snapshot = typeof reviews[number]["source"]
+type SongLocation = Pick<Snapshot, "slug" | "artistId" | "artistSlug">
 type Version = typeof versionPairs[number]["first"]
 type ReviewedVersion = {
   kind: "version"
@@ -24,13 +25,16 @@ const versionsById = new Map<string, { source: Version; target: Version }>(
   ]),
 )
 const fingerprint = (song: SearchReviewSong) => createHash("sha256").update(JSON.stringify([song.lyrics, song.chords])).digest("hex")
-function matches(snapshot: Snapshot, song: SearchReviewSong) {
-  return snapshot.id === song.id && snapshot.title === song.title && snapshot.slug === song.slug &&
-    snapshot.artistId === song.artist.id && snapshot.artistSlug === song.artist.slug && snapshot.category === song.artist.category &&
+function matchesLocation(location: SongLocation, song: SearchReviewSong) {
+  return location.slug === song.slug && location.artistId === song.artist.id && location.artistSlug === song.artist.slug
+}
+function matches(snapshot: Snapshot, song: SearchReviewSong, afterArtistMerge?: SongLocation) {
+  return snapshot.id === song.id && snapshot.title === song.title && snapshot.category === song.artist.category &&
+    (matchesLocation(snapshot, song) || !!afterArtistMerge && matchesLocation(afterArtistMerge, song)) &&
     snapshot.fingerprint === fingerprint(song)
 }
 export function songReviewRule(song: SearchReviewSong) {
-  return reviews.find(review => review.source.id === song.id && matches(review.source, song)) ?? null
+  return reviews.find(review => matches(review.source, song, review.sourceAfterArtistMerge)) ?? null
 }
 export function songVersionRule(song: SearchReviewSong) {
   const rule = versionsById.get(song.id)
