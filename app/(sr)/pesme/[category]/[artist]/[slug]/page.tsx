@@ -19,6 +19,7 @@ import { BackNavigationTarget } from "@/app/components/BackNavigation"
 import { playlistReturnHref } from "@/lib/navigation/parent"
 import { isFavoriteView } from "@/lib/favorites/model"
 import { catalogEntry } from "@/lib/playlists/catalog-model"
+import { chordSearchSlug } from "@/lib/playlists/chord-search"
 import { performanceHref } from "@/lib/performance/model"
 import { listedPerformerArtists, performerArtists, performerHref } from "@/lib/artists/performers"
 import { playlistViewerId } from "@/lib/playlists/server"
@@ -66,7 +67,7 @@ export default async function SongPage({ params, searchParams }: Props) {
   }
   const pathname = "/pesme/" + [category, artist, slug].map(encodeURIComponent).join("/")
   const playlistMatch = playlist?.match(/^\/plejliste\/([a-zA-Z0-9_-]+)$/)
-  const playablePlaylist = playlistMatch && !catalogEntry(playlistMatch[1]) && !["pesme-koje-znam", "top-user", "generisane", "kategorija"].includes(playlistMatch[1]) ? playlistMatch[1] : null
+  const playablePlaylist = playlistMatch && !catalogEntry(playlistMatch[1]) && !["pesme-koje-znam", "top-user", "generisane", "kategorija", chordSearchSlug].includes(playlistMatch[1]) ? playlistMatch[1] : null
 
   const song = await getPublicSong(category, artist, slug)
 

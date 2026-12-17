@@ -1,10 +1,11 @@
 import { catalogEntry } from "../playlists/catalog-model"
+import { chordSearchPath, chordSearchUrlQuery } from "../playlists/chord-search"
 import { publicPathname } from "./pathname"
 
 const publicPages = new Set([
   "/", "/aplikacija", "/brisanje-naloga", "/foto-izvori", "/kontakt", "/oglasavanje",
   "/o-nama", "/prijava-povrede", "/privatnost", "/public-listening-playlists",
-  "/skale", "/skola-gitare", "/stimer", "/wiki-izvori",
+  "/skale", "/skola-gitare", "/stimer", "/wiki-izvori", chordSearchPath,
 ])
 
 export function showHeaderShare(pathname: string) {
@@ -31,6 +32,11 @@ export function pageShareUrl(current: URL, path?: string) {
   url.pathname = path ?? publicPathname(current.pathname)
   if (path) return url.href
 
+  if (url.pathname === chordSearchPath) {
+    const filters = new URLSearchParams([...current.searchParams].filter(([key]) => key === "akord" || key === "page"))
+    const search = chordSearchUrlQuery(filters)
+    url.search = search?.split("?")[1] ?? ""
+  }
   const musicCatalog = url.pathname === "/public-listening-playlists"
   const songCatalog = /^\/plejliste\/([^/]+)$/.exec(url.pathname)
   if (musicCatalog || (songCatalog && catalogEntry(songCatalog[1]))) {

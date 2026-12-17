@@ -45,6 +45,7 @@ test("shared song links drop playlist context and public catalog links preserve 
   const songPath = "/pesme/domace/bend/no%C4%87"
   assert.equal(pageShareUrl(new URL("https://example.com" + songPath + "?playlist=%2Fplejliste%2Fprivate-id&play=1"), songPath), "https://example.com" + songPath)
   assert.equal(pageShareUrl(new URL("https://example.com/plejliste/veoma-lako?category=strane&page=2&ref=extra")), "https://example.com/plejliste/veoma-lako?category=strane&page=2")
+  assert.equal(pageShareUrl(new URL("https://example.com/plejliste/po-akordima?akord=C%2FE&akord=F%23m&page=2&ref=extra")), "https://example.com/plejliste/po-akordima?akord=C%2FE&akord=F%23m&page=2")
   assert.equal(pageShareUrl(new URL("https://example.com/en/guides#chords")), "https://example.com/en/guides#chords")
 })
 

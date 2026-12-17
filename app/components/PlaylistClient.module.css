@@ -30,6 +30,22 @@ button.privacy { cursor: pointer; }
 .title { font-size: 28px; margin-bottom: 16px; overflow-wrap: anywhere; }
 .band { padding: 24px 0; border-top: 1px solid var(--theme-line, #343b43); }
 .band h2 { font-size: 20px; margin-bottom: 16px; }
+.listening {
+  --listening-accent: #c4a5ff;
+  margin-bottom: 24px; padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--theme-line, #343b43); border-inline-start: 3px solid var(--listening-accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--listening-accent) 10%, var(--theme-panel, #111));
+}
+:global(:root[data-theme="light"]) .listening { --listening-accent: #6434a5; }
+.listeningHeader { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.listeningHeader > svg { flex-shrink: 0; color: var(--listening-accent); }
+.listeningHeader > div { flex: 1 1 180px; min-width: 0; }
+.listeningHeader h2 { font-size: 20px; font-weight: 600; }
+.listeningHeader p { font-size: 14px; color: var(--control-muted); }
+.listeningAction { composes: ui-button from global; margin-inline-start: auto; background: #6532a4; border-color: #6532a4; color: #fff; }
+.listening .listeningAction:hover { background: #512586; color: #fff; }
+@media (max-width: 600px) { .listeningAction { margin-inline-start: 0; flex-basis: 100%; } }
 .button[aria-current="page"] { background: var(--theme-panel, #191919); border-color: var(--theme-link, #69baff); }
 .dialog { composes: ui-dialog from global; }
 .dialog::backdrop { background: rgb(0 0 0 / .65); }

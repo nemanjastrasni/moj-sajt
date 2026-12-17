@@ -23,10 +23,11 @@ Module._load = function(request, parent, main) {
   if (request.startsWith("@/")) request = path.join(__dirname, "..", request.slice(2))
   return original.call(this, request, parent, main)
 }
-let Catalog, ForSkill, publicCatalogPage, topPages
+let Catalog, ForSkill, ByChords, publicCatalogPage, topPages
 try {
   Catalog = require("../app/components/PlaylistCatalog.tsx").default
   ForSkill = require("../app/(sr)/plejliste/pesme-koje-znam/page.tsx").default
+  ByChords = require("../app/(sr)/plejliste/po-akordima/page.tsx").default
   publicCatalogPage = require("../lib/playlists/catalog-server.ts").publicCatalogPage
   topPages = ["domace", "narodne", "strane"].map(category => [category, require("../app/(sr)/top-50/" + category + "/page.tsx").default])
 }
@@ -72,6 +73,18 @@ test("an empty valid filter stays empty and category filtering does not leak ano
   assert.ok(empty.includes("Nema pesama u ovom izboru.")); assert.ok(!empty.includes("folk")); assert.ok(!empty.includes("foreign"))
   const foreign = await catalogHtml("strane")
   assert.ok(foreign.includes("foreign")); assert.ok(!foreign.includes("folk"))
+})
+
+test("exact chord results link back to the same selection and page", async () => {
+  rows = [...Array.from({ length: 51 }, (_, index) => fixture("exact-" + index)), fixture("extra-chord", "C G Am F")]
+  catalogLinks.length = 0
+  const html = renderToStaticMarkup(await ByChords({ searchParams: Promise.resolve({ akord: ["Am", "C", "G"], page: "2" }) }))
+  assert.match(html, /exact-50/)
+  assert.doesNotMatch(html, /exact-49|extra-chord/)
+  assert.match(html, /href="\/plejliste\/po-akordima\?akord=Am&amp;akord=C&amp;akord=G"/)
+  const link = catalogLinks.find(item => item.href.endsWith("/exact-50"))
+  link.navigate({ preventDefault() {} })
+  assert.equal(new URL(navigated.pop(), "https://site.test").searchParams.get("playlist"), "/plejliste/po-akordima?akord=Am&akord=C&akord=G&page=2")
 })
 test("songs I can play uses the current account skill instead of the old hardcoded beginner field", async () => {
   rows = [fixture("simple"), fixture("barre", "F#m Bm E"), fixture("altered", "E(#9) A7")]

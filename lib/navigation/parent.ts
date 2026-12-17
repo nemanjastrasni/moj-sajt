@@ -1,4 +1,5 @@
 import { localizedHref, translatedRoute } from "../i18n/routes"
+import { chordSearchPath, chordSearchUrlQuery } from "../playlists/chord-search"
 type ArtistSection = "pesme" | "biografija"
 
 function segments(pathname: string | null) {
@@ -12,10 +13,12 @@ function segments(pathname: string | null) {
 const href = (parts: string[]) => "/" + parts.map(encodeURIComponent).join("/")
 
 export function playlistReturnHref(value: unknown): string | null {
-  if (typeof value !== "string" || value.length > 300) return null
+  if (typeof value !== "string" || value.length > 1500) return null
   if (value.includes("#")) return null
   const [path, query, extra] = value.split("?")
   if (extra !== undefined) return null
+  if (path === chordSearchPath && query !== undefined) return chordSearchUrlQuery(new URLSearchParams(query))
+  if (value.length > 300) return null
   const parts = segments(path)
   if (!parts || parts.some(part => !/^[a-z0-9_-]{1,128}$/i.test(part))) return null
   if (parts[0] === "plejliste" && (parts.length === 2 || parts.length === 3 && parts[1] === "kategorija")) {

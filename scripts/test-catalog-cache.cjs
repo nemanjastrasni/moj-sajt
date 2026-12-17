@@ -26,8 +26,8 @@ Module._load=function(request,parent,main){
   if(request.startsWith('@/'))request=path.join(__dirname,'..',request.slice(2))
   return original.call(this,request,parent,main)
 }
-let catalogPage,publicCatalogPage
-try{({catalogPage,publicCatalogPage}=require('../lib/playlists/catalog-server.ts'))}finally{Module._load=original}
+let catalogPage,publicCatalogPage,exactChordCatalogPage
+try{({catalogPage,publicCatalogPage,exactChordCatalogPage}=require('../lib/playlists/catalog-server.ts'))}finally{Module._load=original}
 const fixture=(id,lyrics='C G Am',category='domace')=>({id,title:'Pesma '+id,slug:id,category,lyrics:lyrics+'\nLYRIC_BODY_NOT_IN_CACHE',chords:'CHORD_BODY_NOT_IN_CACHE',artist:{name:'Bend',slug:'bend',email:'SECRET'},userId:'SECRET',transpose:5})
 const request=(...args)=>scope.run(new Map(),()=>catalogPage(...args))
 beforeEach(()=>{stored.clear();requestMemo.clear();payloads.length=0;queries=[];sourceQueries=[];assessments=decodes=now=0;down=false;gate=null;rows=[fixture('a'),fixture('b','E(#9) A7'),fixture('c','C D','narodne'),fixture('d','Samo tekst','strane')]})
@@ -49,12 +49,39 @@ test('cached index and page responses contain only public metadata, never source
   assert.equal(payloads.length,2)
   const decoded=gunzipSync(Buffer.from(payloads.find(row=>row.encoded).encoded,'base64')).toString('utf8'),cards=JSON.parse(decoded)
   assert.doesNotMatch(decoded,/LYRIC_BODY|CHORD_BODY|SECRET|lyrics|chords|email|userId|transpose/)
-  assert.deepEqual(Object.keys(cards[0]).sort(),['artist','catalogs','category','id','level','slug','title'])
+  assert.deepEqual(Object.keys(cards[0]).sort(),['artist','catalogs','category','chartSymbols','id','level','slug','title'])
   assert.deepEqual(Object.keys(page.songs[0]).sort(),['artist','category','id','level','slug','title'])
   assert.deepEqual(page.songs[0].artist,{name:'Bend',slug:'bend'})
   const definition=definitions[0]
   assert.equal(definition.options.revalidate,1800)
   assert.ok(definition.options.tags.includes('playlist-catalog'))
+})
+
+test('chord search requires the exact set, preserves chord extensions and slash basses, and reuses the public snapshot', async () => {
+  rows = [
+    ...Array.from({length: 51}, (_, index) => fixture('match-' + index, 'G Am C G')),
+    fixture('extra', 'C G Am F'),
+    fixture('missing', 'C G'),
+    fixture('extension', 'C7 G Am'),
+    fixture('inversion', 'C/E G Am'),
+    fixture('tab-only', 'e|--0--|\nB|--1--|\nG|--0--|\nD|--2--|\nA|--3--|\nE|-----|'),
+    fixture('private-category', 'C G Am', 'private'),
+    fixture('enharmonic', 'Gb D A'),
+  ]
+  assert.equal(await exactChordCatalogPage(['Hnonsense'], 1), null)
+  assert.equal(queries.length, 0)
+  const first = await exactChordCatalogPage(['Am', 'C', 'G'], 1)
+  assert.equal(first.total, 51)
+  assert.equal(first.songs.length, 50)
+  assert.ok(first.songs.every(song => song.id.startsWith('match-')))
+  const second = await exactChordCatalogPage(['G', 'Cmaj', 'Am'], 2)
+  assert.deepEqual(second.songs.map(song => song.id), ['match-50'])
+  assert.deepEqual((await exactChordCatalogPage(['F#', 'D', 'A'], 1)).songs.map(song => song.id), ['enharmonic'])
+  assert.equal((await exactChordCatalogPage(['G', 'C', 'F#m'], 1)).total, 0)
+  await request('acoustic', null, 1)
+  assert.equal(queries.length, 1)
+  assert.equal(payloads.filter(row => row.encoded).length, 1)
+  assert.equal(payloads.filter(row => typeof row === 'string').length, 1)
 })
 
 test('metadata and rendered page share the same decoded request snapshot',async()=>{

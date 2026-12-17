@@ -9,16 +9,19 @@ import { catalogEntries, catalogEntry, matchesCatalog } from "./catalog-model"
 import { assessMissingSongs } from "../music/readDifficulty"
 import { assessmentRevision, storedAssessment } from "../music/storedAssessment"
 import { Prisma } from "@prisma/client"
+import { readChordSelection } from "./chord-search"
 
-type CatalogCard = {
+type CatalogSong = {
   id: string; title: string; slug: string; category: string
-  artist: { name: string; slug: string }; level: Difficulty | null; catalogs: string[]
+  artist: { name: string; slug: string }; level: Difficulty | null
 }
+type CatalogCard = CatalogSong & { catalogs: string[]; chartSymbols: string[] }
 const compress = promisify(gzip), decompress = promisify(gunzip)
 const PUBLIC_CATEGORIES = ["domace", "strane", "narodne"]
 const CATALOG_PAGE_SIZE = 50
 type CatalogIndex = { version: string; encoded: string; counts: Record<string, Record<string, number>> }
-type CatalogSource = Omit<CatalogCard, "level" | "catalogs"> & { musicAssessment: unknown }
+type CatalogSource = Omit<CatalogSong, "level"> & { musicAssessment: unknown }
+const songCard = ({ id, title, slug, category, artist, level }: CatalogSong) => ({ id, title, slug, category, artist, level })
 
 // Read stored public assessments once for all categories for thirty minutes.
 // Compression keeps the metadata index comfortably below the data-cache size limit.
@@ -44,7 +47,8 @@ async function buildCatalog(): Promise<CatalogIndex> {
     const assessment = storedAssessment(song.musicAssessment) ?? changedAssessments.get(song.id)
     if (!assessment) throw Error("Catalog source snapshot is incomplete")
     return { id: song.id, title: song.title, slug: song.slug, category: song.category, artist: { name: song.artist.name, slug: song.artist.slug }, level: assessment.level,
-      catalogs: catalogEntries.filter(entry => matchesCatalog(song, entry.slug, assessment)).map(entry => entry.slug) }
+      catalogs: catalogEntries.filter(entry => matchesCatalog(song, entry.slug, assessment)).map(entry => entry.slug),
+      chartSymbols: assessment.chords }
   })
   const counts: CatalogIndex["counts"] = Object.fromEntries(["all", ...PUBLIC_CATEGORIES].map(category => [category, {}]))
   for (const card of cards) {
@@ -67,12 +71,49 @@ function sharedBuild() {
   }
   return building
 }
-const encodedCatalog = unstable_cache(sharedBuild, ["playlist-catalog-index-v5", assessmentRevision, JSON.stringify(catalogEntries)], { revalidate: 1800, tags: ["playlist-catalog"] })
+const encodedCatalog = unstable_cache(sharedBuild, ["playlist-catalog-index-v6", assessmentRevision, JSON.stringify(catalogEntries)], { revalidate: 1800, tags: ["playlist-catalog"] })
 const catalogIndex = cache(encodedCatalog)
 const pageCount = (total: number) => Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE))
 
+async function decodeCatalog(index: CatalogIndex): Promise<CatalogCard[]> {
+  return JSON.parse((await decompress(Buffer.from(index.encoded, "base64"))).toString("utf8"))
+}
+
+async function chordPositions(index: CatalogIndex) {
+  // Ordinary catalog requests never load the chord parser for stored assessments.
+  // All chord searches share one lookup per catalog revision.
+  return unstable_cache(async () => {
+    const { chartChordKey } = await import("./chart-chords")
+    const identities = new Map<string, string | null>()
+    const positions: Record<string, number[]> = {}
+    const cards = await decodeCatalog(index)
+    for (const [position, card] of cards.entries()) {
+      const key = chartChordKey(card.chartSymbols, identities)
+      if (key) (positions[key] ??= []).push(position)
+    }
+    return (await compress(JSON.stringify(positions))).toString("base64")
+  }, ["playlist-chord-index-v1", index.version], { revalidate: 1800, tags: ["playlist-catalog"] })()
+}
+
+export const exactChordCatalogPage = cache(async (chords: readonly string[], page: number) => {
+  const selection = readChordSelection(chords)
+  if (!selection?.length) return null
+  const { chartChordKey } = await import("./chart-chords")
+  const key = chartChordKey(selection)
+  if (!key) return null
+
+  const index = await catalogIndex()
+  const encoded = await chordPositions(index)
+  const positions: Record<string, number[]> = JSON.parse((await decompress(Buffer.from(encoded, "base64"))).toString("utf8"))
+  const matches = positions[key] ?? []
+  const pages = pageCount(matches.length)
+  const current = Math.min(pages, Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1)
+  const cards = matches.length ? await decodeCatalog(index) : []
+  return { total: matches.length, pages, current, songs: matches.slice((current - 1) * CATALOG_PAGE_SIZE, current * CATALOG_PAGE_SIZE).map(position => songCard(cards[position])) }
+})
+
 export const catalogPage = cache(async (slug: string, category: string | null, page: number, maximumSkill: number | null = null) => {
-  if (category !== null && !PUBLIC_CATEGORIES.includes(category) || maximumSkill === null && !catalogEntry(slug) || maximumSkill !== null && (!Number.isInteger(maximumSkill) || maximumSkill < 0 || maximumSkill >= difficultyLevels.length)) return { total: 0, pages: 1, current: 1, songs: [] as Omit<CatalogCard, "catalogs">[] }
+  if (category !== null && !PUBLIC_CATEGORIES.includes(category) || maximumSkill === null && !catalogEntry(slug) || maximumSkill !== null && (!Number.isInteger(maximumSkill) || maximumSkill < 0 || maximumSkill >= difficultyLevels.length)) return { total: 0, pages: 1, current: 1, songs: [] as CatalogSong[] }
   const selection = maximumSkill === null ? slug : "skill:" + maximumSkill
   // Read the shared index outside the page cache: nested unstable_cache calls
   // bypass the inner cache in Next 15 and would repeat the expensive assessment.
@@ -82,9 +123,9 @@ export const catalogPage = cache(async (slug: string, category: string | null, p
   // Include the source revision so a refreshed index cannot serve an older page.
   // Only finite public filters and the actual clamped page enter the cache key.
   return unstable_cache(async () => {
-    const cards: CatalogCard[] = JSON.parse((await decompress(Buffer.from(index.encoded, "base64"))).toString("utf8"))
+    const cards = await decodeCatalog(index)
     const filtered = cards.filter(song => (category === null || song.category === category) && (maximumSkill === null ? song.catalogs.includes(slug) : song.level !== null && difficultyLevels.indexOf(song.level) <= maximumSkill))
-    return { total, pages, current, songs: filtered.slice((current - 1) * CATALOG_PAGE_SIZE, current * CATALOG_PAGE_SIZE).map(song => ({ id: song.id, title: song.title, slug: song.slug, category: song.category, artist: song.artist, level: song.level })) }
+    return { total, pages, current, songs: filtered.slice((current - 1) * CATALOG_PAGE_SIZE, current * CATALOG_PAGE_SIZE).map(songCard) }
   }, ["playlist-catalog-page-v1", index.version, selection, category ?? "all", String(current)], { revalidate: 1800, tags: ["playlist-catalog"] })()
 })
 
