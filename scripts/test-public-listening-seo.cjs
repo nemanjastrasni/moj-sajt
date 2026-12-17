@@ -20,7 +20,7 @@ Module._load=function(request,parent,main){
   return original.call(this,request,parent,main)
 }
 let page
-try{page=require('../app/public-listening-playlists/page.tsx')}finally{Module._load=original}
+try{page=require('../app/(sr)/public-listening-playlists/page.tsx')}finally{Module._load=original}
 beforeEach(()=>{reads=[];viewerReads=0;viewer='first-user';empty=down=false;requestCache.clear()})
 const props=query=>({searchParams:Promise.resolve(query)})
 test('public catalog HTML and metadata share one normalized request read',async()=>{

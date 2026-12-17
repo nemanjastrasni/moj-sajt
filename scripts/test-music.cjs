@@ -65,7 +65,7 @@ Module._load=function(request,parent,isMain){
 }
 let server,root,detail,item,itemDetail,reorder,legacyOrder,rename,legacyAdd,likes,catalogOrder
 try{
-  server=require('../lib/music/server.ts');root=require('../app/api/listening-playlist/route.ts');detail=require('../app/api/listening-playlist/[id]/route.ts');item=require('../app/api/listening-playlist/item/route.ts');itemDetail=require('../app/api/listening-playlist/item/[id]/route.ts');reorder=require('../app/api/listening-playlist/reorder/route.ts');legacyOrder=require('../app/api/listening-playlist/item/reorder-all/route.ts');rename=require('../app/api/listening-playlist/[id]/rename/route.ts');legacyAdd=require('../app/listening-playlist/item/route.ts');likes=require('../app/api/listening-playlist-like/route.ts')
+  server=require('../lib/music/server.ts');root=require('../app/api/listening-playlist/route.ts');detail=require('../app/api/listening-playlist/[id]/route.ts');item=require('../app/api/listening-playlist/item/route.ts');itemDetail=require('../app/api/listening-playlist/item/[id]/route.ts');reorder=require('../app/api/listening-playlist/reorder/route.ts');legacyOrder=require('../app/api/listening-playlist/item/reorder-all/route.ts');rename=require('../app/api/listening-playlist/[id]/rename/route.ts');legacyAdd=require('../app/(sr)/listening-playlist/item/route.ts');likes=require('../app/api/listening-playlist-like/route.ts')
   catalogOrder=require('../app/api/listening-playlist/catalog-order/route.ts')
 }finally{Module._load=original}
 const req=(body={},method='POST',headers={})=>new Request('https://site.test/api/music',{method,headers:{'content-type':'application/json',origin:'https://site.test',...headers},...(method==='GET'?{}:{body:JSON.stringify(body)})})

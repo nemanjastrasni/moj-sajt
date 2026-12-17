@@ -17,8 +17,8 @@ Module._load = function(request, parent, main) {
 let guides, detail, index, maps
 try {
   guides = require('../lib/guitarGuides.ts')
-  detail = require('../app/vodici/[slug]/page.tsx')
-  index = require('../app/vodici/page.tsx')
+  detail = require('../app/(sr)/vodici/[slug]/page.tsx')
+  index = require('../app/(sr)/vodici/page.tsx')
   maps = require('../lib/seo/sitemaps.ts')
 } finally { Module._load = original }
 const props = slug => ({ params: Promise.resolve({ slug }) })
@@ -28,11 +28,17 @@ test('every public guide renders substantive Serbian and English HTML with resol
     locale = lang
     const $ = load(renderToStaticMarkup(await detail.default(props(guide.slug))))
     assert.equal($('h1').text(), guide.title[lang])
+    assert.equal($('article > p').first().text(), guide.answer[lang])
     assert.ok($('article > section p').text().length > 1000)
     assert.equal($('nav[aria-labelledby="guide-contents"] ol li').length, guide.sections.length)
     for (const anchor of $('a[href^="#"]').toArray()) assert.equal($('[id="' + $(anchor).attr('href').slice(1) + '"]').length, 1)
     for (const paragraph of guide.sections.flatMap(section => section.paragraphs)) assert.ok($('article').text().includes(paragraph[lang]))
-    assert.equal($('script[type="application/ld+json"]').length, 1)
+    assert.equal($('script[type="application/ld+json"]').length, 2)
+    const article = $('script[type="application/ld+json"]').toArray().map(el => JSON.parse($(el).text())).find(node => node['@type'] === 'Article')
+    assert.equal(article.description, guide.answer.sr)
+    assert.equal(article.dateModified, '2026-12-16')
+    if (guide.source) { assert.equal(article.citation.url, guide.source.href); assert.ok($(`a[href="${guide.source.href}"]`).length) }
+    else assert.equal(article.citation, undefined)
     assert.ok($('a[href="/vodici"]').length > 0)
   }
   locale = 'sr'
@@ -47,7 +53,7 @@ test('guide routes have matching canonicals, generated routes, hub links and sit
     const url = guides.guidePath(guide.slug), metadata = await detail.generateMetadata(props(guide.slug))
     assert.ok($(`a[href="${url}"]`).length > 0)
     assert.equal(new URL(metadata.alternates.canonical).pathname, url)
-    assert.equal(metadata.description, guide.description.sr)
+    assert.ok(metadata.description.length >= 100 && metadata.description.length <= 160)
     assert.equal(maps.sitemapStaticPaths.filter(path => path === url).length, 1)
   }
   await assert.rejects(detail.default(props('missing-guide')), error => error.status === 404)

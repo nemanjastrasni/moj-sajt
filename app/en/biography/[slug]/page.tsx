@@ -1,3 +1,5 @@
+import StructuredData from "@/app/components/StructuredData"
+import { articleData, artistData as artistSchema } from "@/lib/seo/structured-data"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { biographyRoutes } from "@/lib/biographies/routes"
@@ -10,7 +12,7 @@ import { routePath } from "@/lib/seo/site"
 import ArtistImage from "@/app/components/ArtistImage"
 import ArtistPhotoCredit from "@/app/components/ArtistPhotoCredit"
 import ArtistDiscography from "@/app/components/ArtistDiscography"
-import ReviewedBio from "@/app/biografija/components/ReviewedBio"
+import ReviewedBio from "@/app/(sr)/biografija/components/ReviewedBio"
 import styles from "@/app/components/ArtistMedia.module.css"
 
 export const dynamic = "force-dynamic"
@@ -39,6 +41,7 @@ export default async function EnglishBiographyPage({ params }: Props) {
   const collaboration = edition.collaborationSong
   const songsHref = collaboration ? routePath("pesme", category, slug, collaboration.slug) : routePath("pesme", category, slug)
   return <article className={styles.page}>
+    <StructuredData data={{ ...articleData(artist.name, edition.route.en, "en", edition.updatedOn), about: artistSchema(artist, !collaboration) }} />
     <header className={styles.biographyHero}>
       <div className={styles.biographyPhoto}>
         <ArtistImage src={image} name={artist.name} variant="portrait" priority />

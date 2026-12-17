@@ -10,6 +10,11 @@
       "category": "strane",
       "fingerprint": "8f5908ba1cf995579ebe267467b43d5003714af95a21833aec08e784ef5f4d27"
     },
+    "sourceAfterArtistMerge": {
+      "slug": "zombie-2",
+      "artistId": "cmmxt5rui08xrob3gzqyhiv46",
+      "artistSlug": "cranberries"
+    },
     "target": {
       "id": "cmmxt5ry408xvob3gspni2qqn",
       "title": "Zombie",

@@ -10,7 +10,7 @@ Module._load = function(request, parent, main) {
   return original.call(this, request, parent, main)
 }
 let songs, chords, SiteImage
-try { songs = require('../app/pesme/page.tsx'); chords = require('../app/akordi/page.tsx'); SiteImage = require('../app/components/SiteImage.tsx').default } finally { Module._load = original }
+try { songs = require('../app/(sr)/pesme/page.tsx'); chords = require('../app/(sr)/akordi/page.tsx'); SiteImage = require('../app/components/SiteImage.tsx').default } finally { Module._load = original }
 const manifest = require('../lib/site-image-manifest.json')
 
 test('song and chord entry pages contain useful HTML with links to the existing practice catalogs', () => {
@@ -21,7 +21,7 @@ test('song and chord entry pages contain useful HTML with links to the existing 
     assert.ok($('a[href="/plejliste/beginner"]').length)
     assert.ok($('a[href="/plejliste/acoustic"]').length)
     assert.equal($('[hidden],.sr-only').length, 0, 'explanations are visible content')
-    assert.equal($('script[type="application/ld+json"]').length, 0, 'no invented FAQ eligibility or ratings')
+    for (const node of $('script[type="application/ld+json"]').toArray()) assert.doesNotMatch($(node).text(), /FAQPage|aggregateRating|Review/, 'no invented FAQ eligibility or ratings')
   }
   const $ = load(renderToStaticMarkup(React.createElement(songs.default)))
   assert.match($('h1').text(), /Pesme sa akordima za gitaru/)

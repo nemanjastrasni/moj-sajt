@@ -26,9 +26,9 @@ Module._load = function(request, parent, main) {
 let Catalog, ForSkill, publicCatalogPage, topPages
 try {
   Catalog = require("../app/components/PlaylistCatalog.tsx").default
-  ForSkill = require("../app/plejliste/pesme-koje-znam/page.tsx").default
+  ForSkill = require("../app/(sr)/plejliste/pesme-koje-znam/page.tsx").default
   publicCatalogPage = require("../lib/playlists/catalog-server.ts").publicCatalogPage
-  topPages = ["domace", "narodne", "strane"].map(category => [category, require("../app/top-50/" + category + "/page.tsx").default])
+  topPages = ["domace", "narodne", "strane"].map(category => [category, require("../app/(sr)/top-50/" + category + "/page.tsx").default])
 }
 finally { Module._load = original }
 const fixture = (id, lyrics = "C G Am", category = "domace") => ({ id, title: id, slug: id, category, lyrics, chords: null, difficulty: "beginner", artist: { name: "Band", slug: "band" } })

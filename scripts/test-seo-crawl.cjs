@@ -15,7 +15,7 @@ Module._load=function(request,parent,main){
  if(request.startsWith('@/'))request=path.join(root,request.slice(2))
  return original.call(this,request,parent,main)
 }
-try{BioText=require('../app/biografija/components/BioText.tsx').default;category=require('../app/pesme/[category]/page.tsx')}finally{Module._load=original}
+try{BioText=require('../app/(sr)/biografija/components/BioText.tsx').default;category=require('../app/(sr)/pesme/[category]/page.tsx')}finally{Module._load=original}
 
 test('category alphabet matches exactly the nonempty letter pages, including digraphs and symbols',async()=>{
  const before=JSON.stringify(artists),available=letters.artistCatalogLetters(artists)

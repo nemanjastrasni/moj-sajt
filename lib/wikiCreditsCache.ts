@@ -9,4 +9,8 @@ export function refreshWikiCredits() {
   catch { console.warn("Wiki credits data cache invalidation failed.") }
   try { revalidatePath("/wiki-izvori") }
   catch { console.warn("Wiki credits page cache invalidation failed.") }
+  try { revalidatePath("/wiki-izvori/strana/[page]", "page") }
+  catch { console.warn("Wiki credits pagination invalidation failed.") }
+  try { revalidatePath("/wiki-izvori/izvodjac/[id]", "page") }
+  catch { console.warn("Wiki credits artist invalidation failed.") }
 }

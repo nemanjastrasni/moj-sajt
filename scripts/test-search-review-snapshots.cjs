@@ -25,6 +25,14 @@ test('existing fragment and Bela Ladja editorial decisions remain intact',()=>{
  assert.equal(rules.find(r=>r.source.id==='cmnab8ez5000nobz4aymhen3e').kind,'incomplete')
  const bela=rules.find(r=>r.source.id==='cmn7xacvi01g1objwhdkln28z');assert.equal(bela.target.id,'cmn7vkg2l00d2ob8gmtkujn4s');assert.equal(bela.source.fingerprint,'750aaa56cd45a2c11c5110e387c66478cf2cf63cefbac30814693f2a3ca5a601')
 })
+test('the reviewed relocation of Zombie preserves the title, fingerprint and link to its existing alternative',()=>{
+ const rule=rules.find(r=>r.source.id==='cmnab8ez5000nobz4aymhen3e')
+ assert.deepEqual(rule.sourceAfterArtistMerge,{slug:'zombie-2',artistId:rule.target.artistId,artistSlug:rule.target.artistSlug})
+ assert.equal(rule.source.title,rule.target.title)
+ assert.equal(rule.source.category,rule.target.category)
+ assert.notEqual(rule.source.fingerprint,rule.target.fingerprint)
+ assert.notEqual(rule.sourceAfterArtistMerge.slug,rule.target.slug)
+})
 test('every reviewed snapshot has identity and full content guards, without exporting lyrics or personal data',()=>{
  for(const rule of rules)for(const snapshot of [rule.source,rule.target].filter(Boolean)){assert.deepEqual(Object.keys(snapshot).sort(),['id','title','slug','artistId','artistSlug','category','fingerprint'].sort());assert.match(snapshot.fingerprint,/^[a-f0-9]{64}$/);assert.ok(['domace','narodne','strane'].includes(snapshot.category));assert.ok(snapshot.id&&snapshot.artistId&&snapshot.slug&&snapshot.artistSlug)}
 })

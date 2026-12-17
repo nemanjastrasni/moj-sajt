@@ -20,7 +20,7 @@ Module._load=function(request,parent,main){
  return original.call(this,request,parent,main)
 }
 test('public catalog route renders stored cards without initializing the chord parser',async()=>{
- const Page=require('../app/plejliste/[id]/page.tsx')
+ const Page=require('../app/(sr)/plejliste/[id]/page.tsx')
  const {renderToStaticMarkup}=require('react-dom/server')
  const rendered=await Page.default({params:Promise.resolve({id:'veoma-lako'})})
  assert.match(renderToStaticMarkup(rendered),/Saved/)

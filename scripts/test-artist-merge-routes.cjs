@@ -37,7 +37,7 @@ try {
     route = require('../app/api/admin/artists/merge/route.ts');
     redirects = require('../lib/artists/mergeRedirect.ts');
     service = require('../lib/adminContent/merge.ts');
-    infoRoute = require('../app/pesme/[category]/[artist]/info/route.ts');
+    infoRoute = require('../app/(sr)/pesme/[category]/[artist]/info/route.ts');
 }
 finally {
     Module._load = original;

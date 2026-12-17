@@ -28,7 +28,7 @@ try {
   route = require('../app/api/admin/process-memory/route.ts')
   model = require('../lib/monitoring/process-memory-model.ts')
   collector = require('../lib/monitoring/process-memory-server.ts')
-  Panel = require('../app/admin/nadzor/ProcessMemory.tsx').default
+  Panel = require('../app/(sr)/admin/nadzor/ProcessMemory.tsx').default
 } finally { Module._load = original }
 beforeEach(() => {
   session = { user: { id: 'admin-1', role: 'admin' } }

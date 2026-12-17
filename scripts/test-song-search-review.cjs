@@ -7,7 +7,7 @@ const make=(id,lyrics,slug=id)=>({id,title:'Probna pesma',slug,lyrics,chords:nul
 const initial=[make('fragment','Am\nKratak probni pocetak...'),make('complete','Am C G\nProbni ceo zapis za ovu sintetičku proveru.'),make('duplicate','C G\nProbni zajednicki zapis.'),make('preferred','C G\nProbni zajednicki zapis.'),make('ordinary','Am'),make('fragment-without-alternative','Am\nProbni red.'),make('transposed','D A\nProbni raspored.'),make('first-key','C G\nProbni raspored.')]
 const hash=song=>createHash('sha256').update(JSON.stringify([song.lyrics,song.chords])).digest('hex')
 const snapshot=id=>{const s=initial.find(song=>song.id===id);return{id:s.id,title:s.title,slug:s.slug,artistId:s.artist.id,artistSlug:s.artist.slug,category:s.artist.category,fingerprint:hash(s)}}
-const rules=[{kind:'incomplete',source:snapshot('fragment'),target:snapshot('complete')},{kind:'duplicate',source:snapshot('duplicate'),target:snapshot('preferred')},{kind:'incomplete',source:snapshot('fragment-without-alternative'),target:null},{kind:'transposed',source:snapshot('transposed'),target:snapshot('first-key')}]
+const rules=[{kind:'incomplete',source:snapshot('fragment'),sourceAfterArtistMerge:{slug:'fragment-2',artistId:'merged-id',artistSlug:'merged'},target:snapshot('complete')},{kind:'duplicate',source:snapshot('duplicate'),target:snapshot('preferred')},{kind:'incomplete',source:snapshot('fragment-without-alternative'),target:null},{kind:'transposed',source:snapshot('transposed'),target:snapshot('first-key')}]
 initial.push(make('version-a','Am C\nPrvi zapis.'),make('version-b','D G\nDrugi zapis sa više detalja.'))
 const versionPairs=[{
  first:{snapshot:snapshot('version-a'),label:{sr:'Kraći zapis',en:'Shorter chart'}},
@@ -44,7 +44,7 @@ Module._load=function(request,parent,main){
  return original.call(this,request,parent,main)
 }
 let policy,server,maps,page
-try{policy=require('../lib/seo/song-search-review.ts');server=require('../lib/seo/song-search-review-server.ts');maps=require('../lib/seo/sitemaps.ts');page=require('../app/pesme/[category]/[artist]/[slug]/page.tsx')}finally{Module._load=original}
+try{policy=require('../lib/seo/song-search-review.ts');server=require('../lib/seo/song-search-review-server.ts');maps=require('../lib/seo/sitemaps.ts');page=require('../app/(sr)/pesme/[category]/[artist]/[slug]/page.tsx')}finally{Module._load=original}
 const props=slug=>({params:Promise.resolve({category:'domace',artist:'artist',slug}),searchParams:Promise.resolve({playlist:'/plejliste/user-list'})})
 beforeEach(()=>{rows=structuredClone(initial);calls=[];down=false;cacheStore.clear()})
 
@@ -65,6 +65,35 @@ test('a confirmed fragment has a visible alternative, truthful metadata and noin
  assert.equal($('aside a').attr('href'),'/pesme/domace/artist/complete')
  assert.equal($('[data-song-id]').attr('data-song-id'),'fragment')
  assert.equal($('[data-playlist-id]').attr('data-playlist-id'),'user-list')
+})
+test('an explicitly reviewed move preserves a fragment’s noindex, sitemap exclusion and song ID',async()=>{
+ const fragment=rows.find(song=>song.id==='fragment')
+ fragment.slug='fragment-2'
+ fragment.artist={...fragment.artist,id:'merged-id',slug:'merged'}
+ const movedProps=props('fragment-2')
+ movedProps.params=Promise.resolve({category:'domace',artist:'merged',slug:'fragment-2'})
+ assert.deepEqual(await server.getSongSearchReview(fragment),{kind:'incomplete',canonicalPath:null,alternativePath:'/pesme/domace/artist/complete'})
+ const metadata=await page.generateMetadata(movedProps)
+ assert.deepEqual(metadata.robots,{index:false,follow:true})
+ assert.equal(new URL(metadata.alternates.canonical).pathname,'/pesme/domace/merged/fragment-2')
+ const $=load(renderToStaticMarkup(await page.default(movedProps)))
+ assert.equal($('aside a').attr('href'),'/pesme/domace/artist/complete')
+ assert.equal($('[data-song-id]').attr('data-song-id'),'fragment')
+ assert.equal($('[data-playlist-id]').attr('data-playlist-id'),'user-list')
+ assert.doesNotMatch(await maps.sitemapPage('songs-0.xml'),/\/fragment-2<\/loc>/)
+})
+test('a changed chart or unreviewed destination cannot inherit a fragment review',()=>{
+ const originalFragment=rows.find(song=>song.id==='fragment')
+ const moved={...originalFragment,slug:'fragment-2',artist:{...originalFragment.artist,id:'merged-id',slug:'merged'}}
+ for(const change of [
+  {...moved,chords:'Am C G'},
+  {...moved,slug:'fragment-3'},
+  {...moved,artist:{...moved.artist,id:'another-id'}},
+  {...moved,artist:{...moved.artist,slug:'unexpected'}},
+  {...moved,artist:{...moved.artist,category:'strane'}},
+ ]){
+  assert.equal(policy.songReviewRule(change),null)
+ }
 })
 test('editing a fragment automatically removes the version-bound notice and noindex',async()=>{
  rows.find(song=>song.id==='fragment').lyrics+='\nDodatni uredjeni zapis.'

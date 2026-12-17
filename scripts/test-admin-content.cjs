@@ -181,7 +181,7 @@ test("return navigation is derived from canonical paths, not arbitrary callback 
   assert.equal(paths.artistPageHref({ category: null, slug: "bend" }), "/pesme")
 })
 test("legacy artist server actions independently require a fresh admin, not only layout access", () => {
-  for (const file of ["app/admin/artists/page.tsx", "app/admin/artists/new/page.tsx", "app/admin/artists/[id]/edit/merge/page.tsx"]) {
+  for (const file of ["app/(sr)/admin/artists/page.tsx", "app/(sr)/admin/artists/new/page.tsx", "app/(sr)/admin/artists/[id]/edit/merge/page.tsx"]) {
     const source = fs.readFileSync(path.join(__dirname, "..", file), "utf8")
     for (const fragment of source.split('"use server"').slice(1)) assert.match(fragment.slice(0, 100), /await requireSongAdmin\(\)/)
   }

@@ -23,5 +23,5 @@ export const getSitemapSongExclusions = unstable_cache(async () => {
   return songs.filter(song => {
     const review = resolveSongSearchReview(song, songs)
     return review && review.kind !== "version"
-  }).map(song => song.id)
-}, ["song-search-review-exclusions-v2", songSearchReviewRevision], { revalidate: 300, tags: ["seo-sitemap"] })
+  }).map(song => song.id).sort()
+}, ["song-search-review-exclusions-v3", songSearchReviewRevision], { revalidate: 300, tags: ["seo-sitemap"] })

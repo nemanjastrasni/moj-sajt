@@ -119,7 +119,7 @@ try {
   legacy = require("../app/api/remove-song/route.ts")
   pdf = require("../app/api/playlist/[id]/pdf/route.ts")
   server = require("../lib/playlists/server.ts")
-  page = require("../app/plejliste/[id]/page.tsx")
+  page = require("../app/(sr)/plejliste/[id]/page.tsx")
 } finally { Module._load = original }
 const validation = require("../lib/playlists/validation.ts")
 const { playlistRequest, playlistPdfSongs, readPlaylistChoices } = require("../lib/playlists/client.ts")

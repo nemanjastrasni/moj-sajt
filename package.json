@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "audit:seo": "node scripts/seo-audit.cjs",
+    "test:seo-system": "node --test scripts/test-seo-system.cjs scripts/test-wiki-credits-cache.cjs scripts/test-guitar-alternative.cjs",
     "dev": "next dev",
     "build": "node scripts/song-assessments.cjs --check && prisma generate && next build",
     "start": "next start",

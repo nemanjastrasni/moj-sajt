@@ -29,7 +29,7 @@ for (const file of errorBoundaries(path.join(root, 'app'))) {
 }
 
 const liveDataRoutes = [
-  ...['narodne', 'domace', 'strane'].map(category => `app/top-50/${category}/page.tsx`),
+  ...['narodne', 'domace', 'strane'].map(category => `app/(sr)/top-50/${category}/page.tsx`),
   'app/api/latest/route.ts',
 ]
 
