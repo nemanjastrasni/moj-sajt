@@ -16,6 +16,7 @@ import { playlistSongHref } from "@/lib/navigation/parent"
 import PlaylistActions from "./PlaylistActions"
 import OfflineDownloadButton from "./OfflineDownloadButton"
 import PlaylistSongSearch from "./PlaylistSongSearch"
+import ShareLinkButton from "./ShareLinkButton"
 import { performanceHref } from "@/lib/performance/model"
 
 export type PlaylistSongItem = {
@@ -107,6 +108,7 @@ export default function PlaylistClient({ playlistId, name, initialPublic, canEdi
       <div className={styles.actions}>
         {songs.length > 0 && <button type="button" className={styles.button} disabled={Boolean(busy)} onClick={() => router.push(performanceHref(playlistId))}><Play />{t("Sviraj playlistu")}</button>}
         {canEdit && <PlaylistActions id={playlistId} name={title} onRename={setTitle} disabled={Boolean(busy)} />}
+        {isPublic && <ShareLinkButton label="Podeli plejlistu" path={"/plejliste/" + encodeURIComponent(playlistId)} title={title} iconOnly />}
         <button type="button" onClick={() => void exportPdf()} disabled={Boolean(busy) || !songs.length || tooMany} className={styles.button} title={t("Preuzmi celu playlistu kao PDF")} aria-label={t("Preuzmi celu playlistu kao PDF")}>
           {busy === "pdf" ? <LoaderCircle className="animate-spin" /> : <FileDown />}PDF
         </button>

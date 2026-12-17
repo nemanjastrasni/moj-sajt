@@ -16,6 +16,8 @@ import ThemeToggle from "./ThemeToggle"
 import LanguageSelect from "./LanguageSelect"
 import TunerButton from "./TunerButton"
 import MetronomeButton from "./MetronomeButton"
+import ShareLinkButton from "./ShareLinkButton"
+import { showHeaderShare } from "@/lib/navigation/share"
 import BrandSlogan from "./BrandSlogan"
 import GuideText from "./GuideText"
 import { OFFLINE_OWNER, removeOfflineList } from "@/lib/offline/store"
@@ -217,7 +219,13 @@ function HeaderNavigation({ session, status, pathname, online }: {
       </div>
       <div className="header-controls flex min-h-12 flex-wrap items-center justify-between gap-x-3 px-3 pb-1 sm:px-6">
         <h2 className="mobile-tools-heading">{t("Alati i podesavanja")}</h2>
-        <div className="header-tool-buttons ml-auto flex flex-wrap items-center justify-end gap-1"><TunerButton /><MetronomeButton onPlayingChange={setMetronomePlaying} /><ThemeToggle /><LanguageSelect /></div>
+        <div className="header-tool-buttons ml-auto flex flex-wrap items-center justify-end gap-1">
+          <TunerButton />
+          <MetronomeButton onPlayingChange={setMetronomePlaying} />
+          {showHeaderShare(activePath) && <ShareLinkButton label="Podeli ovu stranicu" iconOnly />}
+          <ThemeToggle />
+          <LanguageSelect />
+        </div>
       </div>
     </div>
   </div>

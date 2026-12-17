@@ -27,12 +27,12 @@ const SongExtraTools = dynamic(() => import("./SongExtraTools"), { loading: () =
 
 type Props = {
   adminTools?: ReactNode; fromFavorites?: boolean; performanceHref?: string; playlistId?: string; songVersion?: string; startPerformance?: boolean
-  chordReferences?: ReactNode
+  chordReferences?: ReactNode; sharePath?: string
   song: { id: string; title: string; artist: string; content?: string; lyrics?: string; category?: string; artistSlug?: string; performers?: SongPerformerView[]; tutorial?: { videoId: string; title: string } | null }
   media?: { platform: string; embedUrl: string } | null
 }
 
-export default function SongClient({ song, adminTools, performanceHref, playlistId, songVersion, startPerformance = false, chordReferences }: Props) {
+export default function SongClient({ song, adminTools, performanceHref, playlistId, songVersion, startPerformance = false, chordReferences, sharePath }: Props) {
   const { t } = useI18n(), router = useRouter()
   const engagement = useEngagement()
   const recordUsage = engagement?.record
@@ -118,7 +118,7 @@ export default function SongClient({ song, adminTools, performanceHref, playlist
         }
       }}>
         {extraTools.loaded && <SongExtraTools song={{ id: song.id, title, artist, lyrics, tutorial: song.tutorial }} songVersion={songVersion} disabled={controls.controlsDisabled} transpose={transpose} capo={capo.active ? capo.selected : null} textSize={textSize} chordSize={chordSize}
-          showVideo={showVideo} loadingVideo={loadingVideo} toggleVideo={() => void toggleVideo()} openSettings={() => setPanel("settings")} onTutorialPlay={() => { setScrolling(false); setShowVideo(false) }} />}
+          sharePath={sharePath} showVideo={showVideo} loadingVideo={loadingVideo} toggleVideo={() => void toggleVideo()} openSettings={() => setPanel("settings")} onTutorialPlay={() => { setScrolling(false); setShowVideo(false) }} />}
       </div>
       {showScrollControls && <div id={scrollControlsId} className={styles.scrollControls} data-song-scroll-controls>
         <label><span>{t("Brzina skrolovanja")}<output>{speed}/10</output></span><input type="range" min="1" max="10" value={speed} aria-label={t("Brzina skrolovanja")} onChange={event => setSpeed(Number(event.target.value))} /></label>

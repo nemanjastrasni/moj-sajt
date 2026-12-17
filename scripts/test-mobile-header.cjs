@@ -15,6 +15,7 @@ Module._load = function(request, parent, isMain) {
   if (request === "next/link") return { __esModule: true, default: props => { const dom = { ...props }; delete dom.prefetch; return React.createElement("a", dom) } }
   if (request === "next/image") return { __esModule: true, default: props => { const dom = { ...props }; delete dom.unoptimized; return React.createElement("img", dom) } }
   if (request === "./TunerButton" || request === "./MetronomeButton") return { __esModule: true, default: () => React.createElement("button", { "data-audio-tool": request }, request) }
+  if (request.endsWith(".module.css")) return {}
   if (request.startsWith("@/")) request = path.join(__dirname, "..", request.slice(2))
   return original.call(this, request, parent, isMain)
 }
@@ -26,6 +27,26 @@ try {
 } finally { Module._load = original }
 
 const render = component => cheerio.load(renderToStaticMarkup(component))
+const { pageShareUrl } = require("../lib/navigation/share.ts")
+
+test("only public page routes offer the header share control and songs use their own tools", () => {
+  session = null
+  for (const route of ["/", "/en/guitar-scales", "/biografija/strane/bread", "/pesme/strane/slovo/b", "/plejliste/veoma-lako"]) {
+    pathname = route
+    assert.equal(render(React.createElement(Menu))('.header-tool-buttons button[aria-label="Podeli ovu stranicu"]').length, 1, route)
+  }
+  for (const route of ["/pesme/strane/bread/if", "/admin/korisnici", "/profile/plejliste", "/plejliste/pesme-koje-znam", "/plejliste/private-id", "/listening-playlist/private-id", "/login"]) {
+    pathname = route
+    assert.equal(render(React.createElement(Menu))('button[aria-label="Podeli ovu stranicu"]').length, 0, route)
+  }
+})
+
+test("shared song links drop playlist context and public catalog links preserve their filters", () => {
+  const songPath = "/pesme/domace/bend/no%C4%87"
+  assert.equal(pageShareUrl(new URL("https://example.com" + songPath + "?playlist=%2Fplejliste%2Fprivate-id&play=1"), songPath), "https://example.com" + songPath)
+  assert.equal(pageShareUrl(new URL("https://example.com/plejliste/veoma-lako?category=strane&page=2&ref=extra")), "https://example.com/plejliste/veoma-lako?category=strane&page=2")
+  assert.equal(pageShareUrl(new URL("https://example.com/en/guides#chords")), "https://example.com/en/guides#chords")
+})
 
 test("mobile navigation stays collapsed while search has moved to the shared permanent strip", () => {
   session = null; pathname = "/kontakt"

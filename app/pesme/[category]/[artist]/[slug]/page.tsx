@@ -113,6 +113,7 @@ export default async function SongPage({ params, searchParams }: Props) {
       fromFavorites={fromFavorites}
       startPerformance={query.play === "1"}
       songVersion={contentVersion}
+      sharePath={routePath("pesme", category, song.artist.slug, song.slug)}
       performanceHref={playablePlaylist ? performanceHref(playablePlaylist, song.id) : undefined}
       playlistId={playablePlaylist ?? undefined}
       chordReferences={chordLinks.length > 0 ? (
