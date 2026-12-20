@@ -1,12 +1,14 @@
 "use client"
 
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react"
+import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { Play, Square, Volume2 } from "lucide-react"
 import { useI18n } from "./UiText"
 import { AUDIO_TOOL_CLAIM } from "@/lib/audio-tools"
 import { fretboard, pitchClass, rootLabels, rootName, scaleById, scaleNotes, scalePosition, scales, scaleSequence } from "@/lib/scales/model"
 import type { ScaleAudio } from "@/lib/scales/audio"
-import { connectedPositions, connectionSequence, noteLocation, pentatonicPosition, positionSequence, type PositionNote } from "@/lib/scales/positions"
+import { connectedPositions, connectionSequence, pentatonicPosition, positionSequence, type PositionNote } from "@/lib/scales/positions"
+import ScaleFretboard, { type ActiveScaleSpot, type ScaleNoteLabels } from "./ScaleFretboard"
+import ScaleVideoLessons from "./ScaleVideoLessons"
 import styles from "./ScaleExplorer.module.css"
 
 export default function ScaleExplorer() {
@@ -14,8 +16,8 @@ export default function ScaleExplorer() {
   const copy = (sr: string, en: string) => locale === "en" ? en : sr
   const [root, setRoot] = useState(0), [scaleId, setScaleId] = useState("minor-pentatonic")
   const [view, setView] = useState<"neck" | "position" | "connect">("neck"), [extent, setExtent] = useState<12 | 24>(12)
-  const [boxIndex, setBoxIndex] = useState(0), [activeSpot, setActiveSpot] = useState<{ string: number; fret: number; finger: number | null; box?: number } | null>(null)
-  const [labels, setLabels] = useState<"notes" | "degrees" | "fingers">("notes")
+  const [boxIndex, setBoxIndex] = useState(0), [activeSpot, setActiveSpot] = useState<(ActiveScaleSpot & { box?: number }) | null>(null)
+  const [labels, setLabels] = useState<ScaleNoteLabels>("notes")
   const [bpm, setBpm] = useState(80), [volume, setVolume] = useState(50)
   const [bpmInput, setBpmInput] = useState("80")
   const [direction, setDirection] = useState<"up" | "down" | "both">("both"), [click, setClick] = useState(true), [loop, setLoop] = useState(false)
@@ -44,9 +46,7 @@ export default function ScaleExplorer() {
   const connection = pentatonic && view === "connect" ? connectedPositions(root,boxIndex) : null
   const displayed = connection ? connection.positions : view === "position" ? position.positions : fretboard(root,scale,extent)
   const first = connection ? connection.first : view === "position" ? position.first : 0, last = connection ? connection.last : view === "position" ? position.last : extent
-  const frets = Array.from({length:last-first+1},(_,index)=>first+index)
   const canFinger = view !== "neck" && position.fingering
-  const cells = new Map(displayed.map(note=>[note.string+":"+note.fret,note]))
   const groupNames = {basic:copy("Osnovne skale","Basic scales"),blues:copy("Bluz skale","Blues scales"),jazz:copy("Džez i simetrične skale","Jazz and symmetric scales"),extra:copy("Dodatne skale","More scales")}
   async function start(single?: PositionNote) {
     stop();setError("")
@@ -98,19 +98,10 @@ export default function ScaleExplorer() {
       <label>{copy("Oznake","Labels")}<select aria-label={copy("Oznake","Labels")} className="ui-input" value={labels} onChange={event=>setLabels(event.target.value as typeof labels)}><option value="notes">{copy("Tonovi","Notes")}</option><option value="degrees">{copy("Stepeni","Degrees")}</option><option value="fingers" disabled={!canFinger}>{copy("Prsti 1–4","Fingers 1–4")}</option></select></label>
       {view==="neck"&&<label>{copy("Opseg","Range")}<select aria-label={copy("Opseg","Range")} className="ui-input" value={extent} onChange={event=>{stop();setExtent(Number(event.target.value) as 12|24)}}><option value={12}>0–12</option><option value={24}>0–24</option></select></label>}
     </div>
-    <div className={styles.boardScroll} tabIndex={0} role="group" aria-label={copy("Vrat gitare, tanka žica je gore","Guitar fretboard, thin string at top")}>
-      <div className={styles.board} style={{"--frets":frets.length,minWidth:Math.max(340,38+frets.length*32)} as CSSProperties}>
-        <div className={styles.row}><span aria-hidden="true" />{frets.map(fret=><span className={styles.fretNumber} key={fret}>{fret}</span>)}</div>
-        {[1,2,3,4,5,6].map((string)=><div className={styles.row} key={string}><span className={styles.stringLabel}>{["E","B","G","D","A","E"][string-1]}<small>{string}</small></span>{frets.map(fret=>{
-          const note=cells.get(string+":"+fret)
-          const currentFinger=activeSpot?.string===string&&activeSpot.fret===fret?activeSpot.finger:note?.finger
-          return <div key={fret} className={styles.cell} data-nut={fret===0||undefined} data-marker={[3,5,7,9,12,15,17,19,21,24].includes(fret)||undefined}>
-            {note&&<button type="button" className={styles.note} data-root={note.pitch===root} data-shared={connection?.shared.has(noteLocation(note))||undefined} data-second={connection?.secondKeys.has(noteLocation(note))||undefined} data-playing={activeSpot?activeSpot.string===string&&activeSpot.fret===fret:activeMidi===note.midi} aria-label={`${note.name}, ${copy("žica","string")} ${string}, ${copy("prag","fret")} ${fret}, ${copy("stepen","degree")} ${note.degree}${canFinger?`, ${copy("prst","finger")} ${currentFinger}`:""}${connection?.shared.has(noteLocation(note))?copy(", zajednički ton pozicija",", shared position note"):""}`} onClick={()=>void start(note)}>{labels==="degrees"?note.degree:labels==="fingers"&&canFinger?currentFinger:note.name}</button>}
-          </div>
-        })}</div>)}
-      </div>
-    </div>
-    <p className={styles.scrollHint}>{copy("Na užem ekranu prevuci vrat levo/desno ili izaberi jednu poziciju. Tanka E žica je gore; B je oznaka za ton H.","On a narrow screen, scroll the neck sideways or select one position. Thin E is at the top; B is called H in German notation.")}</p>
+    <ScaleFretboard first={first} last={last} notes={displayed} root={root} labels={labels}
+      canFinger={canFinger} connection={connection} activeSpot={activeSpot} activeMidi={activeMidi} copy={copy}
+      playNote={note => void start(note)} />
+    <p className={styles.boardHint}>{copy("Tanka E žica je gore. B je oznaka za ton H.", "Thin E is at the top. B is called H in German notation.")}</p>
     <div className={styles.legend}><span><i data-root />{copy("Osnovni ton (1)","Root (1)")}</span><span><i />{copy("Ostali tonovi skale","Other scale notes")}</span></div>
     {connection&&<div className={styles.connectionHelp}>
       <h3>{copy("Povezivanje pozicija ","Connecting positions ")}{connection.boxes[0].box} → {connection.boxes[1].box}</h3>
@@ -137,5 +128,9 @@ export default function ScaleExplorer() {
       <p role="status">{playing?copy("Zvuk je pokrenut.","Audio is playing."):copy("Zvuk je zaustavljen.","Audio is stopped.")}</p>
       {error&&<p role="alert">{error}</p>}
     </section>
+    {pentatonic && <ScaleVideoLessons locale={locale} onOpen={() => {
+      stop()
+      window.dispatchEvent(new CustomEvent(AUDIO_TOOL_CLAIM, { detail: id }))
+    }} />}
   </section>
 }

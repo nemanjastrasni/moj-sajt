@@ -177,6 +177,8 @@ test('initial page renders all root choices and a usable fretboard without start
   assert.equal($('fieldset button').length,12);assert.equal($('select').first().find('option').length,23)
   assert.equal($('optgroup[label="Bluz skale"] option').length,2)
   assert.match($.text(),/Poveži pozicije/)
+  assert.match($.text(),/Pet pozicija molske pentatonike/)
+  assert.equal($('iframe').length,0)
   assert.match($('h2').text(),/C.*Molska pentatonika/);assert.match($.text(),/C – E♭ – F – G – B♭/)
   assert.ok($('button[aria-label*="žica"]').length>20);assert.equal($('button[aria-pressed=true]').first().text(),'C')
   locale='en'
@@ -184,4 +186,17 @@ test('initial page renders all root choices and a usable fretboard without start
   assert.equal(english('optgroup[label="Blues scales"] option').length,2)
   assert.match(english.text(),/Connect positions/)
  }finally{Module._load=original}
+})
+
+test('responsive fret rows preserve every fret and fit the available width', () => {
+  const { fretboardRows, fretboardGutter, fretCellWidth } = require('../lib/scales/fretboard-layout.ts')
+  for (const [first, last] of [[0, 12], [0, 24], [8, 14], [11, 14]]) {
+    assert.equal(fretboardRows(first, last, 1024).length, 1)
+    for (const width of [252, 320, 375, 620]) {
+      const rows = fretboardRows(first, last, width)
+      assert.deepEqual(rows.flatMap(row => row.frets), Array.from({ length: last - first + 1 }, (_, index) => first + index))
+      assert.ok(rows.every(row => fretboardGutter + row.frets.length * fretCellWidth <= width))
+      assert.ok(rows.every(row => row.frets[0] === row.start && row.frets.at(-1) === row.end))
+    }
+  }
 })
