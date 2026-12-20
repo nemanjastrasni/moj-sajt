@@ -18,6 +18,7 @@ import NavigationFeedback from "@/app/components/PageLoading"
 import FooterPartnerAds from "@/app/components/FooterPartnerAds"
 import StructuredData from "./StructuredData"
 import { organizationData } from "@/lib/seo/structured-data"
+import { OFFICIAL_SOCIAL_LINKS } from "@/lib/seo/organization"
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -43,6 +44,7 @@ export default function DocumentShell({
   children: React.ReactNode
   locale?: "sr" | "en"
 }) {
+  const followLabel = locale === "en" ? "Follow GitarAkordi" : "Prati GitarAkordi"
   return (
     <html lang={locale === "en" ? "en" : "sr-Latn"} data-theme="dark" data-language={locale} suppressHydrationWarning>
       <head>
@@ -65,6 +67,18 @@ export default function DocumentShell({
           </main></MusicWorkspace>
 
           <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-gray-400">
+            <nav aria-label={followLabel} className="mb-4 flex flex-wrap items-center gap-x-4 border-t border-[var(--control-line)] pt-2">
+              <span className="py-1 text-sm font-medium text-[var(--control-muted)]">{followLabel}</span>
+              <ul className="flex flex-wrap items-center gap-x-4">
+                {OFFICIAL_SOCIAL_LINKS.map(({ name, href }) => (
+                  <li key={name}>
+                    <a href={href} className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-[var(--theme-link)] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--control-focus)]">
+                      {name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
             <a href="/offline" className="underline underline-offset-2"><UiText text="Pesme bez interneta" /></a>{" · "}
             <Link href="/kontakt" prefetch={false} className="underline underline-offset-2"><UiText text="Kontakt" /></Link>
             {" · "}<Link href="/privatnost" prefetch={false} className="underline underline-offset-2"><GuideText text={{ sr: "Privatnost", en: "Privacy" }} /></Link>

@@ -4,8 +4,10 @@ export const ORGANIZATION_DESCRIPTION = "Akordi za gitaru i tekstovi zabavnih, n
 
 // Official profile URLs confirmed by the site owner on 2026-12-16.
 // OAuth and share links must never be used as sameAs.
-export const OFFICIAL_SOCIAL_PROFILES: readonly string[] = [
-  "https://www.instagram.com/gitarakordi/",
-  "https://www.facebook.com/gitarakordi/",
-  "https://www.tiktok.com/@gitarakordi",
-]
+export const OFFICIAL_SOCIAL_LINKS = [
+  { name: "Instagram", href: "https://www.instagram.com/gitarakordi/" },
+  { name: "Facebook", href: "https://www.facebook.com/gitarakordi/" },
+  { name: "TikTok", href: "https://www.tiktok.com/@gitarakordi" },
+] as const
+
+export const OFFICIAL_SOCIAL_PROFILES: readonly string[] = OFFICIAL_SOCIAL_LINKS.map(({ href }) => href)
