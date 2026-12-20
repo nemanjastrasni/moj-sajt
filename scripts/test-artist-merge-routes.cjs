@@ -3,6 +3,7 @@ require('ts-node').register({ transpileOnly: true, compilerOptions: { module: 'C
 const {SubmissionError}=require('../lib/submissions/errors.ts');
 const { test, beforeEach } = require('node:test'), assert = require('node:assert/strict'), Module = require('node:module'), path = require('node:path'), { Prisma } = require('@prisma/client');
 let allowed, originOK, refreshes, output, requests, records, song, target, currentArtist, rawReads, txAttempts, serializationFailures, committed;
+let indexNowBatches;
 const prisma = {
     $queryRawUnsafe: async (sql, key) => { rawReads++; return records[key] ? [records[key]] : []; },
     artist: { findUnique: async () => target, findFirst: async ({ where }) => currentArtist?.slug === where.slug && currentArtist?.category === where.category ? currentArtist : null }, song: { findUnique: async () => song },
@@ -13,6 +14,8 @@ const original = Module._load;
 Module._load = function (request, parent, main) {
     if (request === '@/lib/prisma')
         return { prisma };
+    if (request === '@/lib/seo/indexnow')
+        return { ...require('../lib/seo/indexnow.ts'), queueIndexNow: paths => indexNowBatches.push(paths.filter(Boolean)) };
     if (request === '@/lib/adminSongs/server')
         return { requireSongAdmin: async () => { if (!allowed)
                 throw new SubmissionError(403,'forbidden'); return { id: 'admin' }; }, adminSongBody: async (req) => { if (!originOK)
@@ -27,7 +30,15 @@ Module._load = function (request, parent, main) {
     if (request === 'next/navigation')
         return { permanentRedirect: href => { throw Object.assign(Error('redirect'), { href, status: 308 }); } };
     if (request === '@/scripts/lib/artist-merge.cjs')
-        return { validate: x => x, load: async () => ({}), plan: () => ({}), preview: () => ({ version: 'v' }), apply: async () => { committed++; return { target: { id: 'target' } }; } };
+        return { validate: x => x, load: async () => ({}), plan: () => ({}), preview: () => ({ version: 'v' }), apply: async () => {
+            committed++;
+            return {
+                source: { slug: 'old', category: 'domace', bio: 'Existing biography' },
+                target: { id: 'target', slug: 'new', category: 'domace' },
+                moves: [{ oldSlug: 'same', slug: 'same-2' }],
+                targetContent: { bio: 'Merged biography' },
+            };
+        } };
     if (request.startsWith('@/'))
         request = path.join(__dirname, '..', request.slice(2));
     return original.call(this, request, parent, main);
@@ -42,11 +53,26 @@ try {
 finally {
     Module._load = original;
 }
-beforeEach(() => { allowed = true; originOK = true; refreshes = []; requests = []; output = { preview: { version: 'v' } }; records = {}; song = null; target = null; currentArtist = null; rawReads = 0; txAttempts = 0; serializationFailures = 0; committed = 0; });
+beforeEach(() => { allowed = true; originOK = true; refreshes = []; requests = []; output = { preview: { version: 'v' } }; records = {}; song = null; target = null; currentArtist = null; rawReads = 0; txAttempts = 0; serializationFailures = 0; committed = 0; indexNowBatches = []; });
 const post = () => route.POST(new Request('https://example.com/api/admin/artists/merge', { method: 'POST', body: '{"action":"preview"}' }));
 test('preview is private and performs no cache invalidation; apply refreshes both artists', async () => { let r = await post(); assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'private, no-store'); assert.equal(refreshes.length, 0); output = { result: { source: { slug: 'old' }, target: { slug: 'new' } } }; r = await post(); assert.equal(r.status, 200); assert.deepEqual(refreshes, [[output.result.source, output.result.target]]); });
 test('anonymous or cross-origin requests never reach the merge service', async () => { allowed = false; assert.equal((await post()).status, 403); allowed = true; originOK = false; assert.equal((await post()).status, 403); assert.equal(requests.length, 0); });
-test('serialization retry commits exactly once and carries explicit transaction isolation', async () => { serializationFailures = 2; await service.mergeArtists('admin', { action: 'apply' }); assert.equal(txAttempts, 3); assert.equal(committed, 1); });
+test('serialization retries notify old and new public URLs once, only after the merge', async () => {
+    await service.mergeArtists('admin', { action: 'preview' });
+    assert.deepEqual(indexNowBatches, []);
+    txAttempts = 0;
+    serializationFailures = 2;
+    const output = await service.mergeArtists('admin', { action: 'apply' });
+    assert.equal(txAttempts, 3);
+    assert.equal(committed, 1);
+    assert.equal(output.result.moves, undefined);
+    assert.equal(output.result.targetContent, undefined);
+    assert.equal(indexNowBatches.length, 1);
+    assert.deepEqual([...new Set(indexNowBatches[0])], [
+        '/pesme/domace/old', '/biografija/domace/old', '/pesme/domace/new', '/biografija/domace/new',
+        '/pesme/domace/old/same', '/pesme/domace/new/same-2',
+    ]);
+});
 test('unknown slugs remain 404 candidates; invalid categories never query merge history', async () => { assert.equal(await redirects.mergedArtistHref('narodne', 'missing'), null); assert.equal(rawReads, 1); assert.equal(await redirects.mergedArtistHref('private', 'anything'), null); assert.equal(rawReads, 1); });
 test('old song links follow the song ID after collision renaming and future artist moves', async () => { records['artist-merge:narodne/lexington'] = { subjectId: 'target', target: { category: 'narodne', slug: 'lexington-band' }, moves: [{ id: 'song', oldSlug: 'same' }] }; song = { slug: 'same-2', artist: { category: 'narodne', slug: 'lexington-band' } }; assert.equal(await redirects.mergedArtistHref('narodne', 'lexington', 'song', 'same'), '/pesme/narodne/lexington-band/same-2'); assert.equal(await redirects.mergedArtistHref('narodne', 'lexington', 'song', 'unknown'), null); await assert.rejects(redirects.redirectMergedArtist('narodne', 'lexington', 'song', 'same'), e => e.status === 308); });
 test('artist, biography and info links follow repeated merges, with cycle protection', async () => { records['artist-merge:narodne/lexington'] = { subjectId: 'target', target: { category: 'narodne', slug: 'lexington-band' }, moves: [] }; target = { category: 'narodne', slug: 'lexington-band' }; assert.equal(await redirects.mergedArtistHref('narodne', 'lexington', 'bio'), '/biografija/narodne/lexington-band'); assert.equal(await redirects.mergedArtistHref('narodne', 'lexington', 'info'), '/pesme/narodne/lexington-band'); target = null; records['artist-merge:narodne/lexington-band'] = records['artist-merge:narodne/lexington']; assert.equal(await redirects.mergedArtistHref('narodne', 'lexington'), null); });

@@ -9,6 +9,7 @@ const { Prisma } = require("@prisma/client")
 const validation = require("../lib/adminSongs/validation.ts")
 const query = require("../lib/adminSongs/query.ts")
 let failAssessment, assessmentWrites, state, session, failCreate, failDelete, down, serialFailures, attempts, listArgs, cacheFailure, failReview, failCredits, revokeOnWrite
+let indexNowBatches
 function matches(row, where = {}) {
   return Object.entries(where).every(([key, value]) => {
     if (key === "AND") return value.every(w => matches(row, w))
@@ -84,6 +85,7 @@ Module._load = function(request, parent, isMain) {
   if (request === "next-auth") return { getServerSession: async () => session }
   if (request === "@/lib/auth") return { authOptions: {} }
   if (request === "@/lib/prisma") return { prisma }
+  if (request === "@/lib/seo/indexnow") return { ...require("../lib/seo/indexnow.ts"), queueIndexNow: paths => indexNowBatches.push(paths.filter(Boolean)) }
   if (request === "next/cache") return { revalidatePath() { if (cacheFailure) throw Error("cache unavailable") } }
   if (request.startsWith("@/")) request = path.join(__dirname, "..", request.slice(2))
   return originalLoad.call(this, request, parent, isMain)
@@ -104,6 +106,7 @@ const seeded = () => {
   state.songs.push({ id: "target", artistId: "artist", title: "Moja pesma", slug: "legacy-song", category: "domace", lyrics: "Original lyrics", chords: "Original chords" })
 }
 beforeEach(() => {
+  indexNowBatches = []
   state = { users: [{ id: "admin", role: "admin", banned: false }, { id: "user", role: "user", banned: false }], artists: [], songs: [], reviews: [], credits: [], favorites: [], playlistSongs: [], proposals: [], playlists: [{ id: "playlist" }], listening: [{ id: "listening" }] }
   session = { user: { id: "admin", role: "admin" } }; failCreate = ""; failDelete = false; down = false; serialFailures = 0; attempts = 0; cacheFailure = false
   failReview = false; failCredits = false; revokeOnWrite = false; failAssessment=false; assessmentWrites=0
@@ -147,6 +150,7 @@ test("batch commits every song, using diacritic-aware slugs and retaining text l
   assert.equal(state.songs.length, 2); assert.equal(state.songs[0].slug, "cudna-noc"); assert.equal(state.songs[0].lyrics, "  G\nStih\n")
   assert.deepEqual(state.reviews.map(row => [row.songId, row.status, row.reviewedById]), state.songs.map(song => [song.id, "manually_corrected", "admin"]))
   assert.ok(state.reviews.every(row => row.updatedAt instanceof Date))
+  assert.deepEqual(indexNowBatches, [["/pesme/domace/novi-bend", "/pesme/domace/novi-bend/cudna-noc", "/pesme/domace/novi-bend/druga-pesma"]])
 })
 
 test("new admin songs receive only the manual mark; request fields cannot forge the reviewer or verified status", async () => {
@@ -164,6 +168,7 @@ test("failure saving the initial review rolls back songs and the new artist", as
   const response = await routes.POST(request(valid()))
   assert.equal(response.status, 503); assert.equal(state.songs.length, 0); assert.equal(state.artists.length, 0); assert.equal(state.reviews.length, 0)
   assert.doesNotMatch(JSON.stringify(await response.json()), /review-write-failed/)
+  assert.deepEqual(indexNowBatches, [])
 })
 
 test("an admin revoked after the route check cannot create a manually reviewed song", async () => {
@@ -251,6 +256,7 @@ test("deletion removes only this song's favorite/list links, retaining artists, 
   assert.deepEqual(state.favorites.map(f => f.songId), ["other"]); assert.deepEqual(state.playlistSongs.map(p => p.songId), ["other"])
   assert.equal(state.proposals[0].publishedSongId, null); assert.equal(state.proposals[0].status, "approved")
   assert.equal(state.artists.length, 1); assert.equal(state.playlists.length, 1); assert.equal(state.listening.length, 1)
+  assert.deepEqual(indexNowBatches, [["/pesme/domace/bend/legacy-song", "/pesme/domace/bend"]])
 })
 test("stale title, missing confirmation/id and unknown song cannot delete", async () => {
   seeded()
@@ -264,6 +270,20 @@ test("failed final deletion rolls back removed references", async () => {
   seeded(); state.favorites.push({ songId: "target" }); state.playlistSongs.push({ songId: "target" }); failDelete = true
   assert.equal((await item.DELETE(request({ title: "Moja pesma" }, "DELETE"), context("target"))).status, 503)
   assert.equal(state.songs.length, 1); assert.equal(state.favorites.length, 1); assert.equal(state.playlistSongs.length, 1)
+  assert.deepEqual(indexNowBatches, [])
+})
+
+test("an unchanged song is silent and moving it submits both public addresses", async () => {
+  seeded()
+  state.artists.push({ id: "second", name: "Drugi", slug: "drugi", category: "strane" })
+  const input = { artistId: "artist", artistName: "Bend", category: "domace", title: "Moja pesma", lyrics: "Original lyrics", chords: "Original chords" }
+  assert.equal((await item.PATCH(request(input, "PATCH"), context("target"))).status, 200)
+  assert.deepEqual(indexNowBatches, [])
+  const moved = { ...input, artistId: "second", artistName: "Drugi", category: "strane" }
+  assert.equal((await item.PATCH(request(moved, "PATCH"), context("target"))).status, 200)
+  assert.deepEqual(indexNowBatches, [[
+    "/pesme/domace/bend/legacy-song", "/pesme/strane/drugi/legacy-song", "/pesme/domace/bend", "/pesme/strane/drugi",
+  ]])
 })
 
 test("metadata-only saves preserve an untouched NULL chord field so reviews are not reset spuriously", async () => {

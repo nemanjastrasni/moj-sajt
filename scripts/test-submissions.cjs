@@ -45,11 +45,13 @@ const prisma = {
     try { return await work(tx) } catch (error) { state = snapshot; throw error }
   },
 }
+let indexNowBatches
 const originalLoad = Module._load
 Module._load = function(request, parent, isMain) {
   if (request === "next-auth") return { getServerSession: async () => session }
   if (request === "@/lib/auth") return { authOptions: {} }
   if (request === "@/lib/prisma") return { prisma }
+  if (request === "@/lib/seo/indexnow") return { ...require("../lib/seo/indexnow.ts"), queueIndexNow: paths => indexNowBatches.push(paths) }
   if (request === "next/cache") return { revalidatePath() {} }
   if (request.startsWith("@/")) request = path.join(__dirname, "..", request.slice(2))
   return originalLoad.call(this, request, parent, isMain)
@@ -61,6 +63,7 @@ try {
   PATCH = require("../app/api/admin/song-submissions/[id]/route.ts").PATCH
 } finally { Module._load = originalLoad }
 beforeEach(() => {
+  indexNowBatches = []
   state = { users: [{ id: "user", role: "user", banned: false }, { id: "admin", role: "admin", banned: false }], proposals: [], songs: [], artists: [] }
   session = { user: { id: "user", role: "user" } }; serialFailures = 0; databaseFailure = false; attempts = 0
 })
@@ -153,12 +156,14 @@ test("administrator can correct and approve exactly once", async () => {
   assert.equal(state.proposals[0].status, "approved"); assert.equal(state.proposals[0].reviewerId, "admin")
   assert.equal((await review({ ...valid, action: "approve", reviewNote: "" })).status, 409)
   assert.equal(state.songs.length, 1)
+  assert.deepEqual(indexNowBatches, [["/pesme/domace/novi-bend/ispravljena-pesma", "/pesme/domace/novi-bend"]])
 })
 test("rejection is private and stores explanation", async () => {
   await pending(); session = { user: { id: "admin" } }
   assert.equal((await review({ action: "reject", reviewNote: "Proveri akorde" })).status, 200)
   assert.equal(state.proposals[0].reviewNote, "Proveri akorde"); assert.equal(state.proposals[0].status, "rejected")
   assert.equal(state.songs.length, 0); assert.equal(state.artists.length, 0)
+  assert.deepEqual(indexNowBatches, [])
 })
 test("existing artist is reused without modifying metadata", async () => {
   state.artists.push({ id: "existing", name: valid.artistName, slug: "novi-bend", category: "domace", bio: "Original" })

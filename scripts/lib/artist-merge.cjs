@@ -111,6 +111,6 @@ async function apply(db, actorId, input) {
     fail(remaining === 0, 409, 'Nisu prenete sve pesme. Spajanje je zaustavljeno.');
     await db.query('DELETE FROM public."Artist" WHERE id=$1', [p.source.id]);
     await db.query('INSERT INTO public."AdminContentEvent" (id,"proposalId",action,"actorId") VALUES ($1,$2,\'merge\',$3)', [randomUUID(), auditId, actorId]);
-    return { source: p.source, target: p.target, moved: p.moves.length, auditId };
+    return { source: p.source, target: p.target, moved: p.moves.length, auditId, moves: p.moves, targetContent: p.after };
 }
 module.exports = { MergeError, validate, load, plan, preview, apply };

@@ -3,6 +3,8 @@ import { redirect } from "next/navigation"
 import { requireSongAdmin } from "@/lib/adminSongs/server"
 import { Save } from "lucide-react"
 import { queueArtistWikipedia } from "@/lib/artists/wikipedia"
+import { refreshArtistContent } from "@/lib/adminContent/server"
+import { indexNowArtistPaths, queueIndexNow } from "@/lib/seo/indexnow"
 
 export const maxDuration = 60
 
@@ -51,6 +53,8 @@ if (!slug) {
       },
     })
 
+    refreshArtistContent(artist)
+    queueIndexNow(indexNowArtistPaths(artist))
     queueArtistWikipedia(artist.id)
     redirect("/admin/artists")
   }

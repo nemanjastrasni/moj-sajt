@@ -13,7 +13,7 @@ const prisma = {
     upsert: async ({ create, update, select }) => { if (failWrite) throw Error("write failure"); saved = saved ? { ...saved, ...update } : { ...create }; return pick(saved, select) },
     delete: async () => { if (failWrite) throw Error("write failure"); saved = null },
   },
-  $queryRaw: async query => { locks.push(query); return songExists ? [{ id: "song" }] : [] },
+  $queryRaw: async query => { locks.push(query); return songExists ? [{ slug: "pesma", artistSlug: "bend", category: "domace" }] : [] },
   $transaction: async work => { const before = structuredClone(saved); if (revoke) users[0].role = "user"; try { return await work(prisma) } catch (error) { saved = before; throw error } },
 }
 const original = Module._load

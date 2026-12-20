@@ -5,6 +5,7 @@ import { NextResponse } from "next/server"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { slugify } from "@/lib/until/slug"
+import { indexNowSongPath, queueIndexNow } from "@/lib/seo/indexnow"
 import { SubmissionError, type SubmissionInput, validateReview } from "./validation"
 
 export async function submissionUser(admin = false) {
@@ -45,21 +46,20 @@ export async function createSubmission(userId: string, input: SubmissionInput) {
 }
 
 export async function reviewSubmission(id: string, reviewerId: string, review: ReturnType<typeof validateReview>) {
-  return transaction(async tx => {
+  const { href, artist } = await transaction(async tx => {
     const proposal = await tx.songSubmission.findUnique({ where: { id } })
     if (!proposal) throw new SubmissionError(404, "Predlog nije pronadjen.")
     if (proposal.status !== "pending") throw new SubmissionError(409, "Ovaj predlog je vec obradjen.")
     let publishedSongId: string | null = null
     let href: string | null = null
-    let artistId: string | null = null
+    let artist = null
     if (review.action === "approve" && review.input) {
       const input = review.input
       const artistSlug = slugify(input.artistName)
       // Existing artists are reused, never renamed or moved to another category.
-      let artist = await tx.artist.findFirst({ where: { OR: [{ slug: artistSlug }, { name: input.artistName }] } })
+      artist = await tx.artist.findFirst({ where: { OR: [{ slug: artistSlug }, { name: input.artistName }] } })
       if (artist && artist.category !== input.category) throw new SubmissionError(409, "Izvodjac vec postoji u drugoj kategoriji. Uskladi kategoriju pre odobravanja.")
       if (!artist) artist = await tx.artist.create({ data: { name: input.artistName, slug: artistSlug, category: input.category } })
-      artistId = artist.id
       const slug = slugify(input.title)
       const exists = await tx.song.findFirst({ where: { artistId: artist.id, OR: [{ slug }, { title: input.title }] } })
       if (exists) throw new SubmissionError(409, "Ova pesma vec postoji kod izvodjaca. Proveri duplikat pre objave.")
@@ -72,6 +72,8 @@ export async function reviewSubmission(id: string, reviewerId: string, review: R
       ...(review.input ?? {}), status: review.action === "approve" ? "approved" : "rejected",
       reviewNote: review.reviewNote || null, reviewerId, reviewedAt: new Date(), publishedSongId,
     } })
-    return { href, artistId }
+    return { href, artist }
   })
+  if (artist && href) queueIndexNow([href, indexNowSongPath(artist)])
+  return { href, artistId: artist?.id ?? null }
 }

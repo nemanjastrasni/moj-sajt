@@ -1,25 +1,18 @@
 import Link from "next/link"
 import { prisma } from "@/lib/prisma"
-import { clearPublicArtistCache, clearPublicSongCache } from "@/lib/publicPages"
+import { deleteAdminArtist, refreshArtistContent } from "@/lib/adminContent/server"
 import { getCategoryLabel } from "@/lib/categories"
 import { requireSongAdmin } from "@/lib/adminSongs/server"
 import { Plus, Search, Pencil, Merge } from "lucide-react"
 import Image from "next/image"
-import { revalidatePath } from "next/cache"
 import ConfirmSubmitButton from "../ConfirmSubmitButton"
 import ArtistMergeSelection, { ArtistMergeCheckbox } from "./ArtistMergeSelection"
 
 async function deleteArtist(id: string) {
-"use server"
-await requireSongAdmin()
-const credited = await prisma.songPerformer.count({ where: { OR: [{ artistId: id }, { song: { artistId: id } }] } })
-if (credited) throw new Error("Izvo\u0111a\u010d ima povezane duete. Brisanje zahteva posebnu proveru veza; ni\u0161ta nije izmenjeno.")
-await prisma.artist.delete({
-where: { id }
-})
-clearPublicSongCache()
-clearPublicArtistCache()
-revalidatePath("/admin/artists")
+  "use server"
+  const actor = await requireSongAdmin()
+  const artist = await deleteAdminArtist(id, actor.id)
+  refreshArtistContent(artist)
 }
 
 export default async function AdminArtistsPage({

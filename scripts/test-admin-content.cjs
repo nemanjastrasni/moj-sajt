@@ -10,6 +10,7 @@ const { Prisma } = require("@prisma/client")
 const validation = require("../lib/adminContent/validation.ts")
 const paths = require("../lib/adminContent/paths.ts")
 let state, session, down, failSongs, serialFailures, attempts, cacheFailure, revokeBeforeTransaction
+let indexNowBatches, credited
 const prisma = {
   user: {
     findUnique: async ({ where }) => { if (down) throw Error("postgres://private-credentials"); return state.users.find(row => row.id === where.id) ?? null },
@@ -20,8 +21,18 @@ const prisma = {
     findUnique: async ({ where }) => structuredClone(state.artists.find(row => row.id === where.id) ?? null),
     update: async ({ where, data }) => ({ ...Object.assign(state.artists.find(row => row.id === where.id), data) }),
     create: async ({ data }) => { const row = { id: "new-artist", bioShort: null, ...data }; state.artists.push(row); return row },
+    delete: async ({ where }) => {
+      const artist = state.artists.find(row => row.id === where.id)
+      state.artists = state.artists.filter(row => row.id !== where.id)
+      state.songs = state.songs.filter(row => row.artistId !== where.id)
+      return artist
+    },
   },
-  song: { updateMany: async ({ where, data }) => { if (failSongs) throw Error("song update failed"); state.songs.filter(row => row.artistId === where.artistId).forEach(row => Object.assign(row, data)) } },
+  song: {
+    findMany: async ({ where }) => state.songs.filter(row => row.artistId === where.artistId).map(({ slug }) => ({ slug })),
+    updateMany: async ({ where, data }) => { if (failSongs) throw Error("song update failed"); state.songs.filter(row => row.artistId === where.artistId).forEach(row => Object.assign(row, data)) },
+  },
+  songPerformer: { count: async () => credited },
   $transaction: async (work, options) => {
     assert.equal(options.isolationLevel, "Serializable"); attempts++
     if (serialFailures-- > 0) throw new Prisma.PrismaClientKnownRequestError("conflict", { code: "P2034", clientVersion: "test" })
@@ -35,6 +46,7 @@ Module._load = function(request, parent, isMain) {
   if (request === "next-auth") return { getServerSession: async () => session }
   if (request === "@/lib/auth") return { authOptions: {} }
   if (request === "@/lib/prisma") return { prisma }
+  if (request === "@/lib/seo/indexnow") return { ...require("../lib/seo/indexnow.ts"), indexNowEnabled: () => true, queueIndexNow: paths => indexNowBatches.push(paths.filter(Boolean)) }
   if (request === "next/cache") return { revalidatePath() { if (cacheFailure) throw Error("cache") } }
   if (request === "./AdminContentButtons" || request === "@/app/components/AdminContentButtons") return { __esModule: true, default: () => null }
   if (request === "./SongReviewControl") return { __esModule: true, default: () => null }
@@ -58,6 +70,7 @@ const input = () => ({ name: "Bend", category: "domace", image: "/artist.jpg", b
 const deletion = () => ({ name: state.artists[0].name, version: server.artistContentVersion(state.artists[0]) })
 const role = (value = "admin", expected = "user") => ({ role: value, expectedRole: expected, confirmed: true })
 beforeEach(() => {
+  indexNowBatches = []; credited = 0
   state = { users: [{ id: "admin", role: "admin", banned: false }, { id: "user", role: "user", banned: false }, { id: "other-admin", role: "admin", banned: false }], artists: [{ id: "artist", name: "Bend", slug: "bend", category: "domace", bio: "Original bio", bioShort: "Short bio", image: "/artist.jpg", discography: [{ title: "Album", year: "2000", kind: "studio", source: "keep extra metadata" }], members: ["Singer"] }], songs: [{ id: "song", artistId: "artist", category: "domace", title: "Pesma", lyrics: "G   D\nStih", slug: "pesma" }, { id: "other", artistId: "other", category: "domace" }], favorites: [{ songId: "song" }], playlists: [{ songId: "song" }] }
   session = { user: { id: "admin", role: "admin" } }; down = failSongs = cacheFailure = revokeBeforeTransaction = false; serialFailures = attempts = 0
 })
@@ -115,16 +128,34 @@ test("unchanged biography retains short summary; category move updates only this
   assert.equal(response.status, 200); assert.equal(state.artists[0].bioShort, "Short bio")
   assert.equal(state.songs[0].category, "strane"); assert.equal(state.songs[1].category, "domace")
   assert.equal((await response.json()).bioHref, "/biografija/strane/bend")
+  assert.deepEqual(indexNowBatches, [[
+    "/pesme/domace/bend", "/biografija/domace/bend", "/pesme/strane/bend", "/biografija/strane/bend",
+    "/pesme/domace/bend/pesma", "/pesme/strane/bend/pesma",
+  ]])
 })
 test("category move failure rolls back artist and songs atomically", async () => {
   failSongs = true; const before = structuredClone(state)
   assert.equal((await artistRoute.PATCH(req({ ...input(), category: "strane" }), ctx("artist"))).status, 503)
   assert.deepEqual(state, before)
+  assert.deepEqual(indexNowBatches, [])
 })
 test("deleting biography clears only bio and short summary, never songs, photo, albums or artist", async () => {
   const before = structuredClone(state)
   assert.equal((await artistRoute.DELETE(req(deletion(), "DELETE"), ctx("artist"))).status, 200)
   assert.deepEqual(state, { ...before, artists: [{ ...before.artists[0], bio: null, bioShort: null }] })
+  assert.deepEqual(indexNowBatches, [["/pesme/domace/bend", "/biografija/domace/bend"]])
+})
+test("artist creation and full deletion queue affected paths after the write, including cascaded songs", async () => {
+  const created = await legacy.POST(req({ name: "Novi bend", category: "strane", slug: "novi-bend", bio: "Nova biografija" }, "POST"))
+  assert.equal(created.status, 200)
+  assert.deepEqual(indexNowBatches.pop(), ["/pesme/strane/novi-bend", "/biografija/strane/novi-bend"])
+  credited = 1
+  await assert.rejects(server.deleteAdminArtist("artist", "admin"), { status: 409 })
+  assert.equal(indexNowBatches.length, 0)
+  credited = 0
+  await server.deleteAdminArtist("artist", "admin")
+  assert.deepEqual(indexNowBatches, [["/pesme/domace/bend", "/biografija/domace/bend", "/pesme/domace/bend/pesma"]])
+  assert.deepEqual(state.songs.map(song => song.id), ["other"])
 })
 test("stale edit/delete and wrong typed name fail without overwriting newer work", async () => {
   const body = input(), remove = deletion()

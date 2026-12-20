@@ -6,6 +6,7 @@ import { SubmissionError } from "@/lib/submissions/validation"
 import * as core from "@/scripts/lib/admin-content-actions.cjs"
 import { buildCandidate } from "@/scripts/lib/admin-content-candidate.cjs"
 import type { Prisma } from "@prisma/client"
+import { indexNowArtistPaths, queueIndexNow } from "@/lib/seo/indexnow"
 export type Proposal={id:string;findingId:string;subjectId:string;field:"bio"|"discography"|"finding";operation:string;status:string;createdAt:string;data:{identity?:{name:string;slug:string;category:string|null};before:unknown;after:unknown;source?:{revisionUrl:string;title:string;license:string;language:string};ai?:{status:string;message?:string;explanation?:string;needsReview?:boolean};note?:string}}
 const adapter=(tx:Prisma.TransactionClient)=>({query:async(sql:string,params:unknown[]=[])=>{
  if(/^\s*(SELECT|WITH)/i.test(sql)||/RETURNING/i.test(sql)) {const rows=await tx.$queryRawUnsafe<Record<string,unknown>[]>(sql,...params);return{rows,rowCount:rows.length}}
@@ -29,7 +30,13 @@ export async function contentAction(actorId:string,input:Record<string,unknown>)
  if(["apply","undo","discard"].includes(String(input.action))){
   if(input.action!=="discard"&&(input.approved!==true||typeof input.confirmation!=="string"||input.confirmation.length>200))throw new SubmissionError(400,"Potvrdi izvor i upiši naziv izvođača.")
   const result=await transaction(db=>input.action==="apply"?core.apply(db,actorId,id(input.id),input.confirmation):input.action==="undo"?core.undo(db,actorId,id(input.id),input.confirmation):core.discard(db,actorId,id(input.id)))
-  refresh(result.artist);return result
+  refresh(result.artist)
+  if(result.artist){
+   const value=input.action==="undo"?result.data?.before:result.data?.after
+   const updated=result.field==="bio"?{...result.artist,...value}:{...result.artist,discography:value}
+   queueIndexNow([...indexNowArtistPaths(result.artist),...indexNowArtistPaths(updated)])
+  }
+  return result
  }
  throw new SubmissionError(400,"Nepoznata akcija.")
  }catch(error){if(error instanceof core.ActionError)throw new SubmissionError(error.status,error.message);throw error}

@@ -8,6 +8,7 @@ import type { Album } from "@/lib/discography"
 import { discoverContent, wikipediaClient, planBio } from "@/scripts/lib/artist-wiki-core.cjs"
 import { credit, validSource, eligibleDiscography, saveProfile } from "@/scripts/lib/artist-wiki-store.cjs"
 import { refreshWikiCredits } from "@/lib/wikiCreditsCache"
+import { indexNowArtistPaths, submitIndexNow } from "@/lib/seo/indexnow"
 
 type SourceProfile = { wikidataId: string | null; state: string; checkedAt: Date }
 type Proposal = { state: string; wikidataId?: string; bio?: string | null; bioSource?: Omit<WikiSource,"hash"> | null; discography?: Album[]; discographySource?: Omit<WikiSource,"hash"> | null }
@@ -38,14 +39,17 @@ export async function enrichArtistWikipedia(artistId: string) {
     if (bio.action === "replace" && validSource(proposal.bioSource)) { update.bio = bio.value; sources.bio = credit(bio.value, proposal.bioSource) }
     const emptyDiscography = current.discography == null || Array.isArray(current.discography) && current.discography.length === 0
     if (emptyDiscography && eligibleDiscography(proposal.discography) && validSource(proposal.discographySource)) { update.discography = proposal.discography as Prisma.InputJsonValue; sources.discography = credit(proposal.discography, proposal.discographySource) }
-    const changed = Object.keys(update).length > 0
-    if (changed) await tx.artist.update({ where: { id: artist.id }, data: update })
+    const updated = Object.keys(update).length ? await tx.artist.update({ where: { id: artist.id }, data: update }) : null
     await saveProfile(adapter(tx), current, proposal, sources)
-    return changed
+    return updated
   })
   if (updated) clearPublicArtistCache()
   refreshWikiCredits()
-  for (const path of ["/biografija", `/biografija/${artist.category}/${artist.slug}`, `/pesme/${artist.category}/${artist.slug}`]) revalidatePath(path)
+  try {
+    for (const path of ["/biografija", `/biografija/${artist.category}/${artist.slug}`, `/pesme/${artist.category}/${artist.slug}`]) revalidatePath(path)
+  } finally {
+    if (updated) await submitIndexNow(indexNowArtistPaths(updated))
+  }
 }
 export function queueArtistWikipedia(artistId: string) {
   try { after(async () => {

@@ -13,6 +13,7 @@ import { isSameOrigin } from "@/lib/auth/origin.cjs"
 import { NextResponse } from "next/server"
 import { ADMIN_PAGE_SIZE, adminSongWhere, escapeAdminLike, type AdminSongFilters } from "./query"
 import { isPublicCategory } from "@/lib/seo/site"
+import { indexNowArtistPaths, indexNowSongPath, queueIndexNow } from "@/lib/seo/indexnow"
 import type { AdminPerformerCredit, ArtistChoice, SongBatch, validateSongEdit } from "./validation"
 
 export const requireSongAdmin = () => submissionUser(true)
@@ -67,7 +68,7 @@ async function savePerformerCredits(tx: Prisma.TransactionClient, songId: string
   }
 }
 export async function createAdminSongs(input: SongBatch, actorId: string) {
-  return transaction(async tx => {
+  const { artist, songs } = await transaction(async tx => {
     const actor = await tx.user.findUnique({ where: { id: actorId }, select: { role: true, banned: true } })
     if (!actor || actor.banned || actor.role !== "admin") throw new SubmissionError(403, "Nije dozvoljeno.")
     const artist = await chooseArtist(tx, input, true, input)
@@ -90,11 +91,13 @@ export async function createAdminSongs(input: SongBatch, actorId: string) {
       await tx.songReview.create({ data: { songId: song.id, status: "manually_corrected", reviewedById: actorId, updatedAt: new Date() } })
       songs.push(song)
     }
-    return { songs, artist: { id: artist.id, name: artist.name, slug: artist.slug }, category: input.category }
+    return { songs, artist }
   })
+  queueIndexNow([...indexNowArtistPaths(artist), ...songs.map(song => indexNowSongPath(artist, song.slug))])
+  return { songs, artist: { id: artist.id, name: artist.name, slug: artist.slug }, category: input.category }
 }
 export async function updateAdminSong(id: string, input: ReturnType<typeof validateSongEdit>) {
-  return transaction(async tx => {
+  const result = await transaction(async tx => {
     const before = await tx.song.findUnique({ where: { id }, include: { artist: true } })
     if (!before) throw new SubmissionError(404, "Pesma nije pronadjena.")
     const artist = await chooseArtist(tx, input, false)
@@ -109,9 +112,18 @@ export async function updateAdminSong(id: string, input: ReturnType<typeof valid
     }
     return { song, artist, before }
   })
+  const { song, artist, before } = result
+  if (song.title !== before.title || song.lyrics !== before.lyrics || song.chords !== before.chords ||
+      song.artistId !== before.artistId || song.category !== before.category || input.performers !== undefined) {
+    queueIndexNow([
+      indexNowSongPath(before.artist, before.slug), indexNowSongPath(artist, song.slug),
+      indexNowSongPath(before.artist), indexNowSongPath(artist),
+    ])
+  }
+  return result
 }
 export async function deleteAdminSong(id: string, title: string) {
-  return transaction(async tx => {
+  const song = await transaction(async tx => {
     const song = await tx.song.findUnique({ where: { id }, include: { artist: true } })
     if (!song) throw new SubmissionError(404, "Pesma nije pronadjena. Osvezi spisak.")
     if (song.title !== title) throw new SubmissionError(409, "Pesma je u medjuvremenu izmenjena. Osvezi spisak pre brisanja.")
@@ -121,6 +133,8 @@ export async function deleteAdminSong(id: string, title: string) {
     await tx.song.delete({ where: { id } })
     return song
   })
+  queueIndexNow([indexNowSongPath(song.artist, song.slug), indexNowSongPath(song.artist)])
+  return song
 }
 export async function listAdminSongs(filters: AdminSongFilters) {
   const where = adminSongWhere(filters)
