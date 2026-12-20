@@ -19,6 +19,8 @@ import FooterPartnerAds from "@/app/components/FooterPartnerAds"
 import StructuredData from "./StructuredData"
 import { organizationData } from "@/lib/seo/structured-data"
 import { OFFICIAL_SOCIAL_LINKS } from "@/lib/seo/organization"
+import AnalyticsConsent from "./AnalyticsConsent"
+import { clarityEnabled } from "@/lib/analytics/clarity-policy"
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -45,13 +47,14 @@ export default function DocumentShell({
   locale?: "sr" | "en"
 }) {
   const followLabel = locale === "en" ? "Follow GitarAkordi" : "Prati GitarAkordi"
+  const analyticsEnabled = clarityEnabled(process.env)
   return (
     <html lang={locale === "en" ? "en" : "sr-Latn"} data-theme="dark" data-language={locale} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + ";" + LOCALE_INIT_SCRIPT }} />
         <StructuredData data={organizationData()} />
       </head>
-      <body className={`${poppins.className} m-0 p-0 overflow-x-hidden`}>
+      <body data-clarity-mask={analyticsEnabled ? "true" : undefined} className={`${poppins.className} m-0 p-0 overflow-x-hidden`}>
         <Providers>
           <Suspense fallback={null}><NavigationFeedback /></Suspense>
           <HeaderSearch />
@@ -82,6 +85,7 @@ export default function DocumentShell({
             <a href="/offline" className="underline underline-offset-2"><UiText text="Pesme bez interneta" /></a>{" · "}
             <Link href="/kontakt" prefetch={false} className="underline underline-offset-2"><UiText text="Kontakt" /></Link>
             {" · "}<Link href="/privatnost" prefetch={false} className="underline underline-offset-2"><GuideText text={{ sr: "Privatnost", en: "Privacy" }} /></Link>
+            {analyticsEnabled && <Suspense fallback={null}><AnalyticsConsent /></Suspense>}
             {" · "}<Link href="/brisanje-naloga" prefetch={false} className="underline underline-offset-2"><GuideText text={{ sr: "Brisanje naloga", en: "Account deletion" }} /></Link>
             {" · "}<Link href="/vodici" prefetch={false} className="underline underline-offset-2"><UiText text="Vodiči za gitaru" /></Link>
             {" · "}<Link href="/aplikacija" prefetch={false} className="underline underline-offset-2"><GuideText text={{ sr: "Aplikacija za telefon", en: "Mobile app" }} /></Link>
