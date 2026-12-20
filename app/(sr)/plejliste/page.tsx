@@ -16,20 +16,6 @@ export default function PlaylistsPage() {
   return <section className={styles.page}>
     <PageSchema sr={{ title: "Plejliste za gitaru", path: "/plejliste" }}  />
     <div className={styles.header}><h1><UiText text="Plejliste" /></h1><Link className={styles.button} href="/profile/plejliste" prefetch={false}><UiText text="Moje plejliste" /></Link></div>
-    <section className={styles.listening} aria-labelledby="playlist-listening">
-      <div className={styles.listeningHeader}>
-        <Headphones aria-hidden="true" size={28} />
-        <div>
-          <h2 id="playlist-listening"><UiText text="Za slušanje" /></h2>
-          <p><UiText text="Slušaj YouTube snimke i napravi svoje muzičke liste." /></p>
-        </div>
-        <Link className={styles.listeningAction} href="/listening-playlist" prefetch={false}><UiText text="Moja muzika" /></Link>
-      </div>
-      <div className={styles.actions}>
-        <Link className={styles.button} href="/public-listening-playlists" prefetch={false}><UiText text="Javne muzičke liste" /></Link>
-        {["domace", "strane", "narodne", "mix"].map(slug => <Link className={styles.button} key={slug} href={`/top-listening-playlists/${slug}`} prefetch={false}><UiText text={{ domace: "20 najslušanijih zabavnih", strane: "20 najslušanijih stranih", narodne: "20 najslušanijih narodnih", mix: "20 najslušanijih Mix plejlisti" }[slug]!} /></Link>)}
-      </div>
-    </section>
     <section className={styles.band} aria-labelledby="playlist-repertoire">
       <h2 id="playlist-repertoire"><GuideText text={{ sr: "Repertoar za gitaru i PDF pesmarica", en: "Guitar repertoire and PDF songbooks" }} /></h2>
       <p><GuideText text={{ sr: "Izaberi javni pregled pesama po težini, akordima ili kategoriji. Za svoj repertoar prijavi se i dodaj pesme u ličnu plejlistu, uredi redosled za probu, koristi režim sviranja ili izvezi PDF pesmaricu.", en: "Browse public song selections by difficulty, chords or category. For a personal repertoire, sign in and add songs to your own playlist, arrange a rehearsal order, use performance mode or export a PDF songbook." }} /></p>
@@ -52,5 +38,19 @@ export default function PlaylistsPage() {
       <Link className={styles.button} href="/plejliste/pesme-koje-znam" prefetch={false}><UiText text="Pesme koje mogu da sviram" /></Link>
       {["domace", "strane", "narodne"].map(slug => <Link className={styles.button} key={slug} href={`/top-50/${slug}`} prefetch={false}><UiText text={{ domace: "Top 50 zabavnih", strane: "Top 50 stranih", narodne: "Top 50 narodnih" }[slug]!} /></Link>)}
     </div></section>
+    <section className={styles.listening} aria-labelledby="playlist-listening">
+      <div className={styles.listeningHeader}>
+        <Headphones aria-hidden="true" size={28} />
+        <div>
+          <h2 id="playlist-listening"><UiText text="Za slušanje" /></h2>
+          <p><UiText text="Slušaj YouTube snimke i napravi svoje muzičke liste." /></p>
+        </div>
+        <Link className={styles.listeningAction} href="/listening-playlist" prefetch={false}><UiText text="Moja muzika" /></Link>
+      </div>
+      <div className={styles.actions}>
+        <Link className={styles.button} href="/public-listening-playlists" prefetch={false}><UiText text="Javne muzičke liste" /></Link>
+        {["domace", "strane", "narodne", "mix"].map(slug => <Link className={styles.button} key={slug} href={`/top-listening-playlists/${slug}`} prefetch={false}><UiText text={{ domace: "20 najslušanijih zabavnih", strane: "20 najslušanijih stranih", narodne: "20 najslušanijih narodnih", mix: "20 najslušanijih Mix plejlisti" }[slug]!} /></Link>)}
+      </div>
+    </section>
   </section>
 }
