@@ -11,7 +11,7 @@ import { basicGuitarChords, standardGuitarStrings } from "@/lib/guitarBasics"
 import { guitarPracticeSectionId, guitarPracticeSongs } from "@/lib/guitarPracticeSongs"
 import PublicPartnerAds from "@/app/components/PublicPartnerAds"
 
-export const metadata = publicPageMetadata("Akordi za gitaru – dijagrami i osnovni hvatovi", "Pogledaj dijagrame, pragove i prstored za osam osnovnih akorda za gitaru. Pronađi hvatove po osnovnom tonu i isprobaj ih u pesmama za vežbanje.", "/akordi")
+export const metadata = publicPageMetadata("Akordi za gitaru – dijagrami i osnovni hvatovi", "Pogledaj dijagrame i položaj prstiju za osam osnovnih akorda. Pronađi hvatove po osnovnom tonu i isprobaj ih u pesmama za vežbanje.", "/akordi")
 
 export default function AkordiPage() {
   const roots = CHORD_ROOTS

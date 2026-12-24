@@ -20,7 +20,7 @@ export function generateStaticParams() { return routes.map(pair => ({ slug: pair
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params, guide = findGuide(slug)
   if (!guide) notFound()
-  return publicPageMetadata(guide.title.en, guide.description.en, localizedHref(guidePath(guide.slug), "en"), { compactTitle: true })
+  return publicPageMetadata(guide.title.en, guide.description.en, localizedHref(guidePath(guide.slug), "en"))
 }
 export default async function EnglishGuidePage({ params }: Props) {
   const guide = findGuide((await params).slug)

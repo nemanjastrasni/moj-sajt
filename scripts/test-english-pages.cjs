@@ -2,6 +2,7 @@
 require('ts-node').register({transpileOnly:true,compilerOptions:{module:'CommonJS',moduleResolution:'Node',jsx:'react-jsx'}})
 const {test}=require('node:test'),assert=require('node:assert/strict'),Module=require('node:module'),path=require('node:path'),vm=require('node:vm')
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{load}=require('cheerio')
+const {scales}=require('../lib/scales/model.ts')
 const root=path.resolve(__dirname,'..'),original=Module._load
 let pathname='/en',reads=0
 Module._load=function(request,parent,main){
@@ -101,7 +102,10 @@ test('guitar school and scale explorer render translated lessons, controls and e
  assert.ok(schoolPage('a[href="/en/guitar-scales"]').length)
  const scale=render('/en/guitar-scales',scalePage.default())
  assert.equal(scale('h1').text(),'Guitar scales');assert.match(scale('h2').text(),/Minor pentatonic/)
- assert.equal(scale('select[aria-label="Scale type"] option').length,14)
+ const options=scale('select[aria-label="Scale type"] option')
+ const englishNames=Object.fromEntries(options.map((_,option)=>[[scale(option).val(),scale(option).text()]]).get())
+ assert.equal(options.length,scales.length)
+ assert.deepEqual(englishNames,Object.fromEntries(scales.map(item=>[item.id,item.name.en])))
  assert.match(scale.text(),/First exercise/);assert.match(scale.text(),/C – E♭ – F – G – B♭/)
  assert.equal(scale('a[href="/en/guitar-school"]').length,1)
 })

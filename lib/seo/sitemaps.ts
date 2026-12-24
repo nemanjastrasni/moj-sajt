@@ -82,20 +82,18 @@ const publicArtistPage = unstable_cache(async (page: number) => {
     const urls: string[] = []
     const songs = catalogUrl("pesme", artist.category, artist.slug), bio = catalogUrl("biografija", artist.category, artist.slug)
     if ((artist._count.songs || artist._count.performances) && songs) urls.push(songs)
-    if (hasBiographyContent(artist) && bio) {
-      urls.push(bio)
-      const edition = getReviewedBiography(artist)
-      if (edition) {
-        const english = publicUrl(edition.route.en)
-        urls.push(english)
-        lastModified.set(english, edition.updatedOn)
-        if (reviewedSerbianBiography(artist)) lastModified.set(bio, edition.updatedOn)
-      }
+    if (hasBiographyContent(artist) && bio) urls.push(bio)
+    const edition = getReviewedBiography(artist)
+    if (edition) {
+      const english = publicUrl(edition.route.en)
+      urls.push(english)
+      lastModified.set(english, edition.updatedOn)
+      if (bio && reviewedSerbianBiography(artist)) lastModified.set(bio, edition.updatedOn)
     }
     return urls
   })
   return xmlUrlset(urls, lastModified)
-}, ["seo-sitemap-artist-pages-v8", SITE_URL, reviewedBiographyRevision], cachePolicy)
+}, ["seo-sitemap-artist-pages-v9", SITE_URL, reviewedBiographyRevision], cachePolicy)
 
 export async function sitemapPage(file: string): Promise<string | null> {
   if (file === "pages.xml") return xmlUrlset([...sitemapStaticPaths, ...staticTranslatedRoutes.map(pair => pair.en)].map(publicUrl), staticPageLastModified)

@@ -193,5 +193,10 @@
     "source": "/pesme/strane/the-beatles/yesterday",
     "destination": "/pesme/strane/the-beatles/yesterday-1",
     "permanent": true
+  },
+  {
+    "source": "/pesme/domace/block-out/finansijska-konstrukcija",
+    "destination": "/pesme/domace/block-out/block-out-finansijska-konstrukcija",
+    "statusCode": 301
   }
 ]

@@ -27,7 +27,8 @@ test('public choices explain actual selection rules, with distinct useful search
  const titles=new Set()
  for(const slug of ['beginner','4-akorda','acoustic']){const text=playlistCatalogMetadata(catalogEntry(slug),null,1);titles.add(text.title);assert.match(text.title,/gitaru/);assert.equal(text.title,playlistCatalogContent(slug).title)}
  assert.equal(titles.size,3);assert.match(playlistCatalogContent('4-akorda').intro.sr,/najviše četiri/);assert.match(playlistCatalogContent('acoustic').intro.sr,/samo akorde C, D, E, G, A, Am, Dm i Em/)
- const filtered=playlistCatalogMetadata(catalogEntry('beginner'),'Strane',2);assert.match(filtered.title,/Strane.*Strana 2/);assert.match(filtered.description,/Kategorija: Strane\. Strana 2\./)
+ const filtered=playlistCatalogMetadata(catalogEntry('beginner'),'Strane',2);assert.match(filtered.title,/Strane.*Strana 2/);assert.match(filtered.description,/Strane \(strana 2\)/)
+ assert.notEqual(filtered.description,playlistCatalogMetadata(catalogEntry('beginner'),'Strane',3).description)
  assert.equal(playlistCatalogContent('__proto__'),null)
 })
 test('visible catalog descriptions and guide links render in both languages without changing song return context',async()=>{

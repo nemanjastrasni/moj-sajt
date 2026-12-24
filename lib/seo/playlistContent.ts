@@ -29,7 +29,11 @@ export function playlistCatalogContent(slug: string): PlaylistContent | null {
 export function playlistCatalogMetadata(entry: { slug: string; title: string }, categoryLabel: string | null, page: number) {
   const copy = playlistCatalogContent(entry.slug)
   const label = entry.title + (categoryLabel ? " – " + categoryLabel : "")
-  const title = (copy ? copy.title + (categoryLabel ? " – " + categoryLabel : "") : label + " – Pesme za gitaru") + (page > 1 ? " – Strana " + page : "")
-  const description = copy ? copy.description + (categoryLabel ? ` Kategorija: ${categoryLabel}.` : "") + (page > 1 ? ` Strana ${page}.` : "") : `Izbor pesama za gitaru: ${label}. Pregledaj akorde, tekstove i procenu težine, filtriraj kategoriju i izaberi sledeću pesmu za vežbanje.`
-  return { title, description }
+  const pageLabel = page > 1 ? ` – Strana ${page}` : ""
+  const title = (copy ? copy.title + (categoryLabel ? " – " + categoryLabel : "") : label + " – Pesme za gitaru") + pageLabel
+  const context = [categoryLabel, page > 1 ? `strana ${page}` : null].filter(Boolean).join(", ")
+  const description = copy
+    ? (context ? `${label}${page > 1 ? ` (strana ${page})` : ""}. ` : "") + copy.description
+    : `Pesme za gitaru iz liste ${label}${page > 1 ? ` (strana ${page})` : ""}. Otvori zapis sa dostupnim akordima ili tekstom i pogledaj procenu težine.`
+  return { title, description, shortTitle: label + " – Pesme za gitaru" + pageLabel }
 }

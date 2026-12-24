@@ -15,7 +15,7 @@ export function generateStaticParams() { return guitarGuides.map(({ slug }) => (
 export async function generateMetadata({ params }: Props) {
   const guide = getGuitarGuide((await params).slug)
   if (!guide) notFound()
-  return publicPageMetadata(guide.title.sr, guide.description.sr, guidePath(guide.slug), { compactTitle: true })
+  return publicPageMetadata(guide.title.sr, guide.description.sr, guidePath(guide.slug))
 }
 
 export default async function GuitarGuidePage({ params }: Props) {

@@ -33,14 +33,16 @@ test('letters and category share one cached index without storing relation lists
  assert.doesNotMatch(JSON.stringify(await catalog.readArtistCards('domace')),/private-large|performances|performers|lyrics/)
  assert.equal(a[0].songCount,1);assert.equal(a[0]._count.songs,1)
 })
-test('Serbian digraphs, numbers, collaboration exclusions and distinct performance counts are preserved',async()=>{
+test('letters include collaboration profiles and preserve digraphs, numbers and distinct performance counts',async()=>{
  artists[0].performances=[{songId:'Azra-song'},{songId:'guest-song'}]
  artists.push({...artist('AB duet'),songs:[{id:'duet',performers:[{artistId:'a'},{artistId:'b'}]}]})
  assert.deepEqual((await catalog.readLetterArtistCards('domace','DŽ')).map(x=>x.name),['Džej'])
  assert.deepEqual((await catalog.readLetterArtistCards('domace','LJ')).map(x=>x.name),['Ljubav'])
  assert.deepEqual((await catalog.readLetterArtistCards('domace','NJ')).map(x=>x.name),['Njiva'])
  assert.deepEqual((await catalog.readLetterArtistCards('domace','#')).map(x=>x.name),['123 Band'])
- const a=await catalog.readLetterArtistCards('domace','A');assert.equal(a.length,1);assert.equal(a[0].songCount,2)
+ const a=await catalog.readLetterArtistCards('domace','A')
+ assert.deepEqual(a.map(x=>[x.name,x.songCount,x.collaboration]),[['Azra',2,false],['AB duet',1,true]])
+ assert.equal(reads.length,1)
 })
 test('cached song cards preserve assessments and links without retaining lyrics or recalculating on warm requests',async()=>{
  const a=await catalog.readArtistSongCards('Azra'),b=await catalog.readArtistSongCards('Azra')

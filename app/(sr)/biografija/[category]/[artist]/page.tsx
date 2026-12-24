@@ -36,9 +36,10 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   const edition = getReviewedBiography(data)
   const text = biographyMetadataText(correction ? { ...data, bio: correction.paragraphs.sr.join(" ") } : data)
   const title = edition?.collaborationSong ? `${data.name} – Muzička saradnja` : text.title
+  const indexable = hasBiographyContent(data)
   return {
-    ...publicPageMetadata(title, text.description, routePath("biografija", category, data.slug), { image: getArtistImage(data), includeTranslations: Boolean(edition) }),
-    ...(!hasBiographyContent(data) ? { robots: { index: false, follow: true } } : {}),
+    ...publicPageMetadata(title, text.description, routePath("biografija", category, data.slug), { image: getArtistImage(data), includeTranslations: indexable && Boolean(edition), shortTitle: edition?.collaborationSong ? undefined : text.shortTitle }),
+    ...(!indexable ? { robots: { index: false, follow: true } } : {}),
   }
 }
 

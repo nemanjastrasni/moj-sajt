@@ -53,7 +53,7 @@ export async function generateMetadata(
   const text = songMetadataText(song, review?.kind === "incomplete")
   const title = review?.kind === "version" ? `${song.title} – ${song.artist.name}: ${review.label.sr.toLowerCase()}` : text.title
   const description = review?.kind === "version" ? `${review.label.sr}. ${text.description}` : text.description
-  return { ...publicPageMetadata(title, description, review?.canonicalPath ?? routePath("pesme", category, song.artist.slug, song.slug), { compactTitle: true }), ...(!text.index ? { robots: { index: false, follow: true } } : {}) }
+  return { ...publicPageMetadata(title, description, review?.canonicalPath ?? routePath("pesme", category, song.artist.slug, song.slug), { shortTitle: review?.kind === "version" ? undefined : text.shortTitle }), ...(!text.index ? { robots: { index: false, follow: true } } : {}) }
 }
 
 export default async function SongPage({ params, searchParams }: Props) {
@@ -87,7 +87,7 @@ export default async function SongPage({ params, searchParams }: Props) {
   return (
     <>
     <StructuredData data={compositionData(song, searchReview?.canonicalPath ?? pathname)} />
-    <Breadcrumbs items={[{ name: "Početna", path: "/" }, { name: "Pesme", path: "/pesme" }, { name: getCategoryLabel(category), path: routePath("pesme", category) }, { name: song.artist.name, path: routePath("pesme", category, song.artist.slug) }, { name: song.title, path: routePath("pesme", category, song.artist.slug, song.slug) }]} />
+    <Breadcrumbs canonicalPath={searchReview?.canonicalPath ?? undefined} items={[{ name: "Početna", path: "/" }, { name: "Pesme", path: "/pesme" }, { name: getCategoryLabel(category), path: routePath("pesme", category) }, { name: song.artist.name, path: routePath("pesme", category, song.artist.slug) }, { name: song.title, path: routePath("pesme", category, song.artist.slug, song.slug) }]} />
     {returnTo && <BackNavigationTarget pathname={pathname} href={returnTo} />}
     {searchReview?.kind === "incomplete" && <aside aria-label="Napomena o zapisu pesme" className="my-4 rounded-lg border border-amber-500/50 p-4 leading-relaxed">
       <p><UiText text="Ovaj zapis pesme je nepotpun." /></p>

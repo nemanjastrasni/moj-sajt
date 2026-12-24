@@ -18,9 +18,7 @@ import PartnerAdSlot from "../components/PartnerAdSlot"
 import promo from "../components/PartnerAds.module.css"
 
 const homeTitle = `Akordi za gitaru i tekstovi pesama | ${SITE_NAME}`
-const homeMetadata = publicPageMetadata(homeTitle, "Akordi za gitaru i tekstovi zabavnih, narodnih i stranih pesama. Pronađi pesmu, promeni tonalitet i sačuvaj svoj repertoar u plejlisti.", "/")
-
-export const metadata = { ...homeMetadata, title: { absolute: homeTitle } }
+export const metadata = publicPageMetadata(homeTitle, "Akordi za gitaru i tekstovi zabavnih, narodnih i stranih pesama. Pronađi pesmu, promeni tonalitet i sačuvaj svoj repertoar u plejlisti.", "/")
 export const revalidate=60
 
 export default async function HomePage() {

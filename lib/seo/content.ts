@@ -2,6 +2,7 @@ import { songContentKind } from "../adminStats/model"
 import { biographyText } from "../biographies/catalog"
 import { normalizeDiscography } from "../discography"
 import { isTabLine } from "../chords/songSheet"
+import { descriptionForPage } from "./descriptions"
 
 export function songMetadataText(song: { title: string; lyrics: string | null; artist: { name: string } }, incomplete = false) {
   // SongClient renders lyrics. A legacy chords field that is not displayed must
@@ -18,29 +19,29 @@ export function songMetadataText(song: { title: string; lyrics: string | null; a
       index: true,
     }
   }
-  if (kind === "withChords") return { title: `${name}: akordi i tekst`, description: `Akordi za gitaru i tekst pesme ${name}. Pogledaj hvatove, prilagodi tonalitet za sviranje i dodaj pesmu u svoju plejlistu za vežbanje.`, index: true }
-  if (kind === "notationOnly") return { title: `${name}: zapis za sviranje`, description: `Zapis pesme ${name}. Pregledaj dostupnu tabulaturu ili instrumentalne oznake i koristi prikaz za sviranje.`, index: true }
-  if (kind === "textOnly") return { title: `${name}: tekst pesme`, description: `Tekst pesme ${name}. Pročitaj dostupan zapis, dodaj pesmu u svoj repertoar i organizuj je u ličnoj plejlisti za vežbanje.`, index: true }
+  if (kind === "withChords") return { title: `${name}: akordi i tekst`, shortTitle: `${name}: akordi`, description: `Akordi za gitaru i tekst pesme ${name}. Proveri hvatove u zapisu i prilagodi tonalitet.`, index: true }
+  if (kind === "notationOnly") return { title: `${name}: zapis za sviranje`, shortTitle: `${name}: notacija`, description: `Instrumentalni zapis za ${name}. Pregledaj dostupne oznake za sviranje i sačuvaj pesmu u plejlisti.`, index: true }
+  if (kind === "textOnly") return { title: `${name}: tekst pesme`, shortTitle: `${name}: tekst`, description: `Tekst pesme ${name}. Otvori zapis za čitanje ili dodaj pesmu u svoj repertoar.`, index: true }
   return { title: `${name}: pesma`, description: `Stranica pesme ${name}. Zapis pesme trenutno nije dostupan.`, index: false }
 }
 
 export function biographyMetadataText(artist: { name: string; bio?: string | null; bioShort?: string | null; discography?: unknown }) {
   const biography = biographyText(artist.bio) || biographyText(artist.bioShort)
   const bio = Boolean(biography)
-  const albums = normalizeDiscography(artist.discography).length
-  const summary = biographySummary(biography)
-  if (bio && albums) return { title: `${artist.name} – Biografija i diskografija`, description: summary || `Biografija izvođača ${artist.name}, diskografija i pregled dostupnih albuma prema navedenim izvorima.` }
+  const albums = normalizeDiscography(artist.discography)
+  const summary = biographySummary(biography, artist.name)
+  if (bio && albums.length) return { title: `${artist.name} – Biografija i diskografija`, shortTitle: `${artist.name} – Biografija`, description: summary || `Biografija izvođača ${artist.name} i pregled dostupnih albuma.` }
   if (bio) return { title: `${artist.name} – Biografija`, description: summary || `Biografija izvođača ${artist.name}. Pročitaj podatke o izvođaču i pronađi njegove pesme.` }
-  if (albums) return { title: `${artist.name} – Diskografija`, description: `Diskografija izvođača ${artist.name}. Pregled dostupnih albuma prema navedenim izvorima i veze ka pesmama.` }
+  if (albums.length) return { title: `${artist.name} – Diskografija`, description: `Diskografija izvođača ${artist.name}. Među dostupnim izdanjima: ${albums.slice(0, 2).map(album => album.title).join(", ")}.` }
   return { title: `${artist.name} – Profil izvođača`, description: `Profil izvođača ${artist.name}. Biografija i diskografija trenutno nisu dostupne.` }
 }
 
 // Use only the opening text visitors can read on the existing biography page.
 // Never manufacture facts or change stored biographies, revisions or credits.
-export function biographySummary(value: string): string {
+export function biographySummary(value: string, artistName?: string): string {
   const text = value.slice(0, 1000).replace(/\s+/g, " ").trim()
   if (text.length < 45) return ""
-  if (text.length <= 165) return text
-  const words = text.slice(0, 162).replace(/\s+\S*$/, "").trimEnd()
-  return words + "…"
+  const named = artistName && !text.slice(0, 100).toLocaleLowerCase("sr-Latn").includes(artistName.toLocaleLowerCase("sr-Latn"))
+    ? `${artistName}: ${text}` : text
+  return descriptionForPage(named, "")
 }

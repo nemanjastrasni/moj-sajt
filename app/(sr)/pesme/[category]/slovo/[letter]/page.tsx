@@ -61,7 +61,7 @@ export default async function LetterPage({ params }: Props) {
           {filtered.map((artist) => (
   <Link
     key={artist.id}
-    href={`/pesme/${category}/${artist.slug}`}
+    href={routePath("pesme", category, artist.slug)}
     prefetch={false}
     className={styles.artistRow}
   >

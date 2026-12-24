@@ -291,6 +291,16 @@ test('artist sitemap dates reviewed English biographies and skips unknown Serbia
   assert.equal(await cached.text(), '')
   assert.equal(calls.filter(([table, operation]) => table === 'artist' && operation === 'many').length, 1)
 })
+test('a reviewed English biography remains in the sitemap when its Serbian profile has no indexable content', async () => {
+  const { biographyRoutes } = require('../lib/biographies/routes.ts')
+  const route = biographyRoutes[0]
+  data.artists = [{ ...data.artist, id: route.artistId, slug: route.slug, category: route.category, bio: null, bioShort: null, discography: null }]
+  const text = await (await mapRequest('artists-0.xml')).text()
+  assert.ok(text.includes(`<loc>${site.SITE_URL}${route.en}</loc>`))
+  assert.ok(!text.includes(`<loc>${site.SITE_URL}${route.sr}</loc>`))
+  assert.equal(calls.filter(([table, operation]) => table === 'artist' && operation === 'many').length, 1)
+})
+
 test('malformed legacy slugs are skipped without dropping a whole sitemap batch', async () => {
   data.sitemapSongs = ['', ' ', '.', '..', 'pesma'].map(slug => ({ slug, artist: data.artist }))
   const response = await mapRequest('songs-0.xml'), text = await response.text()

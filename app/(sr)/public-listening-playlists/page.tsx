@@ -20,9 +20,10 @@ export async function generateMetadata({searchParams}:Props){
   if(top)canonicalQuery.top="1"
   else if(page>1)canonicalQuery.page=String(page)
   const label=(top?"Top 20 javnih muzičkih lista":"Javne muzičke liste")+(category?" – "+(category==="admin"?"Izbor administratora":getCategoryLabel(category)):"")
+  const title = label + (page > 1 ? " – Strana " + page : "")
   const lists=await readCatalog(category,page,top)
   return {
-    ...publicPageMetadata(label+(page>1?" – Strana "+page:""),"Otkrij javne liste za slušanje muzike. Pregledaj zabavnu, narodnu i stranu muziku, miks liste i izbor administratora.","/public-listening-playlists",{canonicalQuery}),
+    ...publicPageMetadata(title, (top || category || page > 1 ? title + ". " : "") + "Pregledaj javne liste za slušanje muzike i otvori dostupne YouTube zapise.", "/public-listening-playlists", { canonicalQuery }),
     ...(!lists.length?{robots:{index:false,follow:true}}:{}),
   }
 }

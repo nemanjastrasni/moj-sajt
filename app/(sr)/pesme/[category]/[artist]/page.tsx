@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: ArtistProps) {
   
   if (!artistData) { await redirectMergedArtist(category, artist, "artist"); notFound() }
   
-  return publicPageMetadata(`${artistData.name} – Akordi i tekstovi pesama`, `Pesme izvođača ${artistData.name}: akordi, tekstovi, procena težine i repertoar za sviranje.`, routePath("pesme", category, artistData.slug), { image: getArtistImage(artistData) })
+  return publicPageMetadata(`${artistData.name} – Akordi i tekstovi pesama`, `Repertoar izvođača ${artistData.name}. Izaberi pesmu, pogledaj dostupne akorde, tekst i procenu težine sviranja.`, routePath("pesme", category, artistData.slug), { image: getArtistImage(artistData), shortTitle: `${artistData.name} – Pesme i akordi` })
 }
 
 export default async function ArtistPage({ params }: ArtistProps) {

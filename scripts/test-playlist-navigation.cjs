@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Existing CommonJS module-loader test pattern. */
 require("ts-node").register({ transpileOnly: true, compilerOptions: { module: "CommonJS", moduleResolution: "Node", jsx: "react-jsx" } })
-const { test } = require("node:test")
+const { beforeEach, test } = require("node:test")
 const assert = require("node:assert/strict")
 const Module = require("node:module")
 const path = require("node:path")
@@ -24,9 +24,18 @@ Module._load = function(request, parent, isMain) {
   if (request.startsWith("@/")) request = path.join(__dirname, "..", request.slice(2))
   return original.call(this, request, parent, isMain)
 }
-let SongPage
-try { SongPage = require("../app/(sr)/pesme/[category]/[artist]/[slug]/page.tsx").default }
+let SongPage, clearPublicSongCache
+try {
+  SongPage = require("../app/(sr)/pesme/[category]/[artist]/[slug]/page.tsx").default
+  clearPublicSongCache = require("../lib/publicPages.ts").clearPublicSongCache
+}
 finally { Module._load = original }
+beforeEach(() => {
+  clearPublicSongCache()
+  reads = 0
+  updates = 0
+  queuedViews = 0
+})
 const context = playlist => ({ params: Promise.resolve({ category: "domace", artist: "bend", slug: "pesma" }), searchParams: Promise.resolve(playlist === undefined ? {} : { playlist }) })
 
 test("real song server page binds validated playlist context to this exact song pathname", async () => {
@@ -53,7 +62,8 @@ test("separate list links for the same song retain independent server-rendered t
     const tree = await SongPage(context("/plejliste/" + id))
     assert.equal(tree.props.children.find(child => child?.type === marker).props.href, "/plejliste/" + id)
   }
-  assert.equal(reads, queuedViews, "each rendered page queues one view after its response")
+  assert.equal(reads, 1, "all three playlist contexts share one cached catalogue read")
+  assert.equal(queuedViews, 3, "each rendered page queues one view after its response")
   assert.equal(updates, 0, "view-counter writes do not block playlist navigation rendering")
 })
 

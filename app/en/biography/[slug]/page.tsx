@@ -4,6 +4,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { biographyRoutes } from "@/lib/biographies/routes"
 import { getReviewedBiography } from "@/lib/biographies/reviewed"
+import { hasBiographyContent } from "@/lib/biographies/catalog"
 import { getPublicArtist } from "@/lib/publicPages"
 import { getArtistImage } from "@/lib/artistPhotos"
 import { biographySummary } from "@/lib/seo/content"
@@ -30,9 +31,9 @@ async function loadProfile(slug: string) {
 
 export async function generateMetadata({ params }: Props) {
   const { artist, edition, image } = await loadProfile((await params).slug)
-  const description = biographySummary(edition.paragraphs.en[0])
+  const description = biographySummary(edition.paragraphs.en[0], artist.name) || `Read about ${artist.name} and browse the available guitar charts.`
   const type = edition.collaborationSong ? "Music collaboration" : "Biography"
-  return publicPageMetadata(`${artist.name} – ${type}`, description, edition.route.en, { image })
+  return publicPageMetadata(`${artist.name} – ${type}`, description, edition.route.en, { image, includeTranslations: hasBiographyContent(artist) })
 }
 
 export default async function EnglishBiographyPage({ params }: Props) {

@@ -30,7 +30,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
   if (category) canonicalQuery.category = category
   const copy = playlistCatalogMetadata(entry, category ? getCategoryLabel(category) : null, current)
   return {
-    ...publicPageMetadata(copy.title, copy.description, routePath("plejliste", id), { canonicalQuery }),
+    ...publicPageMetadata(copy.title, copy.description, routePath("plejliste", id), { canonicalQuery, shortTitle: copy.shortTitle }),
     ...(!total ? { robots: { index: false, follow: true } } : {}),
   }
 }

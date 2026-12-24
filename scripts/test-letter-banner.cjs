@@ -36,10 +36,11 @@ test('each song letter page reuses its own optimized category photograph with on
   assert.deepEqual(queries.map(query => query.where.category), ['narodne', 'domace', 'strane'])
 })
 
-test('photo addition preserves letter filtering, duet exclusion and numeric pages', async () => {
+test('letter banners preserve filtering and render a direct link to collaborations', async () => {
   artists = [artist('Artist A'), artist('Band B'), artist('123 Band'), { ...artist('Artist A & Band B'), songs: [{ id: 'duet', performers: [{ artistId: 'a' }, { artistId: 'b' }] }] }]
   const a = await render('domace', 'a')
-  assert.match(a, /Artist A \(2\)/); assert.doesNotMatch(a, /Band B|123 Band|duet/)
+  assert.match(a, /Artist A \(2\)/); assert.doesNotMatch(a, /123 Band|>Band B \(/)
+  assert.match(a, /href="\/pesme\/domace\/Artist%20A%20%26%20Band%20B"/)
   assert.match(await render('domace', 'num'), /123 Band \(2\)/)
   assert.doesNotMatch(await render('domace', 'num'), /Artist A|Band B \(2\)/)
   assert.match(await render('domace', 'z'), /Nema izvođača na ovo slovo/)

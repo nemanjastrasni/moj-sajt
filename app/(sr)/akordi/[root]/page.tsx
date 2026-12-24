@@ -75,6 +75,7 @@ export async function generateMetadata({ params }: Props) {
     `${titleRoot} akordi za gitaru – ${namedRoot}-dur, ${namedRoot}-mol i ${namedRoot}7`,
     `Pogledaj pragove po žicama i dijagrame za ${names}. Pronađi više hvatova sa osnovnim tonom ${titleRoot}.`,
     routePath("akordi", root),
+    { shortTitle: `${titleRoot} akordi za gitaru – dijagrami` },
   )
 }
 

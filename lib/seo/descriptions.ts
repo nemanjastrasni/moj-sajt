@@ -23,9 +23,12 @@ const descriptions: Record<string, string> = {
 }
 export function descriptionForPage(description: string, path: string) {
   const cleaned = description.replace(/\s+/g, " ").trim()
-  const chordHelp = /^\/akordi\/[^/]+$/.test(path) && cleaned.length < 120 ? " Uporedi različite položaje hvata." : ""
-  const text = descriptions[path] ?? cleaned + chordHelp
+  const text = descriptions[path] ?? cleaned
   if (text.length <= 160) return text
-  const words = text.slice(0, 157).replace(/\s+\S*$/, "").trimEnd().replace(/[,:;–—-]$/, "").trimEnd()
+  const opening = text.slice(0, 159).replace(/[\uD800-\uDBFF]$/u, "")
+  const lastSentence = [...opening.matchAll(/[.!?](?=\s)/gu)].at(-1)?.index
+  if (lastSentence !== undefined && lastSentence >= 100) return opening.slice(0, lastSentence + 1)
+  const boundary = opening.lastIndexOf(" ")
+  const words = (boundary > 0 ? opening.slice(0, boundary) : opening).trimEnd().replace(/[,:;–—-]$/u, "").trimEnd()
   return words + "…"
 }
