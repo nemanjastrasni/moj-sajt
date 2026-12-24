@@ -3,6 +3,7 @@ import { cache } from "react"
 import { gzip, gunzip } from "node:zlib"
 import { promisify } from "node:util"
 import { createHash } from "node:crypto"
+import { performance } from "node:perf_hooks"
 import { prisma } from "@/lib/prisma"
 import { difficultyLevels, type Difficulty } from "../music/difficultyModel"
 import { catalogEntries, catalogEntry, matchesCatalog } from "./catalog-model"
@@ -23,10 +24,16 @@ type CatalogIndex = { version: string; encoded: string; counts: Record<string, R
 type CatalogSource = Omit<CatalogSong, "level"> & { musicAssessment: unknown }
 const songCard = ({ id, title, slug, category, artist, level }: CatalogSong) => ({ id, title, slug, category, artist, level })
 
+function reportSlowCatalog(phase: "build" | "read", started: number, timings: Record<string, number>) {
+  const durationMs = Math.round(performance.now() - started)
+  if (durationMs >= 1000) console.warn("[playlist-catalog]", JSON.stringify({ phase, durationMs, ...timings }))
+}
+
 // Read stored public assessments once for all categories for thirty minutes.
 // Compression keeps the metadata index comfortably below the data-cache size limit.
 // Full lyrics, chord bodies, accounts and personal settings never enter this cache.
 async function buildCatalog(): Promise<CatalogIndex> {
+  const started = performance.now()
   // Keep metadata/assessment and changed source reads in one consistent snapshot.
   // Parsing happens after the transaction has released its connection.
   const { rows, sources } = await prisma.$transaction(async tx => {
@@ -42,6 +49,7 @@ async function buildCatalog(): Promise<CatalogIndex> {
     }) : []
     return { rows, sources }
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, maxWait: 5000, timeout: 15000 })
+  const databaseFinished = performance.now()
   const changedAssessments = await assessMissingSongs(sources)
   const cards: CatalogCard[] = rows.map(song => {
     const assessment = storedAssessment(song.musicAssessment) ?? changedAssessments.get(song.id)
@@ -55,8 +63,17 @@ async function buildCatalog(): Promise<CatalogIndex> {
     const selections = [...card.catalogs, ...difficultyLevels.flatMap((_, maximum) => card.level !== null && difficultyLevels.indexOf(card.level) <= maximum ? ["skill:" + maximum] : [])]
     for (const category of ["all", card.category]) for (const selection of selections) counts[category][selection] = (counts[category][selection] ?? 0) + 1
   }
-  const zipped = await compress(JSON.stringify(cards))
-  return { version: createHash("sha256").update(zipped).digest("hex"), encoded: zipped.toString("base64"), counts }
+  const processingFinished = performance.now()
+  // Favor lower CPU cost when rebuilding this server-side cache.
+  const zipped = await compress(JSON.stringify(cards), { level: 3 })
+  const result = { version: createHash("sha256").update(zipped).digest("hex"), encoded: zipped.toString("base64"), counts }
+  reportSlowCatalog("build", started, {
+    databaseMs: Math.round(databaseFinished - started),
+    processingMs: Math.round(processingFinished - databaseFinished),
+    encodingMs: Math.round(performance.now() - processingFinished),
+    songs: rows.length, sourceReads: sources.length, compressedBytes: zipped.length,
+  })
+  return result
 }
 
 // Share only work currently in progress, including background cache refreshes.
@@ -71,7 +88,7 @@ function sharedBuild() {
   }
   return building
 }
-const encodedCatalog = unstable_cache(sharedBuild, ["playlist-catalog-index-v6", assessmentRevision, JSON.stringify(catalogEntries)], { revalidate: 1800, tags: ["playlist-catalog"] })
+const encodedCatalog = unstable_cache(sharedBuild, ["playlist-catalog-index-v7", assessmentRevision, JSON.stringify(catalogEntries)], { revalidate: 1800, tags: ["playlist-catalog"] })
 const catalogIndex = cache(encodedCatalog)
 const pageCount = (total: number) => Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE))
 
@@ -114,19 +131,26 @@ export const exactChordCatalogPage = cache(async (chords: readonly string[], pag
 
 export const catalogPage = cache(async (slug: string, category: string | null, page: number, maximumSkill: number | null = null) => {
   if (category !== null && !PUBLIC_CATEGORIES.includes(category) || maximumSkill === null && !catalogEntry(slug) || maximumSkill !== null && (!Number.isInteger(maximumSkill) || maximumSkill < 0 || maximumSkill >= difficultyLevels.length)) return { total: 0, pages: 1, current: 1, songs: [] as CatalogSong[] }
+  const started = performance.now()
   const selection = maximumSkill === null ? slug : "skill:" + maximumSkill
   // Read the shared index outside the page cache: nested unstable_cache calls
   // bypass the inner cache in Next 15 and would repeat the expensive assessment.
   const index = await catalogIndex()
+  const indexFinished = performance.now()
   const total = index.counts[category ?? "all"][selection] ?? 0, pages = pageCount(total)
   const current = Math.min(pages, Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1)
   // Include the source revision so a refreshed index cannot serve an older page.
   // Only finite public filters and the actual clamped page enter the cache key.
-  return unstable_cache(async () => {
+  const result = await unstable_cache(async () => {
     const cards = await decodeCatalog(index)
     const filtered = cards.filter(song => (category === null || song.category === category) && (maximumSkill === null ? song.catalogs.includes(slug) : song.level !== null && difficultyLevels.indexOf(song.level) <= maximumSkill))
     return { total, pages, current, songs: filtered.slice((current - 1) * CATALOG_PAGE_SIZE, current * CATALOG_PAGE_SIZE).map(songCard) }
   }, ["playlist-catalog-page-v1", index.version, selection, category ?? "all", String(current)], { revalidate: 1800, tags: ["playlist-catalog"] })()
+  reportSlowCatalog("read", started, {
+    indexReadMs: Math.round(indexFinished - started),
+    pageReadMs: Math.round(performance.now() - indexFinished),
+  })
+  return result
 })
 
 export async function publicCatalogPage(slug: string, category: string | null, value: unknown) {

@@ -4,12 +4,13 @@ const {test,beforeEach}=require('node:test'),assert=require('node:assert/strict'
 const difficulty=require('../lib/music/difficulty.ts'),{catalogEntries,matchesCatalog}=require('../lib/playlists/catalog.ts')
 const stored=new Map(),requestMemo=new Map(),definitions=[],payloads=[]
 const scope=new AsyncLocalStorage()
-let rows,queries,assessments,decodes,down,gate,now,nextFunction=0,sourceQueries=[]
+let rows,queries,assessments,decodes,down,gate,now,nextFunction=0,sourceQueries=[],clock=0,queryDelay=0
 const original=Module._load
 Module._load=function(request,parent,main){
+  if(request==='node:perf_hooks')return {performance:{now:()=>clock}}
   if(request==='node:zlib'){const zlib=original.call(this,request,parent,main);return {...zlib,gunzip:(...args)=>{decodes++;return zlib.gunzip(...args)}}}
   if(request==='@/lib/prisma'){const tx={
-    $queryRaw:async query=>{queries.push(query);if(down)throw Error('database unavailable');if(gate)await gate;return rows.filter(row=>['domace','narodne','strane'].includes(row.category)).map(({lyrics,chords,...row})=>({...row,sourceHash:row.sourceHash??'changed-source'}))},
+    $queryRaw:async query=>{queries.push(query);if(down)throw Error('database unavailable');if(gate)await gate;clock+=queryDelay;return rows.filter(row=>['domace','narodne','strane'].includes(row.category)).map(({lyrics,chords,...row})=>({...row,sourceHash:row.sourceHash??'changed-source'}))},
     song:{findMany:async query=>{sourceQueries.push(query);return rows.filter(row=>query.where.id.in.includes(row.id)).map(({id,lyrics,chords})=>({id,lyrics,chords}))}}};return{prisma:{...tx,$transaction:async(work,options)=>{assert.equal(options.isolationLevel,'RepeatableRead');return work(tx)}}}}
   if(request==='react')return {...React,cache:fn=>{const id=nextFunction++;return(...args)=>{
     const memo=scope.getStore()??requestMemo,key=JSON.stringify([id,args]);if(!memo.has(key))memo.set(key,Promise.resolve().then(()=>fn(...args)));return memo.get(key)
@@ -30,7 +31,26 @@ let catalogPage,publicCatalogPage,exactChordCatalogPage
 try{({catalogPage,publicCatalogPage,exactChordCatalogPage}=require('../lib/playlists/catalog-server.ts'))}finally{Module._load=original}
 const fixture=(id,lyrics='C G Am',category='domace')=>({id,title:'Pesma '+id,slug:id,category,lyrics:lyrics+'\nLYRIC_BODY_NOT_IN_CACHE',chords:'CHORD_BODY_NOT_IN_CACHE',artist:{name:'Bend',slug:'bend',email:'SECRET'},userId:'SECRET',transpose:5})
 const request=(...args)=>scope.run(new Map(),()=>catalogPage(...args))
-beforeEach(()=>{stored.clear();requestMemo.clear();payloads.length=0;queries=[];sourceQueries=[];assessments=decodes=now=0;down=false;gate=null;rows=[fixture('a'),fixture('b','E(#9) A7'),fixture('c','C D','narodne'),fixture('d','Samo tekst','strane')]})
+beforeEach(()=>{stored.clear();requestMemo.clear();payloads.length=0;queries=[];sourceQueries=[];assessments=decodes=now=clock=queryDelay=0;down=false;gate=null;rows=[fixture('a'),fixture('b','E(#9) A7'),fixture('c','C D','narodne'),fixture('d','Samo tekst','strane')]})
+
+test('slow catalog logs separate database and cache waits without logging source text or account data',async()=>{
+  const warnings=[],warn=console.warn
+  console.warn=(...values)=>warnings.push(values)
+  try{
+    await request('4-akorda',null,1)
+    assert.equal(warnings.length,0)
+    stored.clear();queryDelay=1500
+    await request('4-akorda',null,1)
+    const logs=warnings.map(([prefix,json])=>{assert.equal(prefix,'[playlist-catalog]');return JSON.parse(json)})
+    assert.deepEqual(logs.map(row=>row.phase),['build','read'])
+    assert.equal(logs[0].databaseMs,1500);assert.equal(logs[0].durationMs,1500)
+    assert.equal(logs[1].indexReadMs,1500);assert.equal(logs[1].pageReadMs,0)
+    assert.doesNotMatch(JSON.stringify(logs),/LYRIC_BODY|CHORD_BODY|SECRET|email|userId|transpose|SELECT|Pesma/)
+    warnings.length=0
+    await request('4-akorda',null,1)
+    assert.equal(warnings.length,0)
+  }finally{console.warn=warn}
+})
 
 test('different pages and filters reuse assessments while categories stay separate',async()=>{
   await request('4-akorda',null,1)
