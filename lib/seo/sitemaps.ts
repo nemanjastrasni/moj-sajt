@@ -88,8 +88,9 @@ const publicArtistPage = unstable_cache(async (page: number) => {
       const english = publicUrl(edition.route.en)
       urls.push(english)
       lastModified.set(english, edition.updatedOn)
-      if (bio && reviewedSerbianBiography(artist)) lastModified.set(bio, edition.updatedOn)
     }
+    const correction = reviewedSerbianBiography(artist)
+    if (bio && hasBiographyContent(artist) && correction) lastModified.set(bio, correction.updatedOn)
     return urls
   })
   return xmlUrlset(urls, lastModified)

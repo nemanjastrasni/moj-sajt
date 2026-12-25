@@ -1,0 +1,50 @@
+[
+  {
+    "artistId": "cmmxt17xn04tqob3gxstyi48g",
+    "category": "narodne",
+    "slug": "alen-ademovic",
+    "updatedOn": "2026-12-25",
+    "oldBiographyHash": "38f44558dbbdc72eb7ddb91018c46db86425f0b8bb42a0e6f220cb7b95305bb2",
+    "paragraphs": {
+      "sr": [
+        "Alen Ademović je pevač i multiinstrumentalista, poznat po radu sa Goranom Bregovićem i grupom Miligram. Muzičke početke vezuje za Niš: u razgovoru za Blic opisao je svoj dečji nastup na festivalu Majska pesma i podršku roditelja, muzičara Ninoslava i tekstopisca Jasmine Ademović.",
+        "Sa porodicom se 1997. preselio u Beograd, gde je uz osnovnu pohađao i muzičku školu. Kao tinejdžer pridružio se Bregovićevom Orkestru za svadbe i sahrane, sa kojim je nastupao na međunarodnim turnejama. Pesmu „Kruška“, koju je komponovao Aleksandar Milić Mili, snimio je pre nego što je postao prepoznatljiv kao pevač Miligrama.",
+        "Posle sedam godina u Miligramu nastavio je samostalnu karijeru. U gostovanju u emisiji Grand Magazin objasnio je da je saradnja završena istekom ugovora i njegovom željom za solo radom. Grand je u julu 2020. zabeležio godinu dana njegovih samostalnih nastupa."
+      ]
+    },
+    "sources": [
+      {
+        "name": "Blic – razgovor sa Alenom Ademovićem (2011)",
+        "href": "https://www.blic.rs/zabava/sisam-bregu-pre-koncerta/f6hwxr9"
+      },
+      {
+        "name": "Grand – Alen Ademović o odlasku iz Miligrama (2020)",
+        "href": "https://grand.nova.rs/nikad-nije-kasno/vec-godinu-dana-nastupa-samostalno-a-da-li-ste-znali-pravi-razlog-napustanja-benda-video/"
+      }
+    ]
+  },
+  {
+    "artistId": "cmmxt1n28057wob3g4bj4g7zu",
+    "category": "narodne",
+    "slug": "bilja-krstic-i-bistrik",
+    "updatedOn": "2026-12-25",
+    "oldBiographyHash": "85e1df45fa38ff30a9b0881c4946578f9fe2e5d2829b6dbcb999c9d92643405d",
+    "paragraphs": {
+      "sr": [
+        "Bilja Krstić i orkestar Bistrik izvode tradicionalnu muziku Srbije i Balkana u savremenim vokalnim i instrumentalnim aranžmanima. Njihov rad povezuje narodno pevanje, višeglasje i savremeni pristup izvođenju, a obuhvata i nastupe bez instrumentalne pratnje.",
+        "Biljana Krstić je iz Niša, gde je stekla osnovno i srednje muzičko obrazovanje, pre studija na Fakultetu muzičke umetnosti u Beogradu. Pre saradnje sa Bistrikom nastupala je u grupama Suncokret i Rani mraz, a zatim snimala samostalna pop izdanja. Radila je i kao muzička urednica na Radio Beogradu.",
+        "Okretanju tradicionalnom repertoaru prethodile su godine prikupljanja narodnih pesama iz više balkanskih zemalja. Album „Bistrik“ objavljen je 2001, a „Zapisi“ 2003. Među kasnijim izdanjima su „Tarpoš“, koji je na evropsko tržište stigao 2007, a kapela album „Izvorište“ iz 2013. i „Svod“ iz 2016. Biografija na zvaničnom sajtu Bilje i Bistrika opisuje i njihovu saradnju sa muzičarima različitih tradicija, kao i vokalnu radionicu Bistrik pokrenutu 2012."
+      ]
+    },
+    "sources": [
+      {
+        "name": "Bilja Krstić i Bistrik – zvanična biografija",
+        "href": "https://biljakrstic.rs/about.html"
+      },
+      {
+        "name": "RTS Radio Džuboks – Portret: Bilja Krstić",
+        "href": "https://www.rts.rs/lat/radio/radio-dzuboks/5914607/portret--bilja-krstic.html"
+      }
+    ]
+  }
+]

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import { biographyText } from "./catalog"
 import { biographyRoutes, reviewedBiographyRoute } from "./routes"
+import serbianCorrections from "./serbian-corrections.json"
 
 const reviewed = {
   "aco-regina": {
@@ -176,7 +177,7 @@ const reviewed = {
 } as const
 
 export const reviewedBiographyRevision = createHash("sha256")
-  .update(JSON.stringify([biographyRoutes, reviewed]))
+  .update(JSON.stringify([biographyRoutes, reviewed, serbianCorrections]))
   .digest("hex")
 
 type ReviewedArtist = Parameters<typeof reviewedBiographyRoute>[0]
@@ -200,7 +201,8 @@ export function biographyLatin(text: string) {
 }
 
 export function reviewedSerbianBiography(artist: SourceArtist) {
-  const edition = getReviewedBiography(artist)
+  const edition = getReviewedBiography(artist) ?? serbianCorrections.find(correction =>
+    correction.artistId === artist.id && correction.category === artist.category && correction.slug === artist.slug)
   if (!edition) return null
   const current = biographyLatin(biographyText(artist.bio) || biographyText(artist.bioShort))
   // Corrections only replace the exact bad text we verified. Later admin edits win.

@@ -291,6 +291,25 @@ test('artist sitemap dates reviewed English biographies and skips unknown Serbia
   assert.equal(await cached.text(), '')
   assert.equal(calls.filter(([table, operation]) => table === 'artist' && operation === 'many').length, 1)
 })
+test('Serbian-only corrections date matching edited content without creating translations', async () => {
+  const fixtures = require('./fixtures/biography-recovery.json')
+  const corrections = require('../lib/biographies/serbian-corrections.json')
+  data.artists = fixtures.map(artist => ({ ...data.artist, ...artist }))
+  const text = await (await mapRequest('artists-0.xml')).text()
+  for (const correction of corrections) {
+    const url = site.SITE_URL + '/biografija/' + correction.category + '/' + correction.slug
+    assert.ok(text.includes('<loc>' + url + '</loc><lastmod>' + correction.updatedOn + '</lastmod>'))
+    assert.ok(!text.includes('/en/biography/' + correction.slug))
+  }
+})
+
+test('Serbian biography correction dates expire after an administrator changes the text', async () => {
+  const fixtures = require('./fixtures/biography-recovery.json')
+  data.artists = fixtures.map(artist => ({ ...data.artist, ...artist, bio: artist.bio + ' Nova urednička izmena.' }))
+  const text = await (await mapRequest('artists-0.xml')).text()
+  assert.doesNotMatch(text, /<lastmod>/)
+})
+
 test('a reviewed English biography remains in the sitemap when its Serbian profile has no indexable content', async () => {
   const { biographyRoutes } = require('../lib/biographies/routes.ts')
   const route = biographyRoutes[0]
